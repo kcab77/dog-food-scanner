@@ -667,7 +667,7 @@ export function scoreFoodV2(
   });
 
   if (proc0 === 'Kibble' || proc0 === 'Kibble with raw pieces') {
-    warnings.push({ icon: '🔥', level: 'moderate', title: 'High-heat processed (kibble)',
+    warnings.push({ icon: '🔥', level: 'info', title: 'High-heat processed (kibble)',
       detail: "Kibble is made by extrusion: the dough is cooked at about 250–300°F under pressure, then dried. That heat destroys most natural enzymes and many heat-sensitive vitamins — which is why a vitamin and mineral mix is sprayed back on afterwards, along with fat and flavour coatings to make it tasty again. That's normal and doesn't make a kibble bad on its own. Kibble isn't all equal — what matters is what goes in: named meat first, few fillers, real fish, no dyes. Adding something fresh (an egg, sardines) to the bowl helps any kibble." });
   }
 

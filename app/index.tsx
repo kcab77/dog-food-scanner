@@ -7162,7 +7162,8 @@ function V2WarningRow({ w }: { w: V2Result["warnings"][number] }) {
   const [open, setOpen] = useState(false);
   const cut = w.detail.indexOf(". ");
   const first = cut > 0 ? w.detail.slice(0, cut + 1) : w.detail;
-  const tone = w.level === "high" ? t.critical : w.level === "moderate" ? t.moderateDeep : t.textMuted;
+  // Same three colours as the breakdown: red = a concern, grey = good to know.
+  const tone = w.level === "info" ? t.textMuted : t.critical;
   return (
     <TouchableOpacity
       activeOpacity={0.75}
@@ -7255,11 +7256,61 @@ function V2LineRow({ line }: { line: V2Result["lines"][number] }) {
   );
 }
 
+// Kyle (2026-11-23): "simplify the scoring to not turn people off — color coordinate it:
+// green for good, red for bad, grey for neutral." The simple view leads; the points are
+// one tap away ("See how the score adds up"). Nothing removed.
+function V2SimpleRow({ line, tone }: { line: V2Result["lines"][number]; tone: "good" | "bad" | "info" }) {
+  const [open, setOpen] = useState(false);
+  const bg = tone === "good" ? t.goodTint : tone === "bad" ? t.criticalTint : t.surfaceSunken;
+  const fg = tone === "good" ? t.goodDeep : tone === "bad" ? t.criticalDeep : t.textMuted;
+  const mark = tone === "good" ? "✓" : tone === "bad" ? "✕" : "–";
+  return (
+    <TouchableOpacity
+      activeOpacity={line.detail ? 0.75 : 1}
+      disabled={!line.detail}
+      onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setOpen((o) => !o); }}
+      style={{ backgroundColor: bg, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, marginTop: 6 }}
+    >
+      <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
+        <Text style={{ color: fg, fontSize: 13, fontWeight: "900", width: 12 }}>{mark}</Text>
+        <Text style={{ color: tone === "info" ? t.text : fg, fontSize: 13, lineHeight: 18, flex: 1, fontWeight: tone === "info" ? "500" : "700" }}>
+          {line.label}{line.detail ? <Text style={{ color: t.textFaint, fontWeight: "600" }}>{open ? "  ⌄" : "  ›"}</Text> : null}
+        </Text>
+      </View>
+      {open && line.detail ? <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 17, marginTop: 4, marginLeft: 20 }}>{line.detail}</Text> : null}
+    </TouchableOpacity>
+  );
+}
+
 function V2Breakdown({ result }: { result: V2Result }) {
   const salt = result.lines.find((l) => l.category === "base" && l.icon === "🧂");
+  const shown = result.lines.filter((l) => l.category !== "base" && l.label !== "Starting point" && l.icon !== "↩️");
+  const good = shown.filter((l) => l.value > 0).sort((a, b) => b.value - a.value);
+  const bad = shown.filter((l) => l.value < 0).sort((a, b) => a.value - b.value);
+  const zero = shown.filter((l) => l.value === 0 && l.icon !== "🔥");
+  // Several "Pesticides — X" lines read as noise in the simple view: fold them into one.
+  const pest = zero.filter((l) => l.label.startsWith("Pesticides — "));
+  const pestLine = pest.length > 1
+    ? [{ ...pest[0], label: `Pesticide notes: ${pest.map((l) => l.label.replace("Pesticides — ", "").toLowerCase()).join(", ")}`, detail: pest.map((l) => `${l.label.replace("Pesticides — ", "")}: ${l.detail ?? ""}`).join("\n\n") }]
+    : pest;
+  const info = [...(salt ? [salt] : []), ...zero.filter((l) => !l.label.startsWith("Pesticides — ")), ...pestLine];
+  const group = (title: string, items: typeof shown, tone: "good" | "bad" | "info", color: string) =>
+    items.length ? (
+      <View style={{ marginTop: 12 }}>
+        <Text style={{ color, fontSize: 13.5, fontWeight: "900" }}>{title} ({items.length})</Text>
+        {items.map((l, i) => <V2SimpleRow key={`${tone}${i}`} line={l} tone={tone} />)}
+      </View>
+    ) : null;
   return (
     <View>
-      <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 18, marginBottom: 6 }}>
+      <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 18 }}>
+        Green helped the grade, red took away from it, grey is good to know. Tap any line to see why.
+      </Text>
+      {group("✅ What's good", good, "good", t.goodDeep)}
+      {group("❌ What's not", bad, "bad", t.criticalDeep)}
+      {group("➖ Good to know", info, "info", t.textMuted)}
+      <ReadMore moreLabel="See how the score adds up" lessLabel="Hide the points" style={{ marginTop: 12 }}>
+      <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 18, marginTop: 10, marginBottom: 6 }}>
         Every food starts at 50. Each area below adds or takes away points, and each has a limit — so no single thing decides the grade. Tap a line to see why.
       </Text>
       {salt ? <V2LineRow line={salt} /> : null}
@@ -7279,6 +7330,7 @@ function V2Breakdown({ result }: { result: V2Result }) {
         <Text style={{ color: t.textStrong, fontSize: 14.5, fontWeight: "800", flex: 1 }}>Final score</Text>
         <Text style={{ color: getScoreColor(result.total), fontSize: 15, fontWeight: "900" }}>{result.total}/100 · {result.grade}</Text>
       </View>
+      </ReadMore>
     </View>
   );
 }
