@@ -27,6 +27,7 @@ import { auditIngredientList } from "../lib/ingredientDatabase";
 import { analyzeIngredients } from "../lib/ingredientLookup";
 import { getDogProfile, getSession, logScan, submitFeedback } from "../lib/supabase";
 import { t, scoreLabelEmoji } from "../lib/theme";
+import { scoreFoodV2, type V2Result, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER } from "../lib/scoring-v2";
 import {
     askNutritionCoach,
     lookupIngredientDetail,
@@ -53,7 +54,7 @@ import {
 // The two clauses doing the real work are "does not diagnose, treat, cure or
 // prevent" and "does not create a veterinarian-client-patient relationship".
 // Don't trim those.
-const DISCLAIMER = `PawGrade is for informational and educational purposes only. It does not diagnose, treat, cure or prevent any disease or condition, and it is not veterinary advice. Nothing here creates a veterinarian-client-patient relationship. Scores and ingredient assessments reflect general pet nutrition research; all opinions are clearly labelled as assessments. Ingredient concerns cited are based on published research from organisations including the ASPCA, WHO, NIH and FDA, and peer-reviewed veterinary nutrition literature. We are not affiliated with any pet food brand. Always consult a licensed veterinarian before changing your pet's diet or starting any supplement, and seek immediate veterinary care in an emergency.`;
+const DISCLAIMER = `PawGrade is for informational and educational purposes only. It does not diagnose, treat, cure or prevent any disease or condition, and it is not veterinary advice. Nothing here creates a veterinarian-client-patient relationship. Scores and ingredient assessments reflect general pet nutrition research; all opinions are clearly labelled as assessments. Ingredient concerns cited are based on published research from organisations including the ASPCA, WHO, NIH and FDA, and peer-reviewed veterinary nutrition literature. We are not affiliated with any pet food brand. Always consult a licensed veterinarian before changing your pet's diet or starting any supplement, and seek immediate veterinary care in an emergency. Grades and nutrient checks for homemade food are education only: PawGrade reads ingredients, not amounts, and does not check any diet against AAFCO nutrient profiles or NRC requirements. Have any homemade diet formulated or reviewed by a board-certified veterinary nutritionist or your veterinarian.`;
 
 const SHEET_ID = "1rllpgcetN7MeeOizW91f1VyvJYDLH4IlHmfPI27yRKY";
 
@@ -6496,6 +6497,10 @@ const SHOW_SCAN_DOOR_TABS = false;
 // TREAT_OK_INGREDIENTS and the treat results all still exist. Flip to true to
 // bring the Treats tab + the Milk-Bone sample back.
 const SHOW_SCAN_MODE_TABS = false;
+// Scoring v2 (2026-11-20, Kyle: "start from scratch on another one"). lib/scoring-v2.ts,
+// docs/SCORING_V2.md. ON for the 1.9.4 TestFlight preview. Flip to false to go back
+// to the v1 scorer below, which is untouched and still computes alongside.
+const USE_SCORING_V2 = true;
 const SHOW_TREATS = false;
 const SCAN_DOOR = "scan";
 
@@ -6523,7 +6528,7 @@ const TOPIC_KEYWORDS: Record<string, string> = {
   "Gut health": "gut probiotic digestion diarrhea leaky microbiome bone broth stool enzymes",
   Probiotics: "probiotic gut diarrhea boulardii kefir yogurt",
   Yeast: "yeast itchy itch paws frito corn chip smell ears skin malassezia",
-  Joints: "joints joint arthritis stiff limp hips elbows mobility glucosamine chondroitin green-lipped mussel glm uc-ii cbd turmeric weight",
+  Joints: "joints joint arthritis stiff limp hip hips elbows mobility glucosamine chondroitin green-lipped mussel glm uc-ii cbd turmeric weight",
   Heart: "heart dcm taurine murmur cough carnitine coq10",
   Lipomas: "lipoma lump bump fatty tumor mass",
   Collagen: "collagen joints skin bone broth cartilage",
@@ -7144,6 +7149,261 @@ function ExpandRow({ title, text }: { title: string; text: string }) {
       </View>
       {open && <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 18.5, marginTop: 5 }}>{text}</Text>}
     </TouchableOpacity>
+  );
+}
+
+// ── SCORING V2 — results UI (2026-11-20) ─────────────────────────────────────
+// Renders lib/scoring-v2.ts output: the warnings card (❤️ heart, ☣️ possible
+// carcinogens, 🚫 dyes, ⚠️ liver…), the warming/cooling chip, and the grouped
+// "Why this grade" breakdown. Only shown when USE_SCORING_V2 is on.
+const v2Signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+
+function V2WarningRow({ w }: { w: V2Result["warnings"][number] }) {
+  const [open, setOpen] = useState(false);
+  const cut = w.detail.indexOf(". ");
+  const first = cut > 0 ? w.detail.slice(0, cut + 1) : w.detail;
+  const tone = w.level === "high" ? t.critical : w.level === "moderate" ? t.moderateDeep : t.textMuted;
+  return (
+    <TouchableOpacity
+      activeOpacity={0.75}
+      onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setOpen((o) => !o); }}
+      style={{ paddingVertical: 9, borderTopWidth: 1, borderTopColor: t.border }}
+    >
+      <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 }}>
+        <Text style={{ color: tone, fontSize: 14, fontWeight: "800", flexShrink: 1 }}>{w.icon} {w.title}</Text>
+        {w.organ ? (
+          <View style={{ backgroundColor: t.surfaceSunken, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
+            <Text style={{ color: t.textStrong, fontSize: 11, fontWeight: "700" }}>Affects: {w.organ}</Text>
+          </View>
+        ) : null}
+      </View>
+      <Text style={{ color: t.text, fontSize: 12.5, lineHeight: 18, marginTop: 3 }}>{open ? w.detail : first}</Text>
+      {first !== w.detail && (
+        <Text style={{ color: t.textFaint, fontSize: 11.5, fontWeight: "700", marginTop: 3 }}>{open ? "Show less" : "Tap to read more ›"}</Text>
+      )}
+    </TouchableOpacity>
+  );
+}
+
+function V2WarningsCard({ warnings }: { warnings: V2Result["warnings"] }) {
+  const main = warnings.filter((w) => w.level !== "info");
+  const info = warnings.filter((w) => w.level === "info");
+  if (!main.length && !info.length) return null;
+  return (
+    <View style={{
+      marginHorizontal: 16, marginBottom: 14, backgroundColor: t.surface, borderRadius: 16, padding: 14, paddingTop: 12,
+      borderWidth: 1, borderColor: main.some((w) => w.level === "high") ? t.critical : t.border,
+    }}>
+      <Text style={{ color: t.textDim, fontSize: 11, fontWeight: "800", textTransform: "uppercase", letterSpacing: 1, marginBottom: 4 }}>
+        {main.length ? "Heads up" : "Good to know"}
+      </Text>
+      {main.map((w, i) => <V2WarningRow key={`m${i}`} w={w} />)}
+      {info.length > 0 && (main.length ? (
+        <ReadMore moreLabel={`${info.length} more note${info.length > 1 ? "s" : ""}`} lessLabel="Hide notes">
+          {info.map((w, i) => <V2WarningRow key={`i${i}`} w={w} />)}
+        </ReadMore>
+      ) : info.map((w, i) => <V2WarningRow key={`i${i}`} w={w} />))}
+    </View>
+  );
+}
+
+function V2EnergeticsChip({ e }: { e: V2Result["energetics"] }) {
+  const [open, setOpen] = useState(false);
+  if (e.overall === "Unknown") return null;
+  const icon = (temp: string) => (temp === "Warming" ? "🔥" : temp === "Cooling" ? "❄️" : "⚖️");
+  return (
+    <TouchableOpacity
+      activeOpacity={0.75}
+      onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setOpen((o) => !o); }}
+      style={{ marginTop: 6 }}
+      accessibilityLabel={`${e.overall} food in TCVM. Tap to learn more.`}
+    >
+      <Text style={{ color: t.textStrong, fontSize: 12.5, fontWeight: "800" }}>
+        {e.icon} {e.overall} food <Text style={{ color: t.textMuted, fontWeight: "600" }}>{open ? "⌄" : "· learn more ›"}</Text>
+      </Text>
+      {open && (
+        <View style={{ marginTop: 4 }}>
+          <Text style={{ color: t.text, fontSize: 12, lineHeight: 17 }}>
+            {e.proteins.map((p) => `${p.name} ${icon(p.temp)}`).join("  ·  ")}
+          </Text>
+          <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 17, marginTop: 4 }}>{e.learnMore}</Text>
+        </View>
+      )}
+    </TouchableOpacity>
+  );
+}
+
+function V2LineRow({ line }: { line: V2Result["lines"][number] }) {
+  const [open, setOpen] = useState(false);
+  const color = line.value > 0 ? t.good : line.value < 0 ? t.critical : t.textMuted;
+  const canOpen = !!line.detail;
+  return (
+    <TouchableOpacity
+      activeOpacity={canOpen ? 0.75 : 1}
+      disabled={!canOpen}
+      onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setOpen((o) => !o); }}
+      style={{ paddingVertical: 7, borderTopWidth: 1, borderTopColor: t.border }}
+    >
+      <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
+        <Text style={{ color: t.text, fontSize: 13, lineHeight: 18, flex: 1 }}>
+          {line.icon} {line.label}{canOpen ? <Text style={{ color: t.textFaint }}>{open ? "  ⌄" : "  ›"}</Text> : null}
+        </Text>
+        <Text style={{ color, fontSize: 13, fontWeight: "800", minWidth: 34, textAlign: "right" }}>{line.value === 0 ? "info" : v2Signed(line.value)}</Text>
+      </View>
+      {open && line.detail ? <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 17, marginTop: 4 }}>{line.detail}</Text> : null}
+    </TouchableOpacity>
+  );
+}
+
+function V2Breakdown({ result }: { result: V2Result }) {
+  const salt = result.lines.find((l) => l.category === "base" && l.icon === "🧂");
+  return (
+    <View>
+      <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 18, marginBottom: 6 }}>
+        Every food starts at 50. Each area below adds or takes away points, and each has a limit — so no single thing decides the grade. Tap a line to see why.
+      </Text>
+      {salt ? <V2LineRow line={salt} /> : null}
+      {result.sections.map((sec) => (
+        <View key={sec.category} style={{ marginTop: 14 }}>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <Text style={{ color: t.textStrong, fontSize: 14.5, fontWeight: "800", flex: 1 }}>{sec.icon} {sec.title}</Text>
+            <Text style={{ color: sec.subtotal > 0 ? t.good : sec.subtotal < 0 ? t.critical : t.textMuted, fontSize: 14.5, fontWeight: "800" }}>
+              {sec.subtotal === 0 ? "0" : v2Signed(sec.subtotal)}
+            </Text>
+          </View>
+          <Text style={{ color: t.textDim, fontSize: 11.5, lineHeight: 16, marginTop: 1, marginBottom: 4 }}>{sec.what}</Text>
+          {sec.lines.map((l, i) => <V2LineRow key={i} line={l} />)}
+        </View>
+      ))}
+      <View style={{ marginTop: 14, paddingTop: 10, borderTopWidth: 2, borderTopColor: t.border, flexDirection: "row", alignItems: "center" }}>
+        <Text style={{ color: t.textStrong, fontSize: 14.5, fontWeight: "800", flex: 1 }}>Final score</Text>
+        <Text style={{ color: getScoreColor(result.total), fontSize: 15, fontWeight: "900" }}>{result.total}/100 · {result.grade}</Text>
+      </View>
+    </View>
+  );
+}
+
+// Cooking methods, best → worst (Kyle's ladder, vault "Processing Methods"). Bars show
+// the points each method earns in scoring v2; the scanned food's row is highlighted.
+function V2ProcessingChart({ current }: { current: string }) {
+  const norm = current === "Kibble with raw pieces" || current === "Baked" ? "Kibble" : current;
+  return (
+    <View>
+      <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 18, marginBottom: 8 }}>
+        How a food is cooked sets the highest score it can reach. A perfect kibble scores 70; a perfect raw food scores 100. The ingredients decide where it lands below that.
+      </Text>
+      {PROCESSING_LADDER.map((m, i) => {
+        const mine = m.method === norm;
+        const pct = m.ceiling;
+        return (
+          <View key={m.method} style={{ paddingVertical: 7, paddingHorizontal: 8, borderRadius: 10, marginBottom: 4, backgroundColor: mine ? t.goodTint : "transparent", borderWidth: mine ? 1 : 0, borderColor: t.good }}>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <Text style={{ color: t.textDim, fontSize: 12, fontWeight: "800", width: 20 }}>{i + 1}</Text>
+              <Text style={{ color: t.textStrong, fontSize: 13.5, fontWeight: "700", flex: 1 }}>{m.icon} {m.method}{mine ? "  ← this food" : ""}</Text>
+              <Text style={{ color: t.textMuted, fontSize: 11 }}>{m.heat}</Text>
+            </View>
+            <View style={{ flexDirection: "row", alignItems: "center", marginTop: 5, marginLeft: 20 }}>
+              <View style={{ flex: 1, height: 8, backgroundColor: t.surfaceSunken, borderRadius: 4, overflow: "hidden" }}>
+                <View style={{ width: `${pct}%`, height: 8, borderRadius: 4, backgroundColor: m.ceiling >= 95 ? t.good : m.ceiling >= 80 ? t.moderate : t.critical }} />
+              </View>
+              <Text style={{ color: t.textMuted, fontSize: 11, fontWeight: "700", width: 58, textAlign: "right" }}>best: {m.ceiling}</Text>
+            </View>
+            <Text style={{ color: t.textMuted, fontSize: 11.5, lineHeight: 16, marginTop: 3, marginLeft: 20 }}>Enzymes kept: {m.enzymes} · {m.note}</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+// Why kibble is made the way it is — informs, doesn't knock. Same facts the app already
+// states elsewhere (KIBBLE_PROBLEMS, the premix and natural-flavour entries).
+function V2KibbleExplainer() {
+  const steps: [string, string][] = [
+    ["1. Mixed into a dough", "Meat, meal and starch are ground together. Starch is required — without it the kibble can't hold its shape."],
+    ["2. Extruded", "The dough is cooked at about 250–300°F under pressure and forced through a die, puffing into pieces."],
+    ["3. Dried", "The pieces are dried to make them shelf-stable."],
+    ["4. Vitamins added back", "That heat destroys most enzymes and many heat-sensitive vitamins, so a vitamin and mineral mix is sprayed back on."],
+    ["5. Coated", "Fat and flavour (often animal digest) are sprayed on the outside so dogs want to eat it."],
+  ];
+  return (
+    <View style={{ marginTop: 14 }}>
+      <Text style={{ color: t.textStrong, fontSize: 14.5, fontWeight: "800", marginBottom: 6 }}>🔥 How kibble is made</Text>
+      {steps.map(([h, b]) => (
+        <View key={h} style={{ marginBottom: 6 }}>
+          <Text style={{ color: t.textStrong, fontSize: 13, fontWeight: "700" }}>{h}</Text>
+          <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 18 }}>{b}</Text>
+        </View>
+      ))}
+      <Text style={{ color: t.text, fontSize: 12.5, lineHeight: 18, marginTop: 4 }}>
+        High heat also forms compounds called AGEs — measurable in extruded food; their link to disease in dogs is association, not proof. And the label's order is by weight <Text style={{ fontWeight: "700" }}>before</Text> cooking: fresh meat is about 70% water, so "chicken" first can shrink a lot once the water's gone.
+      </Text>
+      <Text style={{ color: t.textStrong, fontSize: 14.5, fontWeight: "800", marginTop: 14, marginBottom: 6 }}>✅ Not all kibble is equal — a better kibble has:</Text>
+      {[
+        "A named meat first (\"chicken\", \"duck meal\") — not corn, not \"meat meal\"",
+        "No peas or lentils in the top 5 ingredients",
+        "Real fish, or fish oil above the salt line",
+        "Organs like heart and liver",
+        "Carbs no higher than the 3rd–4th ingredient",
+        "Natural preservatives (mixed tocopherols) — no BHA, BHT or ethoxyquin",
+        "Chelated minerals (\"proteinate\") instead of oxides",
+        "No artificial colours",
+      ].map((x) => (
+        <Text key={x} style={{ color: t.text, fontSize: 12.5, lineHeight: 19 }}>✓ {x}</Text>
+      ))}
+      <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 17, marginTop: 8, fontStyle: "italic" }}>
+        Whatever kibble you feed, adding something fresh — an egg, sardines, a little liver — makes it better.
+      </Text>
+    </View>
+  );
+}
+
+// "What a 90+ food looks like" — made-up example labels, graded live by scoreFoodV2.
+function V2ExampleFoods() {
+  const graded = React.useMemo(
+    () => EXAMPLE_FOODS.map((ex) => ({ ex, r: scoreFoodV2(ex.ingredients.split(/,(?![^()]*\))/).map((x) => x.trim()), { processingMethod: ex.processing, productName: ex.title, harmful: HARMFUL_INGREDIENTS }) })),
+    [],
+  );
+  return (
+    <View>
+      <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 18, marginBottom: 8 }}>
+        These are made-up examples, not real brands — they show what the labels of top-scoring foods have in common. Each one is graded by the same scorer as your scan. They are not recipes: a homemade version would need a veterinary nutritionist to be complete.
+      </Text>
+      {graded.map(({ ex, r }) => (
+        <View key={ex.title} style={{ backgroundColor: t.surfaceSunken, borderRadius: 12, padding: 12, marginBottom: 10 }}>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <Text style={{ color: t.textStrong, fontSize: 14.5, fontWeight: "800", flex: 1 }}>{ex.title}</Text>
+            <Text style={{ color: getScoreColor(r.total), fontSize: 15, fontWeight: "900" }}>{r.grade} · {r.total}</Text>
+          </View>
+          <Text style={{ color: t.text, fontSize: 12.5, lineHeight: 18, marginTop: 4 }}>{ex.why}</Text>
+          <Text style={{ color: t.textMuted, fontSize: 11.5, lineHeight: 16, marginTop: 6 }}>{ex.ingredients}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+// Carb sources ranked least → most sprayed (USDA NASS / PDP, FDA, CFIA — lib/scoring-v2.ts).
+function V2PesticideList() {
+  const ranked = PESTICIDE_CARBS.filter((c) => c.rank > 0).sort((a, b) => a.rank - b.rank);
+  const unranked = PESTICIDE_CARBS.filter((c) => c.rank === 0);
+  return (
+    <View style={{ marginTop: 16 }}>
+      <Text style={{ color: t.textStrong, fontSize: 14.5, fontWeight: "800", marginBottom: 4 }}>🧪 Carbs: least to most sprayed</Text>
+      <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 17, marginBottom: 6 }}>
+        From US government data — how much is sprayed on the crop, and how often residue is found. Organic avoids most synthetic pesticides.
+      </Text>
+      {ranked.map((c) => (
+        <View key={c.name} style={{ marginBottom: 6 }}>
+          <Text style={{ color: c.rank <= 3 ? t.good : c.rank >= 7 ? t.critical : t.textStrong, fontSize: 13, fontWeight: "800" }}>{c.rank}. {c.name}</Text>
+          <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 17 }}>{c.data}</Text>
+        </View>
+      ))}
+      {unranked.map((c) => (
+        <Text key={c.name} style={{ color: t.textMuted, fontSize: 12, lineHeight: 17, marginTop: 2 }}>• <Text style={{ fontWeight: "700", color: t.textStrong }}>{c.name}:</Text> {c.data}</Text>
+      ))}
+      <Text style={{ color: t.textDim, fontSize: 11, lineHeight: 15, marginTop: 6 }}>Millet, tapioca and quinoa: no data found.</Text>
+    </View>
   );
 }
 
@@ -7891,7 +8151,7 @@ function NutrientCheck({ ingredientList, hasPremix }: { ingredientList: string[]
       )}
 
       <Text style={{ color: t.textDim, fontSize: 11, lineHeight: 15, marginTop: 12, fontStyle: "italic" }}>
-        Read from what&apos;s listed. It shows whether a source is there — not whether there&apos;s enough. That takes a full recipe check against AAFCO or NRC, so treat this as a guide, not a guarantee.
+        Read from what&apos;s listed. It shows whether a source is there — not whether there&apos;s enough. That takes a full recipe check against AAFCO or NRC, so treat this as a guide, not a guarantee.{!hasPremix ? `\n\n${HOMEMADE_DISCLAIMER}` : ""}
       </Text>
     </View>
   );
@@ -8299,6 +8559,7 @@ export default function App() {
     emoji: string;
   } | null>(null);
   const [score, setScore] = useState<number | null>(null);
+  const [scoreV2, setScoreV2] = useState<V2Result | null>(null);
   const [rawIngredientsText, setRawIngredientsText] = useState("");
   const [vitaminScore, setVitaminScore] = useState<{
     count: number;
@@ -8528,6 +8789,14 @@ export default function App() {
             <Text style={styles.disclaimerRowText}>
               Brand names are used for identification only. This app is not
               affiliated with any pet food manufacturer.
+            </Text>
+          </View>
+          <View style={styles.disclaimerRow}>
+            <Text style={styles.disclaimerRowIcon}>🏠</Text>
+            <Text style={styles.disclaimerRowText}>
+              Homemade diets: grades are education only, not a recipe or an
+              AAFCO completeness check. Have a vet nutritionist review any
+              homemade diet.
             </Text>
           </View>
         </View>
@@ -9457,6 +9726,7 @@ export default function App() {
     setOnTAPFList(false);
     setProcessing(null);
     setScore(null);
+    setScoreV2(null);
     setProductName("");
     setDbAvoidFlags([]);
     setDbPoorFormFlags([]);
@@ -9654,6 +9924,7 @@ export default function App() {
     setOnTAPFList(false);
     setProcessing(null);
     setScore(null);
+    setScoreV2(null);
     setDbAvoidFlags([]);
     setDbPoorFormFlags([]);
     setDbCombinationWarnings([]);
@@ -9690,6 +9961,7 @@ export default function App() {
     setProductName(name || "Scanned Treat");
     setIsTreatScan(true);
     setScore(null);
+    setScoreV2(null);
     setNutritionalProfile(null);
     setFlagged([]);
     setScoreBreakdown([]);
@@ -9715,6 +9987,9 @@ export default function App() {
     // true when re-scoring a product already on screen (e.g. the "What type
     // of food is this?" picker). It's the same scan, so don't log it twice.
     isRescore?: boolean,
+    // Guaranteed analysis the caller already knows (sample scans). setNutritionalProfile()
+    // hasn't landed yet when this runs, so scoring v2 would otherwise see the old value.
+    knownNutrition?: { protein_pct: number | null; fat_pct: number | null; fiber_pct: number | null; moisture_pct: number | null; carb_pct: number | null; omega_ratio: string | null } | null,
   ) => {
     const customIngredients = await loadCustomIngredients();
     const top5 = ingredientList.slice(0, 5).map((i) => i.toLowerCase());
@@ -10080,7 +10355,16 @@ export default function App() {
     total = Math.min(total, processingResult.scoreCap);
     if (foundHarmful.some((h) => h.severity === "toxic")) total = Math.min(total, TOXIC_SCORE_CEILING);
     total = Math.max(5, Math.round(total));
+    const v2 = USE_SCORING_V2
+      ? scoreFoodV2(ingredientList, {
+          processingMethod: processingResult.method, productName: name, harmful: HARMFUL_INGREDIENTS,
+          typedIn: scanMode === "manual",
+          nutrition: { ...((knownNutrition ?? nutritionalProfile) ?? {}), omega_ratio: knownOmegaRatio ?? knownNutrition?.omega_ratio ?? nutritionalProfile?.omega_ratio ?? null },
+        })
+      : null;
+    if (v2) total = v2.total;
     setScore(total);
+    setScoreV2(v2);
     setScoreBreakdown(breakdown);
     if (!isDemo && !isRescore) logScan({ productName: name, score: total, processingMethod: processingResult.method, ingredientCount: ingredientList.length, scanMethod: scanMode, ingredients: ingredientList, flaggedIngredients: foundHarmful.map((f) => f.name) }).catch(() => {});
     // Fire recall check in background — don't await, never blocks results
@@ -10207,6 +10491,7 @@ export default function App() {
     setOnTAPFList(false);
     setProcessing(null);
     setScore(null);
+    setScoreV2(null);
     setProductName("");
     setDbAvoidFlags([]);
     setDbPoorFormFlags([]);
@@ -10733,7 +11018,12 @@ export default function App() {
       total = Math.min(total, processingResult.scoreCap);
       if (foundHarmful.some((h) => h.severity === "toxic")) total = Math.min(total, TOXIC_SCORE_CEILING);
       total = Math.max(5, Math.round(total));
+      const v2 = USE_SCORING_V2
+        ? scoreFoodV2(ingredientList, { processingMethod: processingResult.method, productName: name, harmful: HARMFUL_INGREDIENTS, nutrition: nutritionalProfile })
+        : null;
+      if (v2) total = v2.total;
       setScore(total);
+      setScoreV2(v2);
       setScoreBreakdown(breakdown);
       logScan({ productName: name, score: total, processingMethod: processingResult.method, ingredientCount: ingredientList.length, scanMethod: 'name_search', ingredients: ingredientList, flaggedIngredients: foundHarmful.map((f) => f.name) }).catch(() => {});
       // Save scan to Google Sheet in background
@@ -10781,6 +11071,7 @@ export default function App() {
     setOnTAPFList(false);
     setProcessing(null);
     setScore(null);
+    setScoreV2(null);
     setScoreBreakdown([]);
     setDbAvoidFlags([]);
     setDbPoorFormFlags([]);
@@ -10808,15 +11099,46 @@ export default function App() {
     setProductName(demoName);
     setIngredients(demoList);
     // Purina Pro Plan guaranteed analysis (published label values)
-    setNutritionalProfile({
+    const demoGA = {
       protein_pct: 30,
       fat_pct: 20,
       fiber_pct: 3,
       moisture_pct: 12,
       carb_pct: 28,
       omega_ratio: "14:1",
-    });
-    await processIngredients(demoName, demoRaw, demoList, "kibble", "14:1", true);
+    };
+    setNutritionalProfile(demoGA);
+    await processIngredients(demoName, demoRaw, demoList, "kibble", "14:1", true, false, demoGA);
+  };
+
+  // Worst-case sample (2026-11-20, Kyle: "do a bad one like Purina so I can see all
+  // the changes"). Ingredients + guaranteed analysis copied verbatim from the maker's
+  // own product page, read 2026-11-20:
+  // https://www.kibblesnbits.com/product/kibbles-n-bits-original-savory-beef-chicken-flavors-dry-dog-food/
+  // Exercises every v2 rule: corn first, BHA, propylene glycol, caramel color, five
+  // dyes incl. titanium dioxide, zinc + manganous oxide, peas after the salt line.
+  const loadBadDemo = async () => {
+    const demoName = "Kibbles 'n Bits Original Savory Beef & Chicken";
+    const demoRaw =
+      "Corn, Soybean Meal, Beef & Bone Meal, Whole Wheat, Animal Fat (bha Used As Preservative), Corn Syrup, Wheat Middlings, Water Sufficient For Processing, Animal Digest (source Of Chicken Flavor), Propylene Glycol, Salt, Hydrochloric Acid, Potassium Chloride, Peas, Caramel Color, Sorbic Acid (used As A Preservative), Choline Chloride, Sodium Carbonate, Minerals (Ferrous Sulfate, Zinc Oxide, Manganous Oxide, Copper Sulfate, Calcium Iodate, Sodium Selenite), Vitamins (Vitamin E Supplement, Niacin, D-Calcium Pantothenate, Vitamin A Supplement, Riboflavin Supplement, Thiamine Mononitrate, Vitamin D3 Supplement, Vitamin B12 Supplement, Pyridoxine Hydrochloride, Folic Acid, Biotin), DL-methionine, Calcium Sulfate, Carrots, Green Beans, Wheat Flour, Titanium Dioxide (color), Lactic Acid (used As A Preservative), Yellow 5, Yellow 6, Red 40, BHA (used As A Preservative), Blue 1";
+    const demoList = demoRaw
+      .split(",")
+      .map((i) => i.trim())
+      .filter((i) => i.length > 0);
+    resetDemoState();
+    setProductName(demoName);
+    setIngredients(demoList);
+    // Published guaranteed analysis (min protein 19, fat 8–12, max fiber 4, moisture 18).
+    const demoGA = {
+      protein_pct: 19,
+      fat_pct: 8,
+      fiber_pct: 4,
+      moisture_pct: 18,
+      carb_pct: 44,
+      omega_ratio: null,
+    };
+    setNutritionalProfile(demoGA);
+    await processIngredients(demoName, demoRaw, demoList, "kibble", undefined, true, false, demoGA);
   };
 
   const loadGoodDemo = async () => {
@@ -10831,14 +11153,15 @@ export default function App() {
     setProductName(demoName);
     setIngredients(demoList);
     // Simple Food Project guaranteed analysis (published label values)
-    setNutritionalProfile({
+    const demoGA = {
       protein_pct: 46,
       fat_pct: 22,
       fiber_pct: 2,
       moisture_pct: 9,
       carb_pct: 14,
       omega_ratio: "4:1",
-    });
+    };
+    setNutritionalProfile(demoGA);
     await processIngredients(
       demoName,
       demoRaw,
@@ -10846,6 +11169,8 @@ export default function App() {
       "freeze-dried",
       "4:1",
       true,
+      false,
+      demoGA,
     );
   };
 
@@ -11238,6 +11563,16 @@ export default function App() {
                   onPress={loadGoodDemo}
                 >
                   <Text style={styles.demoBtnText}>Simple Food Project</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={[styles.demoRow, { marginTop: 6 }]}>
+                <TouchableOpacity
+                  style={[styles.demoBtn, styles.demoBtnBad, { flex: 1 }]}
+                  onPress={loadBadDemo}
+                >
+                  <Text style={[styles.demoBtnText, { color: t.critical }]}>
+                    🚩 Kibbles 'n Bits (worst case)
+                  </Text>
                 </TouchableOpacity>
               </View>
               {SHOW_TREATS && (
@@ -12079,7 +12414,7 @@ export default function App() {
                       { color: getScoreColor(score) },
                     ]}
                   >
-                    {score}
+                    {scoreV2 ? scoreV2.grade : score}
                   </Text>
                   <View style={styles.scoreHeroMeta}>
                     <Text
@@ -12088,7 +12423,7 @@ export default function App() {
                         { color: getScoreColor(score) },
                       ]}
                     >
-                      {getScoreLabel(score)}
+                      {getScoreLabel(score)}{scoreV2 ? ` · ${score}/100` : ""}
                     </Text>
                     <Text
                       style={[
@@ -12101,9 +12436,19 @@ export default function App() {
                     <Text style={styles.scoreHeroNote}>
                       Processing · Ingredients · Nutrition Research
                     </Text>
+                    {scoreV2 ? <V2EnergeticsChip e={scoreV2.energetics} /> : null}
+                    {scoreV2 && scoreV2.kibbleRank !== null ? (
+                      <Text style={{ color: t.textStrong, fontSize: 12.5, fontWeight: "800", marginTop: 4 }}>
+                        📊 {scoreV2.kibbleRank >= 50 ? `Better than ${scoreV2.kibbleRank}% of kibbles we've scored` : `Lower than ${100 - scoreV2.kibbleRank}% of kibbles we've scored`}
+                      </Text>
+                    ) : null}
                   </View>
                 </View>
               )}
+
+              {/* Scoring v2 warnings — ❤️ heart, ☣️ possible carcinogens, 🚫 dyes,
+                  ⚠️ liver, 🎈 bloat… each names the organ (2026-11-20). */}
+              {score !== null && scoreV2 && <V2WarningsCard warnings={scoreV2.warnings} />}
 
               {/* ── AT-A-GLANCE SUMMARY (v1.9 remodel, step 3) ────────────────
                   The scanner-app move: under the score, two short lists that
@@ -12367,7 +12712,7 @@ export default function App() {
                       The short version
                     </Text>
                     <Text style={{ color: getScoreColor(score), fontSize: 20, fontWeight: "800", marginBottom: 10 }}>
-                      {getScoreLabel(score)} — {score}/100
+                      {scoreV2 ? `${scoreV2.grade} · ` : ""}{getScoreLabel(score)} — {score}/100
                     </Text>
 
                     {clean ? (
@@ -12599,7 +12944,25 @@ export default function App() {
                 </View>
               )}
 
-              {scoreBreakdown.length > 0 && (
+              {scoreV2 && (
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitle}>Why This Grade</Text>
+                  <V2Breakdown result={scoreV2} />
+                </View>
+              )}
+              {scoreV2 && (
+                <AccordionSection title="🔥 How it's made — best to worst" door="whats-in-it">
+                  <V2ProcessingChart current={scoreV2.processing} />
+                  <V2KibbleExplainer />
+                  <V2PesticideList />
+                </AccordionSection>
+              )}
+              {scoreV2 && (
+                <AccordionSection title="⭐ What a top-scoring food looks like" door="whats-in-it">
+                  <V2ExampleFoods />
+                </AccordionSection>
+              )}
+              {!scoreV2 && scoreBreakdown.length > 0 && (
                 <View style={styles.section}>
                   <Text style={styles.sectionTitle}>Why This Score</Text>
                   {scoreBreakdown.map((item, i) => (

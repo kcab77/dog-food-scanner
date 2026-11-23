@@ -101,6 +101,7 @@ dog-food-scanner/
 │   └── login.tsx               # Email OTP sign-in
 ├── lib/                        # App-side helpers
 │   ├── supabase.js             # Auth, dog profiles, scan/feedback logging
+│   ├── scoring-v2.ts           # 🧮 v2 scorer — on in 1.9.4 TestFlight via USE_SCORING_V2 (docs/SCORING_V2.md)
 │   └── theme.ts                # 🎨 SINGLE SOURCE OF TRUTH for all app colour
 ├── components/ constants/ hooks/   # Expo starter scaffolding (largely unused)
 ├── storage/ assets/            # App storage helpers · icons, images, fonts
@@ -243,6 +244,12 @@ Embeds (voyage-3) and upserts directly — no Claude generation. IDs are `qa-<to
 ## PawGrade Scoring System
 
 *(Current version is whatever `app.json` → `version` says — don't trust a number written here.)*
+
+**🧮 Scoring v2 (from scratch, 2026-11-20, Kyle's request): `lib/scoring-v2.ts`, design + results +
+open decisions in `docs/SCORING_V2.md`. It IS wired in behind `USE_SCORING_V2 = true` in
+`app/index.tsx` (on in the 1.9.4 TestFlight builds; letter grades, cooking-method ceilings — kibble
+max 70). The v1 rules below still compute alongside and come back if the flag is set to false.
+Not yet in an App Store release.**
 
 Scoring algorithm (**do not change scoring without asking Kyle** — full detail + rationale in
 `docs/APP_SPEC.md` § 3, keep that file in sync too):

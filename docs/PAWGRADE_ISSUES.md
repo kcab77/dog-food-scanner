@@ -37,6 +37,91 @@ Kyle's running list of what's wrong with the app. Add to it as things come up; m
 
 ---
 
+## 🧮 Scoring v2 — draft built 2026-11-20, waiting on Kyle
+- New scorer from scratch in `lib/scoring-v2.ts` (old one untouched). Design, results and open
+  decisions: `docs/SCORING_V2.md`. Median 46 → 58; Below Avg/Low 55 → 22 of 95 foods.
+- Next: Kyle reviews → decide selenite tier + vitamin D3 → wire into results UI → ship.
+
+---
+
+## 📝 Research to-do (logged 2026-11-20)
+- **Sorghum — researched 2026-11-20, Kyle to decide.** Scoring v2 treats it as NEUTRAL until he does.
+  - **Dr. Judy: negative, not mixed** — but only from her video *description* (written by her team, not
+    her own words; transcript unavailable): "Sorghum, Starches, Fats, Dry Coats", 2021-07-07,
+    https://www.youtube.com/watch?v=uIIlOP3galk — "the nutritional deficiencies of sorghum… known to
+    cause inflammation in the body", and says a researcher behind the food had "a huge grant from the
+    sorghum industry." No source cited for inflammation = clinical opinion. drjudymorgan.com search for
+    "sorghum": 0 results. Becker: nothing found. Jones: passing 2014 mention only.
+  - **Primal Kibble in the Raw** (all 5 dog recipes) lists sorghum #2–#3 (primalpetfoods.com).
+  - **Trials in dogs (4, none measured inflammation):** sorghum digests about like corn, slightly below
+    rice. Carciofi 2008 (UNESP, Brazil, 36 dogs): slower, later glucose/insulin rise than rice/corn.
+    Teixeira 2019 & 2021 (UFRGS, Brazil, govt-funded, 8 Beagles each): no glucose difference.
+    Alvarenga & Aldrich 2018 (Kansas State, **US Sorghum Checkoff-funded**): whole sorghum 81.1% vs
+    83.0% digestibility for a rice/wheat/corn mix.
+  - **Pesticides (USDA NASS, % acres treated):** sorghum 2024 — herbicide 81%, insecticide 6%,
+    fungicide 2%; corn 2021 — 96% / 14% / 19%. Similar atrazine (63 vs 65%) and glyphosate (40 vs 41%).
+  - **TCVM:** no veterinary source classifies it.
+- **Peas/lentils "top 5" — who said it?** Kyle set the heart rule to the TOP 5 (2026-11-20), believing
+  Dr. Judy Morgan or Dr. Andrew Jones said top 5. FDA's own wording was "within the first 10".
+  Find the source (their blog / YouTube / books) and record it in docs/SOURCES.md.
+- ✅ **Pesticides on carb sources** — done 2026-11-20 (USDA NASS / PDP, FDA, CFIA → docs/SOURCES.md);
+  built into scoring v2 + the "Carbs: least to most sprayed" list.
+
+## 🐕 Hershey + research to-do (logged 2026-11-22)
+**Hershey right now:** 8 yrs. Good in the day — running and sprinting fine, minimal limping in the
+morning — but **limping more at night** (back and sometimes front legs), a bit slower. On half a can of
+sardines + close to a full serving of fish oil. **Off probiotics for months.**
+- [ ] **Add green-lipped mussel (GLM)** for the night limping — app says ~2 weeks to notice vs 6–8 for fish oil, and "use both".
+- [ ] **Fish oil + GLM together — safe?** (asked by a lady at the park who gives her Lab both). App content says use both;
+      check: shellfish allergy, total omega-3 dose adding up, and the bleeding-time note before surgery/NSAIDs.
+- [ ] **Collagen on top of fish oil + GLM — OK?** Research whether the three stack safely and whether collagen adds anything.
+- [ ] **Gut first:** maybe leaky gut. Plan = heal/seal the gut first (one thing at a time), THEN add mushrooms.
+- [ ] **Mushrooms** — he isn't on any yet (Kyle feels guilty). Research which (turkey tail, lion's mane, reishi…) and doses.
+- [ ] **Four Leaf Rover best sellers** — research most of their range, starting with **colostrum** (a best seller), plus
+      their mushroom blend, leaky-gut protocol, probiotics. What's in each, evidence, and whether they fit Hershey.
+- [ ] If the night limping is new or getting worse → worth a vet check to see what's behind it (arthritis vs a
+      ligament or other cause) before adding a stack of supplements.
+
+---
+
+## ✅ To-do list from 2026-11-19/20 (Kyle's CEO list)
+**Ship**
+- [ ] Send the latest scoring v2 round to TestFlight (kibble cap 70, pesticides, homemade disclaimer, chart, examples, top-5 peas)
+- [ ] Commit + push everything (scoring v2 and the website AI brain are not in git yet)
+- [ ] Deploy the website AI brain (push = deploy) — the AI sees all the app's knowledge
+- [ ] Decide 1.9.3 vs 1.9.4 for App Store review
+**Decisions**
+- [ ] Sodium selenite tier (severe hits half of all foods) · vitamin D3 (vault vs SYNTHETIC doc)
+- [ ] Propylene glycol "toxic" — toxic to cats, allowed in dog food; keep or move to severe?
+- [ ] Turkey warming (app) or cooling (Dr. Judy)? · Venison/pork conflict in the vault note
+- [ ] Sorghum: penalise (Dr. Judy video description) or keep neutral?
+- [ ] "Roadkill" line — confirm Dr. Judy's source
+- [ ] **Added oils / rendered fats high on the list** — penalise? (Kyle: fat from meat is fine; oils
+      "shouldn't be high up" — drafted a top-5 rule 2026-11-20, then parked: "idk, leave it for now")
+**Brand**
+- [ ] Name change → Common Sense Dog ("Common Sense Dog: Food Scanner") — check App Store + USPTO trademark first
+- [ ] Slogan "Every bowl can be better." · Logo to go with the name (designer: Fiverr / 99designs)
+- [ ] Have a lawyer review the homemade disclaimer + main disclaimer
+**Data & access**
+- [x] ✅ `APP_SECRET` repo secret added by Kyle 2026-11-22 — scanner alarm passed its first run (green). Daily from now on.
+- [ ] `gh auth login` in Terminal (so Claude can see Actions / repo settings)
+- [ ] Make the GitHub repo PRIVATE (it's public; no keys leaked — checked 2026-11-22 — but the scoring engine is visible)
+- [ ] Reconnect the Vercel connector to the account that owns common-sense-dog-s-projects (website traffic)
+- [ ] App Store Connect API key (Sales role) → script for daily downloads next to scans
+- [ ] Anonymous device ID on scans so unique people can be counted; drop-off tracking (open → scan → result → AI)
+- [ ] Where did "50 scans" come from? DB shows 5 real scans since August (likely App Store sessions)
+**Product**
+- [ ] Homemade: ask for AMOUNTS ("1 lb beef, 2 eggs") → real nutrient math vs NRC/AAFCO by dog weight (goal #2)
+- [ ] Snap the FRONT of the bag / type a product name → look up the real ingredient list (never guess)
+- [ ] Shorter first screen (disclaimer gate) · "Save your dog" nudge after first scan (profile + AI memory)
+- [ ] Itchy-skin topic card (draft in storm-reports/itchy-skin-allergies-briefing.html); vinegar-rinse disagreement on the yeast card
+- [ ] Mark the Ingredient Nutrient Map (https://claude.ai/artifact/Q7vruTqg2QUEmCr992ZcwQ)
+**Growth (after v2 is live)**
+- [ ] Film the 15s/30s video with Hershey (scripts on request) · post TikToks as YouTube Shorts too
+- [ ] Apple Search Ads test ~$5/day · brand pages on commonsensedog.com (3–5/week)
+
+---
+
 ## 🎯 Long-term goals
 
 ### 2. Type-in should understand a whole homemade meal, not just a bag label

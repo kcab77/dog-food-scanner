@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Itchy Skin & Allergies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFFFFF; --shell:#F5F6F8; --line:#E2E5EA; --soft:#F0F2F5;
+    --ink:#14181D; --dim:#525A63; --faint:#89929C;
+    --blue:#1B5FA8; --blue-t:#E8F0F9;
+    --green:#1F7A3D; --green-t:#E7F4EC;
+    --amber:#8A6100; --amber-t:#FDF4DE;
+    --red:#A8261C; --red-t:#FBEAE8;
+    --track:#E9ECF0;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--shell);color:var(--ink);
+    font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:860px;margin:0 auto;padding:44px 22px 90px;
+        display:flex;flex-direction:column;gap:26px}
+
+  /* header */
+  header{display:flex;flex-direction:column;gap:10px}
+  .kicker{font-family:"Roboto Mono",ui-monospace,monospace;font-size:11px;
+          font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--blue)}
+  h1{margin:0;font-size:clamp(28px,4.4vw,38px);line-height:1.12;
+     letter-spacing:-.022em;font-weight:800;text-wrap:balance}
+  .meta{font-family:"Roboto Mono",ui-monospace,monospace;font-size:12px;color:var(--faint)}
+
+  /* verification banner — MUST be truthful */
+  .verify{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--blue);
+          border-radius:8px;padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+  .verify .h{font-family:"Roboto Mono",ui-monospace,monospace;font-size:11px;font-weight:700;
+             letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+  .tally{display:flex;gap:10px;flex-wrap:wrap;font-family:"Roboto Mono",ui-monospace,monospace;
+         font-size:12.5px}
+  .tally span{background:var(--soft);border-radius:5px;padding:4px 10px;font-weight:500}
+  .tally span b{font-weight:700}
+
+  section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:26px}
+  section > h2{margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.12em;
+               text-transform:uppercase;color:var(--faint);
+               font-family:"Roboto Mono",ui-monospace,monospace}
+  section > .lead{margin:0 0 16px;font-size:21px;font-weight:700;letter-spacing:-.015em;
+                  line-height:1.35;text-wrap:balance}
+  section p{margin:0 0 12px;color:var(--dim)}
+  section p:last-child{margin-bottom:0}
+  section p b,section li b{color:var(--ink)}
+
+  /* findings */
+  .finding{border-top:1px solid var(--soft);padding:18px 0;display:flex;flex-direction:column;gap:9px}
+  .finding:first-of-type{border-top:none;padding-top:4px}
+  .finding:last-of-type{padding-bottom:0}
+  .frow{display:flex;align-items:flex-start;gap:14px}
+  .rank{font-family:"Roboto Mono",ui-monospace,monospace;font-size:12px;font-weight:700;
+        color:var(--faint);padding-top:3px;min-width:22px}
+  .ftext{flex:1;min-width:0}
+  .ftitle{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.35;margin:0 0 5px}
+  .fbody{margin:0;color:var(--dim);font-size:15px}
+  .score{font-family:"Roboto Mono",ui-monospace,monospace;font-size:12px;font-weight:700;
+         border-radius:6px;padding:5px 9px;white-space:nowrap}
+  .s-hi{background:var(--green-t);color:var(--green)}
+  .s-mid{background:var(--amber-t);color:var(--amber)}
+  .s-lo{background:var(--red-t);color:var(--red)}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-left:36px}
+  .chip{font-family:"Roboto Mono",ui-monospace,monospace;font-size:10.5px;font-weight:600;
+        border-radius:5px;padding:3px 8px;background:var(--soft);color:var(--dim)}
+  .chip.sup{background:var(--green-t);color:var(--green)}
+  .chip.chal{background:var(--red-t);color:var(--red)}
+
+  /* callouts */
+  .callout{border-radius:9px;padding:20px;display:flex;flex-direction:column;gap:9px}
+  .callout .h{font-family:"Roboto Mono",ui-monospace,monospace;font-size:11px;font-weight:700;
+              letter-spacing:.1em;text-transform:uppercase}
+  .callout .t{font-size:18px;font-weight:700;line-height:1.4;letter-spacing:-.012em}
+  .callout p{margin:0}
+  .c-blue{background:var(--blue-t)} .c-blue .h{color:var(--blue)}
+  .c-amber{background:var(--amber-t)} .c-amber .h{color:var(--amber)}
+
+  ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:var(--dim)}
+
+  /* claim safety */
+  .safety{display:grid;gap:12px}
+  .band{border-radius:8px;padding:15px 18px}
+  .band .h{font-family:"Roboto Mono",ui-monospace,monospace;font-size:11px;font-weight:700;
+           letter-spacing:.09em;text-transform:uppercase;margin-bottom:7px}
+  .band ul{gap:6px;font-size:14.5px}
+  .b-assert{background:var(--green-t)} .b-assert .h{color:var(--green)}
+  .b-caveat{background:var(--amber-t)} .b-caveat .h{color:var(--amber)}
+  .b-avoid{background:var(--red-t)} .b-avoid .h{color:var(--red)}
+
+  /* references */
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-family:"Roboto Mono",ui-monospace,monospace;font-size:10.5px;
+     font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);
+     padding:0 10px 9px;border-bottom:1px solid var(--line)}
+  td{padding:11px 10px;border-bottom:1px solid var(--soft);color:var(--dim);vertical-align:top}
+  td a{color:var(--blue);text-decoration:none;font-weight:500}
+  td a:hover{text-decoration:underline}
+  .tag{font-family:"Roboto Mono",ui-monospace,monospace;font-size:10px;font-weight:700;
+       border-radius:4px;padding:3px 7px;white-space:nowrap}
+  .t-ok{background:var(--green-t);color:var(--green)}
+  .t-part{background:var(--amber-t);color:var(--amber)}
+  .t-bad{background:var(--red-t);color:var(--red)}
+  .wrapper{overflow-x:auto}
+
+  footer{border-top:1px solid var(--line);padding-top:20px;font-size:13px;color:var(--faint)}
+  footer p{margin:0 0 8px}
+  footer b{color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="kicker">Storm Research · four-lens briefing</div>
+    <h1>Itchy skin &amp; allergies in dogs — what actually helps at home</h1>
+    <div class="meta">2026-11-20 · prepared for a dog owner deciding what to try, and a builder deciding what goes in PawGrade</div>
+  </header>
+
+  <div class="verify">
+    <div class="h">Verification</div>
+    <div class="tally">
+      <span><b>19</b> citations checked against the primary source</span>
+      <span><b>0</b> fabricated</span>
+      <span><b>11</b> corrected</span>
+      <span><b>3</b> demoted</span>
+    </div>
+    <p style="margin:0;font-size:13.5px;color:var(--dim)">Six independent checkers re-read every study and every vet page. Nothing was invented, but most claims came back slightly overstated and have been corrected below: the vinegar trial never says "apple cider", the flax result was within-group not vs placebo, the probiotic puppy work was two litters not a randomised trial, and the CBD itch drop held vs baseline only at day 14. One source (Tham, <i>Today's Veterinary Practice</i> — elimination-diet failure figures) could only be read second-hand and is marked unverified.</p>
+  </div>
+
+  <section>
+    <h2>60-second summary</h2>
+    <p class="lead">The best-supported home remedy for an itchy dog is a bath. Everything else is slower, smaller, or untested in dogs.</p>
+    <p><b>Settled:</b> food allergy explains only about 1 in 5 itchy dogs, and when it does, the usual culprits are <b>beef, dairy and chicken</b> — not grains. The only real test is a strict 8-week elimination diet followed by a rechallenge. Frequent bathing is named by the international dermatology guideline as possibly the single most important thing for itch relief, and flea control comes first. Omega-3 helps chronic itch, but slowly and modestly, and does nothing for a flare.</p>
+    <p><b>Contested:</b> the holistic camp says diet <i>causes</i> allergy — Finnish survey data link raw tripe and organ meat in puppyhood with about a third the adult allergy rate. That is an association from owner questionnaires, part-funded by raw-food companies, and the same study found fruit linked to <i>more</i> allergy. Popular fixes — apple cider vinegar, coconut oil, quercetin, colostrum, local honey — either have no dog trial at all, or (vinegar spray) were tested and did nothing.</p>
+  </section>
+
+  <section>
+    <h2>Key findings · ranked by evidence quality</h2>
+
+    <div class="finding">
+      <div class="frow">
+        <span class="rank">01</span>
+        <div class="ftext">
+          <p class="ftitle">Food allergy is the minority, and the top allergens are animal proteins, not grains</p>
+          <p class="fbody">Across 22 dog studies, food reactions explain a median <b>18% of itchy dogs</b> (range 9–40%) and 29% of dogs with atopic signs. In 297 dogs with a confirmed positive rechallenge: <b>beef 34%, dairy 17%, chicken 15%, wheat 13%</b>, soy 6%, lamb 5%, corn 4%, egg 4%, rice 2%. Grain-free can't be a cure-all when the meat is the usual trigger — though wheat is real for some dogs.</p>
+        </div>
+        <span class="score s-hi">8/10</span>
+      </div>
+      <div class="chips">
+        <span class="chip sup">Supported by Traditional Vet · Academic · Skeptic</span>
+        <span class="chip chal">Challenged by Holistic Vet (diet-as-cause framing)</span>
+        <span class="chip">Structured literature reviews · rechallenge-confirmed</span>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="frow">
+        <span class="rank">02</span>
+        <div class="ftext">
+          <p class="ftitle">Bathing, flea control and treating infections come before any supplement</p>
+          <p class="fbody">The ICADA guideline: <i>"The intensity and frequency of bathing may be the most important factor in relieving pruritus"</i> (recommendation strength B); year-round flea control; clear yeast or staph first, or the dog keeps itching whatever it eats. Antihistamines give "a small and limited benefit in some dogs". Dr. Becker's iodine foot soak works on the same principle — rinsing allergens off the feet.</p>
+        </div>
+        <span class="score s-hi">7/10</span>
+      </div>
+      <div class="chips">
+        <span class="chip sup">Supported by all four lenses</span>
+        <span class="chip">Expert consensus guideline · not a trial</span>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="frow">
+        <span class="rank">03</span>
+        <div class="ftext">
+          <p class="ftitle">Omega-3 helps chronic itch — slowly and modestly</p>
+          <p class="fbody">In a 60-dog randomised trial, borage + fish oil on top of steroids cut steroid need only from <b>day 64</b> onward (P=0.04); over the full 12 weeks the difference wasn't significant (P=0.32). A 29-dog trial (EPA 50 + DHA 35 mg/kg/day) saw scores improve from baseline. ICADA: not useful for acute flares; reasonable for chronic itch. <b>Flax:</b> the flax arm improved from baseline but the abstract doesn't show it beat placebo — so "don't count on flax" stands.</p>
+        </div>
+        <span class="score s-mid">6/10</span>
+      </div>
+      <div class="chips">
+        <span class="chip sup">Supported by all four lenses</span>
+        <span class="chip chal">Challenged by Academic (post-hoc timing, small n)</span>
+        <span class="chip">Small randomised trials</span>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="frow">
+        <span class="rank">04</span>
+        <div class="ftext">
+          <p class="ftitle">Most popular home fixes are untested in dogs — and vinegar spray was tested and didn't work</p>
+          <p class="fbody">A blinded, split-body trial in 15 atopic beagles sprayed 50/50 vinegar on one side and water on the other daily during a dust-mite flare: <b>no difference</b> in lesions, skin pH or barrier function (vinegar type not stated; author notes diluted pH ~4 may be too weak). Coconut oil: no controlled dog trials; one lab study found virgin coconut oil damaged canine skin-cell membranes. Quercetin, colostrum, nettle, local honey, oatmeal baths: <b>no dog trial found</b> by any lens.</p>
+        </div>
+        <span class="score s-mid">6/10</span>
+      </div>
+      <div class="chips">
+        <span class="chip sup">Supported by Skeptic · Academic · Traditional Vet</span>
+        <span class="chip chal">Challenged by Holistic Vet (clinical experience)</span>
+        <span class="chip">One small RCT + absence of evidence</span>
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="frow">
+        <span class="rank">05</span>
+        <div class="ftext">
+          <p class="ftitle">Raw food early in life is <i>linked</i> to less allergy later — not proven to prevent it</p>
+          <p class="fbody">Finnish DogRisk survey of 4,022 dogs: raw tripe in puppyhood OR 0.36 and raw organ meat OR 0.23 for adult allergy skin signs; ≥80% dry food linked to more. But it's owner-reported, cross-sectional, only 957 dogs reached the final model, fruit was linked to <i>more</i> allergy (OR 2.01), and it was part-funded by raw and pet-food companies. The authors: it "suggests a causal relationship but does not prove it."</p>
+        </div>
+        <span class="score s-lo">4/10</span>
+      </div>
+      <div class="chips">
+        <span class="chip sup">Supported by Holistic Vet</span>
+        <span class="chip chal">Challenged by Academic · Skeptic</span>
+        <span class="chip">Observational · owner-reported</span>
+      </div>
+    </div>
+
+  </section>
+
+  <section>
+    <div class="callout c-blue">
+      <div class="h">The hidden connection</div>
+      <div class="t">The best-evidenced home remedy and the holistic foot soak are the same idea: wash the allergen off.</div>
+      <p>The guideline's top-ranked itch relief (frequent bathing), Dr. Becker's iodine foot soak, and the reason the vinegar spray failed all point the same way. The benefit comes from physically removing allergens from skin and paws, not from what's in the bottle. A plain rinse after walks may do most of what the "special" ingredient is credited with — and it's free.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="callout c-amber">
+      <div class="h">The missing 5th lens</div>
+      <div class="t">The home environment — dust mites.</div>
+      <p>House dust mite is the allergen used to provoke flares in the trials above, and the most common environmental allergen in itchy dogs. No lens addressed reducing it at home: hot-washing bedding weekly, keeping the dog off upholstered furniture, vacuuming with a HEPA filter. It's cheap, holistic-friendly, and has no dog trial either way — a gap worth naming rather than filling with a guess.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>What to actually do</h2>
+    <p class="lead">For a dog owner deciding what to try, and a builder deciding what goes in PawGrade</p>
+    <ul>
+      <li><b>Start with water.</b> Regular baths with a gentle shampoo, and a rinse or foot soak after walks and swims. Highest evidence, lowest cost.</li>
+      <li><b>Rule out the boring causes first:</b> fleas, and yeast or staph infection (a vet skin cytology). An untreated infection makes any diet change look like it failed.</li>
+      <li><b>Testing for food allergy means an 8-week trial — every mouthful.</b> That includes flavored chewable preventives. ⚠️ <b>Heartgard Plus is a beef-flavored chew</b>, and beef is the #1 dog food allergen — if Hershey ever does an elimination trial, his heartworm preventive has to change form for those 8 weeks. Skip hair and saliva allergy tests; they returned "positive" for synthetic fur and saline.</li>
+      <li><b>Keep the fish oil, and give it time.</b> Judge it at 8–12 weeks, not 2. It won't stop a flare.</li>
+      <li><b>App:</b> the yeast card recommends a 50/50 vinegar rinse (Kyle's protocol). Suggest adding it to that card's "Where the advice differs": a 2024 blinded trial in dogs found a 50/50 vinegar spray did no better than water. Keep the rinse — show the disagreement.</li>
+      <li><b>App / vault:</b> Dr. Judy lists <b>venison as warming</b> and <b>pork as cooling</b>. Kyle's vault note lists venison as cooling and pork as neutral. Worth reconciling — it matters for a dog that runs hot.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Draft for the app card</h2>
+    <p class="lead">A starting point for a PawGrade "Itchy skin" QuickTopic — for Kyle to edit</p>
+    <ul>
+      <li><b>5 things to know:</b> (1) Only about 1 in 5 itchy dogs has a food allergy. (2) When it is food, it's usually beef, dairy or chicken — not grains. (3) Baths and rinsing the paws are the best-proven itch relief. (4) Fish oil helps long-term itch but takes 2–3 months. (5) The only real food-allergy test is 8 weeks of one diet, nothing else — not even flavored chews.</li>
+      <li><b>Watch out:</b> an itch that won't quit is often a yeast or staph infection on top. Treat that first, or nothing else will look like it worked.</li>
+      <li><b>Tap-to-open groups:</b> Food allergy or not? · What helps at home · The 8-week diet trial · When to see the vet (open sores, hot spots, ear infections, hair loss, itch that wakes the dog).</li>
+      <li><b>Where the advice differs:</b> Does diet cause it? (holistic: yes, raw puppies get less · studies: linked, not proven) · Vinegar rinse (Dr. Jones recommends · one trial in dogs found no effect) · Coconut oil (popular · no dog trials, one lab warning).</li>
+      <li><b>On a budget:</b> plain baths + a foot rinse after walks · sardines for omega-3 · hot-wash the dog's bed weekly · cooling proteins if your dog runs hot (Dr. Judy: fish, pork, turkey, rabbit, duck).</li>
+      <li><b>Studies:</b> Olivry 2015 ICADA guideline · Mueller 2016 allergen sources · Saevik 2004 fish oil.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Claim safety guide</h2>
+    <p class="lead">What you can say out loud, and what you can't</p>
+    <div class="safety">
+      <div class="band b-assert">
+        <div class="h">✓ Safe to assert</div>
+        <ul>
+          <li>Beef, dairy and chicken are the most common food allergens in dogs; grains are much less common.</li>
+          <li>Food allergy is behind a minority of itchy dogs — roughly 1 in 5.</li>
+          <li>Frequent bathing is a top-ranked itch relief in the international dermatology guideline.</li>
+          <li>Hair and saliva allergy tests failed to tell allergic dogs from healthy ones — and from fake fur and saline.</li>
+          <li>Omega-3 doesn't stop an acute flare.</li>
+        </ul>
+      </div>
+      <div class="band b-caveat">
+        <div class="h">⚖ Assert only with the caveat</div>
+        <ul>
+          <li>Fish oil helps chronic itch — <i>slowly, modestly, in small trials</i>.</li>
+          <li>Raw tripe and organ meat in puppyhood are linked to less adult allergy — <i>owner survey, association only, part industry-funded</i>.</li>
+          <li>CBD/CBDA oil lowered owner-rated itch — <i>4 weeks, 32 dogs, funded by the maker; skin lesions unchanged; raised liver enzyme in 4 of 17</i>.</li>
+          <li>Early probiotics (LGG) lowered allergy in puppies — <i>two litters from one research colony; immune benefit gone 3 years later</i>.</li>
+          <li>Apoquel lists skin lumps as very common and may worsen tumours — <i>UK label wording; the 858 tumour reports are reports, not rates</i>.</li>
+          <li>A food-allergy trial takes ~8 weeks and flavored chews break it — <i>figures read second-hand</i>.</li>
+        </ul>
+      </div>
+      <div class="band b-avoid">
+        <div class="h">✕ Do not claim</div>
+        <ul>
+          <li>"Grain-free fixes allergies."</li>
+          <li>"Apple cider vinegar stops itching" — the one dog trial of a vinegar spray found no effect.</li>
+          <li>"Coconut oil heals itchy skin" — no dog trials.</li>
+          <li>"Quercetin is nature's Benadryl" as proven — no dog trial; the phrase traces to commercial sites.</li>
+          <li>"Local honey helps dog allergies" — no dog study found.</li>
+          <li>"Raw feeding prevents allergies" as fact.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The frontier question</h2>
+    <p class="lead">If puppies are randomly assigned to fresh/raw vs dry food, do fewer of them become allergic adults?</p>
+    <p>It's the one experiment that would settle the biggest disagreement in this report. The holistic camp sees diet as the cause; the trials only treat dogs already itching. The Finnish authors who found the raw-food link asked for exactly this feeding trial. Until it exists, "fresh food may help prevent allergies" is a reasonable bet — not a fact.</p>
+  </section>
+
+  <section>
+    <h2>References</h2>
+    <div class="wrapper">
+      <table>
+        <thead>
+          <tr><th>Source</th><th>Finding</th><th>Funder / where run</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><a href="https://epub.ub.uni-muenchen.de/34138/1/10.1186_s12917-015-0514-6.pdf">Olivry T et al. Treatment of canine atopic dermatitis: 2015 updated ICADA guidelines. BMC Vet Res 2015;11:210</a></td><td>Bathing "may be the most important factor"; year-round flea control; antihistamines small benefit; EFAs not for acute flares; probiotics insufficient evidence.</td><td>International committee, led from NC State; no named funder; authors declare industry consulting (Boehringer, Ceva, Elanco and others)</td><td><span class="tag t-part">PARTIAL — quote fixed</span></td></tr>
+          <tr><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5311844">Olivry T, Mueller RS. CAT (3): prevalence of cutaneous adverse food reactions. BMC Vet Res 2017;13:51</a></td><td>Median 18% of pruritic dogs, 29% with atopic signs, 1–2% of all vet patients.</td><td>NC State / LMU Munich; Royal Canin paid publication charges; authors have Royal Canin ties</td><td><span class="tag t-ok">CONFIRMED</span></td></tr>
+          <tr><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4710035">Mueller RS, Olivry T, Prélaud P. CAT (2): common food allergen sources in dogs and cats. BMC Vet Res 2016;12:9</a></td><td>297 dogs: beef 34%, dairy 17%, chicken 15%, wheat 13%, soy 6%, lamb 5%, corn 4%, egg 4%, rice 2%.</td><td>LMU Munich / NC State / Paris; Royal Canin supported the series</td><td><span class="tag t-ok">CONFIRMED</span></td></tr>
+          <tr><td><a href="https://pubmed.ncbi.nlm.nih.gov/15214949/">Saevik BK et al. Steroid-sparing effect of EFA supplementation in canine AD. Vet Dermatol 2004;15:137–45</a></td><td>60 dogs, 12 wk, borage + fish oil: steroid use not different overall (P=0.32); lower from day 64 (P=0.04, post-hoc windows).</td><td>Norwegian School of Veterinary Science, Oslo; funder not stated</td><td><span class="tag t-ok">CONFIRMED</span></td></tr>
+          <tr><td><a href="https://pubmed.ncbi.nlm.nih.gov/15206474/">Mueller RS et al. Effect of omega-3 fatty acids on canine atopic dermatitis. J Small Anim Pract 2004;45:293–7</a></td><td>29 dogs, 10 wk; flax oil 200 mg/kg and EPA 50 + DHA 35 mg/kg/day groups improved from baseline; placebo did not. Between-group significance not shown in abstract.</td><td>Colorado State University; non-US-government support, unnamed</td><td><span class="tag t-part">PARTIAL — flax claim demoted</span></td></tr>
+          <tr><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11512369/">Marsella R. Allergen exposure and topical vinegar and water spray on skin barrier parameters in atopic dogs. Vet Sci 2024;11:459</a></td><td>15 atopic beagles, blinded split-body: 50/50 vinegar spray = water for lesions, pH, TEWL. Vinegar type not stated.</td><td>University of Florida; no external funding</td><td><span class="tag t-part">PARTIAL — not "apple cider"</span></td></tr>
+          <tr><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7259748">Hemida M et al. Pre- and postnatal exposures and owner-reported canine AD in Finland. PLOS ONE 2020;15:e0225675</a></td><td>406 cases / 1,830 controls; raw meat diets in pregnancy and early puppyhood linked to less AD; "no causality can be established".</td><td>University of Helsinki (DogRisk); Vetcare, MUSH, Moomin Characters, Nature's Variety, Svenska Kulturfonden, crowdfunding incl. a Dr. Mercola campaign</td><td><span class="tag t-part">PARTIAL — design corrected</span></td></tr>
+          <tr><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8478020">Hemida MBM et al. Puppyhood diet and owner-reported allergy/atopy skin signs. J Vet Intern Med 2021;35:2374–83</a></td><td>4,022 dogs; raw tripe OR 0.36, raw organ meat OR 0.23; fruit OR 2.01; 957 in final model.</td><td>University of Helsinki; CAPES, Svenska Kulturfonden, Vetcare, M.I. Industries, Mercola, Moomin, Nature's Variety, MUSH, Kennel Rehu, Hugo &amp; Celine</td><td><span class="tag t-part">PARTIAL — omissions added</span></td></tr>
+          <tr><td><a href="https://pubmed.ncbi.nlm.nih.gov/19496662/">Marsella R. Lactobacillus rhamnosus GG for prevention of AD in dogs. Am J Vet Res 2009;70:735–40</a></td><td>Two litters from atopic colony beagles; LGG litter had lower IgE and skin-test reactions; clinical scores did not differ.</td><td>University of Florida; funder not stated</td><td><span class="tag t-part">PARTIAL — demoted</span></td></tr>
+          <tr><td><a href="https://pubmed.ncbi.nlm.nih.gov/22436376/">Marsella R, Santoro D, Ahrens K. Early probiotic exposure in a canine AD model. Vet Immunol Immunopathol 2012;146:185–9</a></td><td>3 years later, 9 vs 7 dogs: lower clinical scores (group effect, ANOVA); IgE difference had disappeared.</td><td>University of Florida; funder not stated</td><td><span class="tag t-part">PARTIAL</span></td></tr>
+          <tr><td><a href="https://pubmed.ncbi.nlm.nih.gov/35644533/">Loewinger M et al. Mixed CBD/CBDA oil in client-owned dogs with AD. Vet Dermatol 2022;33:329</a></td><td>32 dogs, 4 wk, 2 mg/kg: owner itch lower vs placebo at D28; change from baseline differed only at D14; lesions unchanged; ALP up in 4/17.</td><td>Animal Dermatology &amp; Allergy Specialists (NJ) + Cornell; funded by ElleVet Sciences</td><td><span class="tag t-part">PARTIAL</span></td></tr>
+          <tr><td><a href="https://www.gov.uk/government/publications/vmd-foieir-requests-november-2025/foi202500057-apoquel-side-effects">UK VMD FOI202500057 — Apoquel side effects, Nov 2025</a></td><td>858 adverse-event reports with a neoplasia term; label: skin lumps/papilloma very common, lymphoma very rare, may exacerbate neoplasia.</td><td>UK Veterinary Medicines Directorate (regulator data)</td><td><span class="tag t-ok">CONFIRMED</span></td></tr>
+          <tr><td><a href="https://pubmed.ncbi.nlm.nih.gov/30680834/">Bernstein JA et al. Hair and saliva analysis fails to identify atopic dogs. Vet Dermatol 2019</a></td><td>Every sample positive, including synthetic fur and saline; no difference between atopic and healthy.</td><td>Long Green Animal Dermatology Center (MD), VIN, Cornell; funder not stated</td><td><span class="tag t-part">PARTIAL — sample detail fixed</span></td></tr>
+          <tr><td><a href="https://epub.ub.uni-muenchen.de/126157/">Kasper B, Zablotski Y, Mueller RS. Long-term use of lokivetmab in dogs with AD. Vet Dermatol 2024;35:683–93</a></td><td>Retrospective, 150 dogs: 53/69 evaluable successful; 8% adverse events; 17% lost efficacy.</td><td>LMU Munich; self-funded; senior author has Zoetis ties</td><td><span class="tag t-ok">CONFIRMED</span></td></tr>
+          <tr><td><a href="https://www.naturalawakenings.com/2017/10/31/224862/diy-first-aid-for-dogs-seven-natural-home-remedies">Becker KS. DIY First Aid for Dogs: Seven Natural Home Remedies. Natural Awakenings, 2017-10-31</a></td><td>Povidone-iodine foot soak "the color of iced tea", 2–5 min; "about 50 percent" of foot licking eased by rinsing allergens (her opinion, no source).</td><td>Practitioner article</td><td><span class="tag t-part">PARTIAL</span></td></tr>
+          <tr><td><a href="https://wholefoodsmagazine.com/blog/using-food-therapy-to-keep-pets-naturally-healthy/">Morgan J. Using Food Therapy to Keep Pets Naturally Healthy. WholeFoods Magazine, 2019-03-14</a></td><td>Inflammation = heat; cooling: cold-water fish, pork, turkey, rabbit, alligator, duck; warming: chicken, lamb, venison, goat.</td><td>Practitioner article</td><td><span class="tag t-ok">CONFIRMED</span></td></tr>
+          <tr><td><a href="https://veterinarysecrets.com/why-is-my-dog-so-itchy-and-smelly/">Jones A. Why Is My Dog So Itchy? veterinarysecrets.com, 2026-08-05</a></td><td>Quercetin, garlic ¼ clove/20 lb, ACV by mouth and as a spray, medicated shampoo 10 min contact. "Find the cause."</td><td>Practitioner site; sells own products</td><td><span class="tag t-ok">CONFIRMED</span></td></tr>
+          <tr><td><a href="https://veterinarysecrets.com/licorice-root-for-itchy-dogs/">Jones A. Licorice Root for Itchy Dogs. veterinarysecrets.com, 2026-02-17</a></td><td>~0.5 ml tincture per 20 lb twice daily, 14 days max; not with kidney, liver, heart disease or high blood pressure.</td><td>Practitioner site; sells own products</td><td><span class="tag t-ok">CONFIRMED</span></td></tr>
+          <tr><td><a href="https://www.dvm360.com/view/debunking-the-coconut-oil-fad-in-veterinary-dermatology">dvm360, 2025-07-21, reporting A. Simpson DACVD; Boyd M et al. Vet Dermatol 2019 (virgin coconut oil on canine keratinocytes)</a></td><td>No controlled dog trials; in-vitro membrane damage, no oxidative stress rise; preliminary.</td><td>Trade press; study at NC State</td><td><span class="tag t-part">PARTIAL</span></td></tr>
+          <tr><td><a href="https://todaysveterinarypractice.com/dermatology/elimination-diet-trials-steps-for-success-and-common-mistakes/">Tham H. Elimination diet trials: steps for success and common mistakes. Today's Veterinary Practice</a></td><td>OTC foods with undeclared chicken/pork DNA; 5 wk ~80%, 8 wk &gt;90% diagnosed; flavored chews break trials.</td><td>Trade journal review (DACVD author)</td><td><span class="tag t-bad">UNVERIFIED — primary studies not read</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>The panel is author-built.</b> The four lenses in this briefing were constructed for this
+    report, not sampled from the field. Agreement between them is a strong hypothesis — it is
+    <b>not independent confirmation</b> and must not be presented as consensus.</p>
+    <p><b>Clinical experience is labelled as such.</b> Practice and anecdote can indicate what is
+    worth trying; only trials establish cause. Where this report says a practitioner reports
+    something, no trial has tested it.</p>
+    <p><b>Educational only.</b> Not veterinary advice, and no substitute for a vet who has examined
+    the animal.</p>
+  </footer>
+
+</div>
+</body>
+</html>

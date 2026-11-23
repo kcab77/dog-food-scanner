@@ -1,0 +1,69 @@
+# 🧮 Scoring v2 — draft (NOT live)
+
+**Built 2026-11-20** at Kyle's request: *"completely scrap my scoring system, don't delete it, start
+from scratch... leaning holistic, though not turning people off."* Code: `lib/scoring-v2.ts`
+(`scoreFoodV2`). The live scorer in `app/index.tsx` is untouched. **Swap only after Kyle signs off.**
+
+## How it works
+Start at **50**, add/subtract by category. **Every category is capped**, so no single rule can sink a
+food (v1's "synthetic vitamin load" hit 63 of 95 foods).
+
+| Category | Range | Rule |
+|---|---|---|
+| 🥩 Protein | −12…+15 | named animal #1 (+8), #2 (+4), 3+ in top 5 (+3); unnamed animal (−4 ea), plant protein boosters (−4 ea) |
+| ❤️ Heart | −18…0 | pulses in first 10: #1–3 −7, #4–5 −4, #6–10 −2; taurine added → ⅓ off; ❤️ warning naming the heart |
+| 🐟 Omega-3 | −5…+10 | fish top 5 +8 / 6–10 +5 / lower +2; fish oil above salt line +5, below +2; none −3; seed oil top 10 −3 |
+| 🫀 Organs | 0…+10 | heart +4, liver +4, kidney/spleen/pancreas/tripe/brain +2, gizzard/lung +1; liver #1–2 ⚠️ −2, #3 ℹ️ note |
+| 🌾 Carbs | −12…0 | starch #1 −6, #2–3 −3, #4–5 −1 (whole grains half); one carb split 3+ ways −3 |
+| 🦠 Gut | 0…+4 | probiotics +2 (Kyle recommends; label accuracy caveat), prebiotic +1, fermented +1 |
+| 🥦 Produce | 0…+3 | +1 each whole fruit/veg — "nice extra, not required" |
+| 🪨 Minerals | −6…+3 | chelated +3; inorganic forms (sulfates/oxides/selenite) charged at their HARMFUL tier but floored at −6 together |
+| ⚠️ Additives | −25…0 | canonical `HARMFUL_INGREDIENTS` at approved tiers (mild 2 · moderate 5 · severe 10); toxic caps total at 15 |
+| 🔥 Processing | 0…+15 | raw/FD 15 · gently cooked 12 · air-dried 10 · wet 5 · baked 3 · kibble+raw 3 · kibble 0 |
+
+**Not charged in v2** (per `docs/SYNTHETIC_VS_NATURAL.md`): pyridoxine HCl, vitamin D3 / cholecalciferol,
+retinyl palmitate/acetate, dl-methionine, natural flavor, yeast culture, bone meal (and items scored
+structurally elsewhere). dl-alpha tocopherol noted, not charged.
+
+## Round 2 rules (Kyle, 2026-11-20, points 6–17) — all built
+- **Oxides: big penalty** — copper oxide −8 (AAFCO won't count it toward the copper minimum), other oxides −6 each, on top of the standard premix (sulfates + selenite floored at −6 together).
+- **🔥/❄️ Warming / cooling** — `energetics` (shown, never scored), from the app's corrected TCVM list (2026-08-05), with a "learn more" paragraph.
+- **☣️ Possible carcinogens −15** (BHA, BHT, TBHQ, sodium nitrite), caramel color −12, **🚫 artificial colors −12** (Red 40, Yellow 5/6, Blue 2, titanium dioxide) — each also raises a high-level warning. Additives floor −45.
+- **Manual food-type picker** stays — `processingMethod` drives the processing points.
+- **Full breakdown** — `sections[]`: each category with an icon, title, one-line "what this measures", capped subtotal and its lines.
+- **Letter grade** — `gradeFor()`: A (85+) / B (70–84) / C (50–69) / D (30–49) / F, with +/−; same bands as `scoreLabel`.
+- **Unnamed meat −6 each** (cap −12) with Dr. Judy's roadkill point (Kyle's attribution — not independently verified).
+- **🧂 Salt line** — foods after salt don't count (fish, organs, produce, carbs, pulses); additives, vitamin/mineral forms and probiotics still do.
+- **Omega ratio — only adds**: ≤5:1 +6, ≤8 +3, ≤10 +1, worse 0 (needs the label's omega numbers).
+- **Fat — revised after Kyle's Hershey data (2026-11-20): never penalised.** Fresh/raw diets run 30–50% fat dry (AllProvide ≈33%). Instead an *energy style* note: fat-fuelled (≥25% fat, ≤20% carbs dry) = steady endurance, may tire sooner on repeated sprints; carb-fuelled (≥40% carbs dry) = quicker burst energy. Both quote Hershey's experience. All guaranteed-analysis numbers are converted from as-fed to dry matter first.
+- **Carbs % (GA, dry basis) — Kyle 2026-11-20:** ≤20% 0 · >20% **−6** · >30% **−12** · >40% **−20** (the limit — "no need for more", working dogs up to ~40%). Every carb note carries the life-stage line (puppies, pregnant/nursing, medical conditions → ask your vet). Only fires when the nutrition panel is scanned. **Low fiber** (<3% dry) — info note.
+- **Position:** carb #1 −6, #2 −4, #3 −3, #4 −1, #5 0. Fruit/veg before meats/organs −2 each (max −4). Peas/lentils: **top 5 only** (#1–3 −7, #4–5 −4). Added-oil position rule: parked.
+- **Added:** protein dry-matter bonus/penalty (≥32% +3, <22% −3); GA carb% (>50 −4, >40 −2); 🎈 bloat note when fat/oil is in the first four of a dry food (Raghavan 2006, 2.4×).
+
+## Results on the 95 usable foods (round 2, 2026-11-20)
+No guaranteed-analysis numbers in this dataset, so ratio/fat/protein-% rules didn't fire here.
+
+| | v1 | v2 |
+|---|---|---|
+| Median | 46 | **60** |
+| Grades | — | **A 8 · B 23 · C 39 · D 19 · F 6** |
+| Below 50 (D/F) | 55 | **25** |
+| Kibble median (n=66) | 42 | **56** (6–88) |
+| ❤️ heart warnings · ☣️/🚫 red flags · oxides | — | 36 · 7 · 15 |
+| Energetics | — | warming 52 · neutral 23 · cooling 9 · mixed 7 |
+
+Examples: Taste of the Wild Southwest Canyon 9 → **53 C−** (❤️ peas #2, chickpeas #3). Hill's Sensitive
+Stomach 5 → **6 F** (BHA −15, animal fat, by-products, corn #2, zinc oxide). Pup-Peroni → **15 F** (BHA,
+propylene glycol = toxic cap).
+
+## Open decisions for Kyle
+1. **Sodium selenite = severe (−10)** in `HARMFUL_INGREDIENTS` — hits 50 of 95 foods. v2 floors mineral
+   forms together, but the tier itself may be stronger than the evidence (C6 tier rule: severe needs
+   documented canine harm). Kyle's call.
+2. **Cholecalciferol / vitamin D3**: the vault note says avoid; `SYNTHETIC_VS_NATURAL.md` says normal.
+   v2 follows the latter (it's required in every complete food). Reconcile the vault note.
+3. Labels (`scoreLabel` bands) unchanged.
+4. Wiring: v2 returns `lines` + `warnings` + capped `categories` — the results UI needs the category
+   subtotals (a line can show −10 while its category is floored at −6).
+
+Sources read for the thresholds: see `docs/SOURCES.md` → "Scoring v2".

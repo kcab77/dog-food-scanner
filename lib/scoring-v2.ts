@@ -1,0 +1,730 @@
+/**
+ * PawGrade scoring v2 — DRAFT, NOT WIRED INTO THE APP YET.
+ *
+ * Built 2026-11-20 at Kyle's request: "completely scrap my scoring system, don't
+ * delete it, start from scratch on another one... leaning holistic, though not
+ * turning people off." The live scorer in app/index.tsx is untouched. Swap only
+ * after Kyle signs off on the before/after report. Design + results + open
+ * decisions: docs/SCORING_V2.md.
+ *
+ * DESIGN
+ *  - Start at 50 and add/subtract by CATEGORY. Every category is capped, so no
+ *    single thing can sink (or save) a food. v1's "synthetic vitamin load" rule
+ *    alone hit 63 of 95 foods — that's what the caps exist to prevent.
+ *  - THE SALT LINE (Kyle's rule 14; vault "Salt Divider Rule"): ingredients are
+ *    listed by weight and salt is ~1% or less, so anything after salt is a trace
+ *    amount. Foods (fish, organs, produce, carbs, pulses) after salt don't count.
+ *    Things that work in tiny amounts still do: additives, colours, preservatives,
+ *    vitamin/mineral forms, probiotics (CFU-based).
+ *  - Normal added vitamins are NOT penalised (docs/SYNTHETIC_VS_NATURAL.md:
+ *    "Seeing these on a label is not a warning sign"). Mineral FORMS are graded
+ *    chelate > sulfate > oxide (docs/MINERAL_FORMS_CHEATSHEET.md), with oxides
+ *    penalised hard (Kyle, 2026-11-20).
+ *  - Possible carcinogens and artificial colours are big deductions (Kyle's rule 7).
+ *  - The omega ratio only ever ADDS points (Kyle's rule 15: "nothing but positive").
+ *  - Warming / cooling (TCVM) is shown, never scored — it depends on the dog.
+ *  - Pure: no React, no theme, no network.
+ *
+ * EVIDENCE (read 2026-11-20 — see docs/SOURCES.md → "Scoring v2")
+ *  - Peas/lentils: FDA June 2019 — DCM-reported diets had pulses/potatoes "as main
+ *    ingredients (listed within the first 10 ingredients...)"; FDA never said top 3
+ *    or top 5. Smith 2021 (Tufts/USDA): peas showed the greatest association.
+ *    Not proven causal; mechanism stated as protein displacement.
+ *  - Probiotics: Weese & Arroyo 2003 — no pet food had all listed organisms.
+ *  - Fruit/veg: no carb requirement (NRC, as the app states); Raghavan 2005 veg OR 0.30.
+ *  - Bloat note: Raghavan 2006 — fat/oil in the first four ingredients, 2.4× GDV.
+ *  - "Meat meal could legally be roadkill": Kyle, attributing Dr. Judy Morgan.
+ *    Not independently verified (FDA CPG 690.300 page moved; quote not found on her
+ *    site 2026-11-20) — kept as her attributed view.
+ */
+
+export type Harmful = { term: string; reason: string; severity: string };
+
+export type V2Category =
+  | 'base' | 'protein' | 'heart' | 'omega' | 'organs' | 'carbs'
+  | 'gut' | 'produce' | 'minerals' | 'additives' | 'processing';
+
+export type V2Line = {
+  category: V2Category;
+  icon: string;
+  label: string;
+  value: number;
+  detail?: string;
+  /** The organ this mainly concerns — Kyle's "organ method". */
+  organ?: string;
+};
+
+export type V2Warning = { icon: string; title: string; detail: string; organ?: string; level: 'high' | 'moderate' | 'info' };
+
+export type V2Energetics = {
+  overall: 'Warming' | 'Neutral' | 'Cooling' | 'Mixed' | 'Unknown';
+  icon: string;
+  proteins: { name: string; temp: 'Warming' | 'Neutral' | 'Cooling' }[];
+  learnMore: string;
+};
+
+export type V2Nutrition = {
+  protein_pct?: number | null;
+  fat_pct?: number | null;
+  fiber_pct?: number | null;
+  moisture_pct?: number | null;
+  carb_pct?: number | null;
+  /** e.g. "12:1" */
+  omega_ratio?: string | null;
+};
+
+export type V2Section = { category: V2Category; icon: string; title: string; what: string; subtotal: number; lines: V2Line[] };
+
+export type V2Result = {
+  total: number;
+  grade: string;
+  lines: V2Line[];
+  warnings: V2Warning[];
+  /** Per-category subtotal after its cap. Show these, not raw lines, as the "real" effect. */
+  categories: Record<V2Category, number>;
+  /** The full "why this score" breakdown, grouped and in display order (Kyle's rule 9). */
+  sections: V2Section[];
+  energetics: V2Energetics;
+  processing: string;
+  saltLine: number | null;
+  /** % of scored kibbles this food beats — kibble only, else null. */
+  kibbleRank: number | null;
+};
+
+// ── word lists ──────────────────────────────────────────────────────────────
+const ANIMAL = ['chicken', 'turkey', 'beef', 'lamb', 'pork', 'duck', 'venison', 'bison', 'rabbit', 'goat',
+  'elk', 'kangaroo', 'quail', 'pheasant', 'boar', 'buffalo', 'mutton', 'veal', 'salmon', 'whitefish', 'herring',
+  'sardine', 'anchovy', 'anchovies', 'mackerel', 'trout', 'cod', 'pollock', 'tuna', 'menhaden', 'fish', 'egg', 'liver',
+  'heart', 'kidney', 'tripe', 'gizzard', 'alligator', 'ostrich', 'emu', 'catfish', 'flounder', 'hake', 'shrimp'];
+const GENERIC_ANIMAL = /\b(meat|animal|poultry)( and bone)? meal\b|\banimal protein\b|\bmeat protein\b|\bmeat\b(?! of)|\bpoultry\b(?! fat)/;
+const PLANT_PROTEIN = ['corn gluten', 'corn protein', 'wheat gluten', 'soy protein', 'soybean meal', 'potato protein', 'rice protein', 'canola meal', 'pea protein'];
+// No lookbehind (Hermes): green beans are excluded where PULSE is used.
+const PULSE = /\b(peas?|lentils?|chick ?peas?|garbanzo|fava|faba|pulses?|legumes?|beans?)\b/;
+const isPulse = (ing: string) => (PULSE.test(ing) || PULSE_FRACTION_RE().test(ing)) && !/\bgreen beans?\b/.test(ing);
+const PULSE_FRACTION_RE = () => PULSE_FRACTION;
+const PULSE_FRACTION = /\b(pea|lentil|chickpea|bean|fava|faba)s? (protein|fiber|fibre|starch|flour|hulls?)\b/;
+const POTATO = /\b(sweet )?potato(es)?\b/;
+const MARINE_PROTEIN = /\b(salmon|whitefish|herring|sardines?|anchov(y|ies)|mackerel|trout|cod|pollock|tuna|menhaden|catfish|flounder|hake|ocean fish|fish)\b(?!.*\boil\b)/;
+const MARINE_OIL = /\b(fish|salmon|herring|sardine|anchovy|menhaden|pollock|cod liver|krill|algal|algae|mussel) ?oil\b|\bdha\b|\bgreen[- ]lipped mussel\b|\bkrill\b/;
+const OMEGA6_OIL = /\b(sunflower|safflower|corn|soybean|soy|vegetable|canola|grapeseed|cottonseed) oil\b/;
+const FAT_OR_OIL = /\b(fat|oil|tallow|lard)\b/;
+const STARCH = /\b(corn|maize|wheat|rice|barley|oats?|oatmeal|millet|tapioca|cassava|quinoa|rye|buckwheat|potato(es)?|sweet potato(es)?|flour|starch|grain)\b/;
+const WHOLE_GRAIN = /\b(oats?|oatmeal|brown rice|barley|millet|quinoa|buckwheat|whole grain)\b/;
+const ORGANS: { re: RegExp; name: string; pts: number; why: string }[] = [
+  { re: /\bhearts?\b/, name: 'Heart', pts: 4, why: 'the best natural taurine and CoQ10 source — heart feeds the heart' },
+  { re: /\blivers?\b/, name: 'Liver', pts: 4, why: "nature's multivitamin — vitamin A, B12, folate, iron, copper" },
+  { re: /\bkidneys?\b/, name: 'Kidney', pts: 2, why: 'B12, selenium and iron — kidney feeds the kidneys' },
+  { re: /\bspleen\b/, name: 'Spleen', pts: 2, why: 'the iron organ' },
+  { re: /\bpancreas\b/, name: 'Pancreas', pts: 2, why: 'natural digestive enzymes' },
+  { re: /\btripe\b/, name: 'Tripe', pts: 2, why: 'gut-friendly, natural enzymes' },
+  { re: /\bgizzards?\b/, name: 'Gizzard', pts: 1, why: 'lean protein, iron, zinc' },
+  { re: /\blungs?\b/, name: 'Lung', pts: 1, why: 'lean protein' },
+  { re: /\bbrain\b/, name: 'Brain', pts: 2, why: 'DHA for the brain' },
+];
+const PROBIOTIC = /\b(lactobacillus|bifidobacteri|bacillus (coagulans|subtilis|licheniformis)|enterococcus faecium|pediococcus|saccharomyces|fermentation product|probiotic)/;
+const PREBIOTIC = /\b(chicory|inulin|fructooligosaccharides?|fos|mannan|mos|beet pulp|psyllium)\b/;
+const FERMENTED = /\b(kefir|goat'?s? milk|yogurt|green tripe)\b/;
+const PRODUCE = /\b(blueberr|cranberr|raspberr|blackberr|strawberr|apple|pumpkin|carrot|spinach|kale|broccoli|squash|zucchini|green beans|parsley|celery|cucumber|beet|asparagus|sweet potato|pear|papaya|banana|cabbage|collard|dandelion|kelp)/;
+const CHELATED = /\b(proteinate|amino acid (complex|chelate)|chelate|methionine (complex|hydroxy analogue chelate)|glycinate)\b/;
+const SALT = /^(salt|sea salt|sodium chloride|iodized salt)\b/;
+const TAURINE = /\btaurine\b/;
+
+/** Harmful terms v2 deliberately does NOT charge, and why. */
+const V2_NOT_CHARGED: Record<string, string> = {
+  'pyridoxine hydrochloride': 'Same molecule as food B6 — normal added vitamin.',
+  'cholecalciferol': 'Vitamin D3 — required in a complete food.',
+  'vitamin d3 supplement': 'Vitamin D3 — required in a complete food.',
+  'retinyl palmitate': 'Vitamin A — normal added vitamin.',
+  'retinyl acetate': 'Vitamin A — normal added vitamin.',
+  'dl-alpha tocopherol': 'Synthetic vitamin E — about half as usable as natural. Noted, not charged.',
+  'dl-methionine': 'An amino acid — normal in complete foods.',
+  'natural flavor': 'Vague, not harmful.',
+  'yeast culture': 'Fermentation product — fine.',
+  'bone meal': 'A calcium source.',
+  'corn gluten meal': 'Scored under protein.', 'wheat gluten': 'Scored under protein.',
+  'soy protein isolate': 'Scored under protein.', 'soy protein': 'Scored under protein.', 'soybean': 'Scored under protein / carbs.',
+  'ground corn': 'Scored under carbs.', 'ground wheat': 'Scored under carbs.', 'brewer rice': 'Scored under carbs.', 'grain fragments': 'Scored under carbs.',
+  'canola oil': 'Scored under omega-3.', 'vegetable oil': 'Scored under omega-3.',
+};
+
+/** Kyle's rule 7: possible carcinogens and artificial colours are BIG deductions.
+ * Honest wording: what's established is stated, nothing more. */
+// Checked 2026-11-20 via PubChem's IARC/NTP records:
+//  BHA — IARC Group 2B (possibly carcinogenic), Vol 40 (1986). ✔ carcinogen flag.
+//  4-MEI (in some caramel colours) — IARC 2B, Vol 101 (2012). ✔
+//  Titanium dioxide — IARC 2B, Vol 93 (2010). ✔ (noted inside the dye line)
+//  BHT — IARC Group 3, "not classifiable". ✘ NOT a carcinogen flag → harmful list.
+//  TBHQ — NTP 2-yr feed study: "no evidence of carcinogenic activity". ✘ → harmful list.
+//  Sodium nitrite — NTP: no evidence (rats), equivocal (mice). ✘ → harmful list.
+//  Red 40 not listed by IARC; Blue 1 Group 3 — dyes are penalised for having no
+//  purpose, never called carcinogens.
+const BIG_FLAGS: { re: RegExp; label: string; pts: number; kind: 'carcinogen' | 'color'; detail: string; organ?: string }[] = [
+  { re: /\bbha\b|butylated hydroxyanisole/, label: 'BHA (preservative)', pts: 15, kind: 'carcinogen', organ: 'Liver',
+    detail: 'The WHO cancer agency (IARC) classes BHA as possibly carcinogenic to humans (Group 2B), based on tumours in animal feeding studies. Natural preservatives (mixed tocopherols) do the same job.' },
+  { re: /\bcaramel colou?r\b/, label: 'Caramel color', pts: 12, kind: 'carcinogen',
+    detail: "Some caramel colours contain 4-MEI, which IARC classes as possibly carcinogenic (Group 2B). And it does nothing for your dog — dogs don't care what colour their food is." },
+  { re: /\b(red|yellow|blue|green) ?(no\.? ?)?\d+\b|\bartificial colou?rs?\b|\btitanium dioxide\b|\bfd&c\b/, label: 'Artificial color', pts: 12, kind: 'color',
+    detail: "Dyes like Red 40, Yellow 5/6 and Blue 1 add zero nutrition — they're there to make the food look good to you, not the dog. A dye in the bowl is a sign the formula was built for shelf appeal. (Titanium dioxide is also classed as possibly carcinogenic, IARC Group 2B.)" },
+];
+const BIG_HARMFUL_TERMS = new Set(['bha', 'caramel color', 'artificial color', 'artificial colour', 'red 40', 'yellow 5', 'yellow 6', 'blue 2']);
+
+const SEVERITY_V2: Record<string, number> = { mild: 2, moderate: 5, severe: 10, toxic: 25 };
+const ORGAN_OF: Record<string, string> = {
+  bht: 'Liver · Thyroid', tbhq: 'Liver', 'sodium nitrite': 'Gut',
+  ethoxyquin: 'Liver · Kidneys', menadione: 'Liver · Blood', 'propylene glycol': 'Blood', xylitol: 'Liver · Blood sugar',
+  onion: 'Blood (red cells)', 'onion powder': 'Blood (red cells)', garlic: 'Blood (red cells)', 'garlic powder': 'Blood (red cells)',
+  'sodium selenite': 'Kidneys', 'sodium selenate': 'Kidneys', 'copper sulfate': 'Liver', 'copper oxide': 'Liver', carrageenan: 'Gut',
+};
+
+// TCVM — the app's own corrected list (app/index.tsx "Protein Rotation", corrected 2026-08-05).
+const ENERGETICS: { re: RegExp; name: string; temp: 'Warming' | 'Neutral' | 'Cooling' }[] = [
+  { re: /\bduck\b/, name: 'Duck', temp: 'Cooling' }, { re: /\brabbit\b/, name: 'Rabbit', temp: 'Cooling' },
+  { re: /\b(whitefish|white fish|cod|pollock|flounder|hake)\b/, name: 'White fish', temp: 'Cooling' },
+  { re: /\bpork\b/, name: 'Pork', temp: 'Cooling' }, { re: /\b(wild )?boar\b/, name: 'Wild boar', temp: 'Cooling' },
+  { re: /\bbeef\b/, name: 'Beef', temp: 'Neutral' }, { re: /\begg/, name: 'Egg', temp: 'Neutral' },
+  { re: /\btripe\b/, name: 'Tripe', temp: 'Neutral' }, { re: /\bsalmon\b/, name: 'Salmon', temp: 'Neutral' },
+  { re: /\bsardines?\b/, name: 'Sardine', temp: 'Neutral' }, { re: /\bherring\b/, name: 'Herring', temp: 'Neutral' },
+  { re: /\bquail\b/, name: 'Quail', temp: 'Neutral' },
+  { re: /\bchicken\b/, name: 'Chicken', temp: 'Warming' }, { re: /\bturkey\b/, name: 'Turkey', temp: 'Warming' },
+  { re: /\blamb\b|\bmutton\b/, name: 'Lamb', temp: 'Warming' }, { re: /\bvenison\b/, name: 'Venison', temp: 'Warming' },
+  { re: /\bgoat\b(?!'?s? milk)/, name: 'Goat', temp: 'Warming' }, { re: /\btrout\b/, name: 'Trout', temp: 'Warming' },
+  { re: /\bshrimp\b/, name: 'Shrimp', temp: 'Warming' }, { re: /\bpheasant\b/, name: 'Pheasant', temp: 'Warming' },
+  { re: /\banchov(y|ies)\b/, name: 'Anchovy', temp: 'Warming' },
+];
+
+const CAPS: Record<V2Category, [number, number]> = {
+  base: [50, 50], protein: [-15, 15], heart: [-18, 0], omega: [-5, 14], organs: [0, 10],
+  carbs: [-30, 0], gut: [0, 4], produce: [-4, 3],
+  // minerals: standard premix (sulfates + selenite) floored at -6 together; oxides charged on top, hard.
+  minerals: [-22, 3],
+  additives: [-45, 0], processing: [0, 15],
+};
+
+const SECTION_INFO: Record<V2Category, { icon: string; title: string; what: string }> = {
+  base: { icon: '•', title: 'Starting point', what: 'Every food starts at 50.' },
+  processing: { icon: '🔥', title: "How it's made", what: 'Less heat keeps more of the nutrients. Kibble is the baseline — no penalty.' },
+  protein: { icon: '🥩', title: 'Protein', what: 'Is the main ingredient real, named meat — or plants and mystery meat?' },
+  heart: { icon: '❤️', title: 'Heart (peas & lentils)', what: 'Peas, lentils and other pulses in the top 5 ingredients — the pattern linked to diet-associated heart disease (DCM).' },
+  omega: { icon: '🐟', title: 'Fish & omega-3', what: 'Real fish, fish oil, and the omega-6:3 ratio. Target 5:1 or lower.' },
+  organs: { icon: '🫀', title: 'Organs', what: 'Organs are where the vitamins are concentrated. Heart and liver are the stars.' },
+  carbs: { icon: '🌾', title: 'Carbs, fat & fillers', what: 'Dogs have no carb requirement — starch at the top means less room for meat. Carbs cost more the higher their percentage.' },
+  gut: { icon: '🦠', title: 'Gut', what: 'Probiotics, prebiotic fibre and fermented foods.' },
+  produce: { icon: '🥦', title: 'Fruit & veg', what: 'A nice extra, not a must.' },
+  minerals: { icon: '🪨', title: 'Mineral forms', what: 'Chelated (best) → sulfate (OK) → oxide (poorly absorbed).' },
+  additives: { icon: '⚠️', title: 'Additives & red flags', what: 'Preservatives, dyes and other ingredients with a known concern.' },
+};
+const SECTION_ORDER: V2Category[] = ['processing', 'protein', 'heart', 'omega', 'organs', 'carbs', 'gut', 'produce', 'minerals', 'additives'];
+
+export function detectProcessing(processingMethod = '', productName = ''): string {
+  const s = `${processingMethod} ${productName}`.toLowerCase();
+  if (/home ?made|home[- ]cooked/.test(s)) return 'Homemade';
+  // Kibble WITH raw/freeze-dried bits first — "RawRev… with freeze-dried raw pieces" is kibble.
+  if (/raw (coated|pieces|infused)|rawmix|raw boost|rawrev|with (freeze[- ]?dried )?raw|kibble with raw|freeze[- ]?dried (raw )?(pieces|coated|bites)/.test(s)) return 'Kibble with raw pieces';
+  if (/freeze[- ]?dried/.test(s)) return 'Freeze-Dried';
+  if (/\braw\b/.test(s) && !/raw (coated|pieces|bites in)|rawmix|raw boost|with raw/.test(s)) return 'Raw';
+  if (/gently cooked|fresh|lightly cooked|slow[- ]cooked/.test(s)) return 'Gently Cooked';
+  if (/air[- ]dried|dehydrated/.test(s)) return 'Air-Dried';
+  if (/raw (coated|pieces)|rawmix|raw boost|with raw/.test(s)) return 'Kibble with raw pieces';
+  if (/baked/.test(s)) return 'Baked';
+  if (/\b(wet|canned|can|stew|pate|pâté|loaf)\b/.test(s)) return 'Wet';
+  if (/kibble|dry|extruded/.test(s)) return 'Kibble';
+  return 'Unknown';
+}
+// Kyle's ladder (vault "Processing Methods"): homemade > raw > freeze-dried > gently
+// cooked > air-dried > wet > kibble.
+const PROCESSING_PTS: Record<string, [number, string]> = {
+  Homemade: [15, 'Made at home — full control, freshest'],
+  Raw: [15, 'No heat — nutrients and enzymes intact'],
+  'Freeze-Dried': [14, 'Raw with the water removed at very low temperature — ~95% of nutrients kept'],
+  'Gently Cooked': [12, 'Low-heat cooking keeps more of the nutrients'],
+  'Air-Dried': [10, 'Slow, low-heat drying'],
+  Wet: [5, 'Cooked once in the can, but higher moisture and usually more meat'],
+  Baked: [3, 'Baked at lower heat than extrusion'],
+  'Kibble with raw pieces': [3, 'Kibble with some minimally processed pieces'],
+  Kibble: [0, 'High-heat extrusion — the baseline, no penalty'],
+  Unknown: [0, 'Pick the food type to include this'],
+};
+
+/** Best → worst cooking methods, for the results-screen chart. From Kyle's vault note
+ * "Processing Methods" (ranking + enzyme/temperature table). `points` mirrors
+ * PROCESSING_PTS so the chart and the score always agree. */
+export const PROCESSING_LADDER: { method: string; icon: string; heat: string; enzymes: string; points: number; ceiling: number; note: string }[] = [
+  { method: 'Homemade', icon: '🏠', heat: 'Your choice', enzymes: 'Depends', points: 15, ceiling: 100, note: 'Full control and the freshest food — but only complete if a vet nutritionist formulates it. PawGrade does not check homemade diets against AAFCO.' },
+  { method: 'Raw', icon: '🥩', heat: 'None', enzymes: '~95%', points: 15, ceiling: 100, note: 'Closest to what dogs evolved on. Highest nutrient retention.' },
+  { method: 'Freeze-Dried', icon: '🧊', heat: 'Very low', enzymes: '~95%', points: 14, ceiling: 97, note: 'Raw with the water removed. Nearly as good as raw, and shelf-stable.' },
+  { method: 'Gently Cooked', icon: '🍲', heat: 'Low–medium', enzymes: 'Partial', points: 12, ceiling: 95, note: 'Some enzymes lost, but whole-food ingredients stay intact.' },
+  { method: 'Air-Dried', icon: '🌬️', heat: '104–118°F', enzymes: 'Most survive', points: 10, ceiling: 90, note: 'Slow, low-heat drying. Better than kibble.' },
+  { method: 'Wet', icon: '🥫', heat: '240–250°F', enzymes: 'Mostly lost', points: 5, ceiling: 80, note: 'Cooked hot in the can, but more moisture and usually more meat.' },
+  { method: 'Kibble', icon: '🔥', heat: '250–300°F + pressure', enzymes: 'Virtually none', points: 0, ceiling: 70, note: 'Extruded under high heat and pressure. Vitamins are added back afterwards.' },
+];
+
+/** v2 scores of the 71 kibbles in the products database (2026-11-20). Lets a kibble be
+ * judged against other kibble — Kyle: "tell the customer which kibble is better,
+ * rather than just knocking kibble." Regenerate when the scorer changes. */
+export const KIBBLE_SCORES = [5,10,15,16,23,28,32,34,34,38,40,41,41,42,42,42,45,46,46,46,46,46,47,47,48,51,52,54,55,56,56,56,56,56,57,57,57,57,58,58,58,60,60,62,62,62,62,63,64,64,67,68,72,73,73,73,73,73,73,74,75,75,76,79,79,79,80,87,88,89,91];
+
+/** % of scored kibbles this one beats, or null if it isn't kibble. */
+export function kibbleRank(score: number, processing: string): number | null {
+  if (processing !== 'Kibble' && processing !== 'Kibble with raw pieces') return null;
+  const below = KIBBLE_SCORES.filter((k) => k < score).length;
+  return Math.round((below / KIBBLE_SCORES.length) * 100);
+}
+
+/** Made-up example labels that score 90+ — "what a good food looks like". Graded live by
+ * scoreFoodV2 in the app, so the grades shown can never drift from the real scorer. */
+export const EXAMPLE_FOODS: { title: string; processing: string; why: string; ingredients: string }[] = [
+  { title: 'Raw / freeze-dried', processing: 'freeze-dried',
+    why: 'Named meat first, heart, liver and kidney, real fish, a calcium source (bone), whole-food extras, and almost no added premix.',
+    ingredients: 'Beef, beef heart, beef liver, beef kidney, sardines, ground beef bone, eggs, broccoli, spinach, blueberries, pumpkin seeds, kelp, dried chicory root, salt, zinc proteinate, vitamin E supplement, dried Lactobacillus acidophilus fermentation product' },
+  { title: 'Gently cooked', processing: 'gently cooked',
+    why: 'Two named proteins up top, salmon and salmon oil above the salt line, organs, no peas or lentils, chelated minerals.',
+    ingredients: 'Turkey, turkey heart, salmon, turkey liver, eggs, butternut squash, spinach, blueberries, salmon oil, chia seeds, salt, tricalcium phosphate, zinc proteinate, copper proteinate, vitamin D3 supplement, vitamin E supplement' },
+  { title: 'A great kibble', processing: 'kibble',
+    why: "About as good as kibble gets — a perfect kibble tops out at 70. Meat, meat meal and fish fill the top, organs before any carb, the only grain is #10, natural preservatives, chelated minerals, no dyes.",
+    ingredients: 'Deboned duck, duck meal, whitefish meal, duck liver, duck heart, salmon oil (preserved with mixed tocopherols), pumpkin, blueberries, dried chicory root, oatmeal, salt, zinc proteinate, iron proteinate, copper proteinate, manganese proteinate, vitamin E supplement, dried Lactobacillus acidophilus fermentation product' },
+];
+
+/** Homemade disclaimer (Kyle, 2026-11-20: "make sure you emphasise that with homemade this
+ * is not guidance or in compliance with AAFCO… I don't want to get in trouble").
+ * Draft wording — Kyle should have it reviewed by a lawyer before relying on it. */
+export const HOMEMADE_DISCLAIMER =
+  "PawGrade's grades, nutrient checks and suggestions for homemade or home-prepared food are general " +
+  "education only. They are not a recipe, not a feeding plan and not veterinary advice, and they do not " +
+  "mean a diet is complete and balanced or meets AAFCO nutrient profiles or NRC requirements. PawGrade " +
+  "only reads the ingredients you list — not amounts — so it cannot tell whether a homemade diet has " +
+  "enough of any nutrient. Home-prepared diets often fall short on essential nutrients such as calcium, " +
+  "zinc, vitamin D and vitamin E. Before feeding a homemade diet long-term, have the recipe formulated or " +
+  "reviewed by a board-certified veterinary nutritionist or your veterinarian. PawGrade is not affiliated " +
+  "with AAFCO or any veterinary organisation.";
+
+/** Carb sources, least → most pesticide exposure (USDA NASS Agricultural Chemical Use —
+ * % of planted acres treated, lb active ingredient per acre; USDA Pesticide Data Program —
+ * % of samples with residue; FDA FY2016 and CFIA 2015–16 glyphosate testing). Read
+ * 2026-11-20 — see docs/SOURCES.md → "Pesticides". Applied ≠ residue; both are shown. */
+export const PESTICIDE_CARBS: { re: RegExp; name: string; rank: number; data: string }[] = [
+  { re: /\boats?\b|\boatmeal\b/, name: 'Oats', rank: 1, data: 'Least sprayed: herbicide on 35% of acres, ~0.3 lb/acre. Residue in 6% of samples (glyphosate not tested).' },
+  { re: /\bwheat\b/, name: 'Wheat', rank: 2, data: 'Herbicide on 60–92% of acres, ~0.7 lb/acre. Residue in 72% of flour samples — mostly storage insecticides.' },
+  { re: /\bbarley\b/, name: 'Barley', rank: 3, data: 'Herbicide on 84% of acres, ~0.7 lb/acre. No recent residue testing.' },
+  { re: /\bsorghum\b/, name: 'Sorghum', rank: 4, data: 'Herbicide on 81% of acres, very little insecticide or fungicide, ~2.3 lb/acre. No recent residue testing.' },
+  { re: /\bcorn\b|\bmaize\b/, name: 'Corn', rank: 5, data: 'Herbicide on 96% of acres, ~2.8 lb/acre. Residue in 26–36% of samples; FDA found glyphosate in 63%.' },
+  { re: /\brice\b/, name: 'Rice', rank: 6, data: 'Herbicide on 96% of acres, ~2.8 lb/acre. Residue in 58% of samples (includes imports).' },
+  { re: /\bsoy(bean)?s?\b/, name: 'Soy', rank: 7, data: 'Herbicide on 96% of acres, ~2.5 lb/acre. Glyphosate found in 92% of soybean samples.' },
+  { re: /\bsweet potato(es)?\b/, name: 'Sweet potatoes', rank: 0, data: 'No US spray survey. Residue in 55% of samples.' },
+  { re: /\b(white |russet )?potato(es)?\b/, name: 'Potatoes', rank: 8, data: 'Most sprayed by far: herbicide on 90%, fungicide on 96%, insecticide on 92% of acres, ~37 lb/acre including soil fumigants. Residue in 93% of samples.' },
+  { re: /\b(peas?|lentils?|chick ?peas?|garbanzo)\b/, name: 'Peas, lentils & chickpeas', rank: 0, data: "No US spray survey. Canada's food agency found glyphosate in about half of pea, bean and lentil products." },
+];
+
+/** Fruit & veg with HIGH pesticide residue — USDA Pesticide Data Program, % of samples with
+ * at least one residue (fresh, washed/peeled as a person would). Read 2026-11-20. A residue
+ * found is not the same as over the legal limit; processing (frozen/canned/dried) lowers it.
+ * Kyle (2026-11-20): "for a fruit or something known for pesticides give the warning". */
+export const PESTICIDE_PRODUCE: { re: RegExp; name: string; pct: number; year: number }[] = [
+  { re: /\bpeach/, name: 'peaches', pct: 98, year: 2022 },
+  { re: /\bstrawberr/, name: 'strawberries', pct: 95, year: 2016 },
+  { re: /\bspinach\b/, name: 'spinach', pct: 95, year: 2016 },
+  { re: /\bapples?\b/, name: 'apples', pct: 94, year: 2024 },
+  { re: /\bkale\b/, name: 'kale', pct: 94, year: 2018 },
+  { re: /\bpears?\b/, name: 'pears', pct: 92, year: 2022 },
+  { re: /\bcelery\b/, name: 'celery', pct: 85, year: 2023 },
+  { re: /\bcollard/, name: 'collard greens', pct: 84, year: 2020 },
+  { re: /\bblueberr/, name: 'blueberries', pct: 84, year: 2022 },
+  { re: /\bgreen beans?\b/, name: 'green beans', pct: 83, year: 2022 },
+  { re: /\b(butternut|winter) squash\b/, name: 'winter squash', pct: 82, year: 2021 },
+];
+
+/** Highest score each cooking method can reach (Kyle, 2026-11-20: "base the scoring
+ * on the chart for the cooking methods… a perfect kibble would be a perfect 70").
+ * Above 50, scores are compressed toward the ceiling rather than chopped, so a great
+ * kibble still beats an average one (Kyle also wants kibble differentiated). */
+export const PROCESSING_CEILING: Record<string, number> = {
+  Homemade: 100, Raw: 100, 'Freeze-Dried': 97, 'Gently Cooked': 95, 'Air-Dried': 90,
+  Wet: 80, Baked: 75, 'Kibble with raw pieces': 75, Kibble: 70, Unknown: 100,
+};
+export function applyCeiling(score: number, processing: string): number {
+  const c = PROCESSING_CEILING[processing] ?? 100;
+  if (score <= 50 || c >= 100) return Math.min(score, c);
+  return Math.round(50 + ((Math.min(score, 100) - 50) * (c - 50)) / 50);
+}
+
+/** Letter grade — same bands as lib/theme.ts scoreLabel (85 / 70 / 50 / 30). */
+export function gradeFor(score: number): string {
+  if (score >= 85) return score >= 95 ? 'A+' : score >= 88 ? 'A' : 'A−';
+  if (score >= 70) return score >= 80 ? 'B+' : score >= 75 ? 'B' : 'B−';
+  if (score >= 50) return score >= 63 ? 'C+' : score >= 56 ? 'C' : 'C−';
+  if (score >= 30) return score >= 43 ? 'D+' : score >= 36 ? 'D' : 'D−';
+  return 'F';
+}
+
+const parseRatio = (r?: string | null): number | null => {
+  if (!r) return null;
+  const m = /([\d.]+)\s*:\s*([\d.]+)/.exec(r);
+  if (!m) return null;
+  const a = parseFloat(m[1]), b = parseFloat(m[2]);
+  return b > 0 ? a / b : null;
+};
+
+// ── scorer ──────────────────────────────────────────────────────────────────
+export function scoreFoodV2(
+  ingredientList: string[],
+  opts: { processingMethod?: string; productName?: string; harmful: Harmful[]; nutrition?: V2Nutrition | null; /** typed in by hand — usually a homemade bowl */ typedIn?: boolean },
+): V2Result {
+  const list = ingredientList.map((i) => i.toLowerCase().replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const lines: V2Line[] = [];
+  const warnings: V2Warning[] = [];
+  const add = (category: V2Category, icon: string, label: string, value: number, detail?: string, organ?: string) =>
+    lines.push({ category, icon, label, value, detail, organ });
+  const saltIdx = list.findIndex((i) => SALT.test(i));
+  const counts = (idx: number) => saltIdx < 0 || idx < saltIdx; // above the salt line?
+  const top = (k: number) => list.slice(0, saltIdx < 0 ? k : Math.min(k, saltIdx));
+  const isAnimal = (ing: string) => ANIMAL.some((a) => new RegExp(`\\b${a}s?\\b`).test(ing)) && !/\b(fat|oil|broth|flavou?r|digest|by-?products?|tallow)\b/.test(ing);
+  const n = opts.nutrition ?? null;
+  const moisture = n?.moisture_pct ?? null;
+  const dm = (v?: number | null) => (v == null ? null : moisture != null && moisture < 100 ? (v / (100 - moisture)) * 100 : v / 0.9);
+
+  add('base', '•', 'Starting point', 50);
+  if (saltIdx >= 0) {
+    const after = list.length - saltIdx - 1;
+    add('base', '🧂', `Salt line at #${saltIdx + 1}`, 0,
+      `Ingredients are listed by weight, and salt is usually about 1% of the food or less — so each of the ${after} ingredient${after === 1 ? '' : 's'} after it makes up less than 1% of the food. Fruit and veg there are fine. Meats, fish, fish oil and organs belong above it. (Vitamins, minerals, additives and probiotics work in tiny amounts, so they're judged wherever they are.)`);
+  }
+
+  // 1. PROTEIN ────────────────────────────────────────────────
+  if (list[0] && isAnimal(list[0])) add('protein', '🥩', `Named animal protein first (${list[0]})`, 8, 'The biggest ingredient by weight is real, named meat or fish.');
+  else if (list[0]) add('protein', '🥩', `First ingredient isn't a named animal protein (${list[0]})`, -4, 'The biggest single ingredient is a plant or an unnamed source.');
+  if (list[1] && isAnimal(list[1])) add('protein', '🥩', 'Second ingredient is also named animal protein', 4);
+  const animalTop5 = top(5).filter(isAnimal).length;
+  if (animalTop5 >= 3) add('protein', '🥩', `${animalTop5} named animal proteins in the top 5`, 3, 'Meat-forward recipe.');
+  // By-products are charged once, by HARMFUL_INGREDIENTS — not again here.
+  const generic = list.filter((i, idx) => counts(idx) && GENERIC_ANIMAL.test(i) && !isAnimal(i) && !/by-?products?/.test(i));
+  if (generic.length) add('protein', '❓', `Unnamed meat: ${generic.join(', ')}`, -6 * Math.min(generic.length, 2),
+    'The label doesn\'t say which animal. As Dr. Judy Morgan points out, an unnamed "meat meal" can legally come from almost any source — even roadkill — because the label never has to name it. Look for a named meat like "chicken meal".');
+  if (saltIdx >= 0) {
+    const lateMeats = list.slice(saltIdx + 1).filter((i) => isAnimal(i) && !ORGANS.some((o) => o.re.test(i)));
+    if (lateMeats.length) add('protein', '🧂', `${lateMeats.join(', ')} — after the salt line (less than 1%)`, 0, 'Meat this low is a tiny amount — meats belong above the salt line.');
+    // Kyle (2026-11-20): what's advertised should be above salt.
+    const nameWords: string[] = (opts.productName ?? '').toLowerCase().match(/[a-z]+/g) ?? [];
+    const advertised = ANIMAL.filter((a) => nameWords.includes(a) || nameWords.includes(a + 's'));
+    for (const a of advertised) {
+      const re = new RegExp(`\\b${a}s?\\b`);
+      const firstIdx = list.findIndex((i) => re.test(i));
+      if (firstIdx > saltIdx) {
+        add('protein', '⚠️', `"${a}" is on the bag, but it's after the salt line`, -3, `The name sells ${a}, but it makes up less than 1% of the food.`);
+        warnings.push({ icon: '⚠️', level: 'moderate', title: `${a[0].toUpperCase()}${a.slice(1)} is in the name, but less than 1% of the food`,
+          detail: `The bag advertises ${a}, but it's listed after salt — so it's a tiny amount. Check what the main ingredients actually are.` });
+      }
+    }
+  }
+  const boosters = top(10).filter((i) => PLANT_PROTEIN.some((p) => i.includes(p)));
+  if (boosters.length) add('protein', '🌱', `Plant protein booster: ${boosters.join(', ')}`, -4 * Math.min(boosters.length, 2), 'Raises the protein number on the bag with plant protein instead of meat.');
+  const proteinDM = dm(n?.protein_pct);
+  if (proteinDM != null) {
+    if (proteinDM >= 32) add('protein', '💪', `High protein (~${Math.round(proteinDM)}% dry matter)`, 3);
+    else if (proteinDM < 22) add('protein', '💪', `Low protein (~${Math.round(proteinDM)}% dry matter)`, -3, 'Less room for meat, more for filler.');
+  }
+
+  // 2. HEART — peas & lentils in the TOP 5 (Kyle, 2026-11-20: "I want the peas/lentils in
+  // top 5, I'm not listening to the FDA" — FDA's own line was the first 10. Kyle believes Dr.
+  // Judy or Dr. Andrew Jones said top 5; verifying that is on docs/PAWGRADE_ISSUES.md.)
+  const pulses = top(5).map((ing, idx) => ({ ing, pos: idx + 1 })).filter(({ ing }) => isPulse(ing));
+  let heartPts = 0;
+  for (const { pos } of pulses) heartPts -= pos <= 3 ? 7 : 4;
+  const laterPulses = top(10).slice(5).filter(isPulse);
+  if (laterPulses.length) add('heart', '❤️', `${laterPulses.join(', ')} — lower on the list (#6–10)`, 0, 'Below the top 5, so not scored for the heart concern.');
+  const hasTaurine = list.some((i) => TAURINE.test(i));
+  const pulsesAfterSalt = saltIdx >= 0 ? list.slice(saltIdx + 1).filter(isPulse) : [];
+  if (pulsesAfterSalt.length) add('heart', '🧂', `${pulsesAfterSalt.join(', ')} — after the salt line (less than 1%)`, 0, 'Less than 1% of the food — too small to matter for the heart concern.');
+  if (pulses.length) {
+    if (hasTaurine) heartPts = Math.round((heartPts * 2) / 3); // a third off — peas are Kyle's #1 priority
+    add('heart', '❤️', `Peas/lentils in the top 5: ${pulses.map((p) => `${p.ing} (#${p.pos})`).join(', ')}`, heartPts,
+      hasTaurine ? 'This food adds taurine, which makes it less of a question mark — penalty reduced by a third.' : undefined, 'Heart');
+    const high = pulses.some((p) => p.pos <= 3) || pulses.length >= 2;
+    const potatoes = top(10).filter((i) => POTATO.test(i));
+    warnings.push({
+      icon: '❤️', organ: 'Heart', level: high ? 'high' : 'moderate',
+      title: high ? 'Heart: peas or lentils high on the list' : 'Heart: peas or lentils in the top 5',
+      detail:
+        'Peas and lentils high on the list are the pattern linked to diet-associated DCM — an enlarged, weakened heart muscle. It is not proven to cause it. ' +
+        'The likely issue is that more of the protein comes from peas instead of meat, which means fewer of the building blocks dogs use to make taurine for the heart. ' +
+        (hasTaurine ? 'This food adds taurine, which helps. ' : '') +
+        (potatoes.length ? 'Potatoes were part of the same FDA pattern. ' : '') +
+        'Feed the heart: heart meat and sardines.',
+    });
+  }
+
+  // 3. OMEGA-3 — fish, fish oil, the ratio ────────────────────
+  const fishProtIdx = list.findIndex((i, idx) => counts(idx) && MARINE_PROTEIN.test(i));
+  const fishOilIdx = list.findIndex((i) => MARINE_OIL.test(i));
+  if (fishProtIdx >= 0 && fishProtIdx < 5) add('omega', '🐟', `Fish high on the list (${list[fishProtIdx]}, #${fishProtIdx + 1})`, 8, 'Real fish near the top — a meaningful source of omega-3.');
+  else if (fishProtIdx >= 5 && fishProtIdx < 10) add('omega', '🐟', `Fish in the first 10 (${list[fishProtIdx]}, #${fishProtIdx + 1})`, 5);
+  else if (fishProtIdx >= 10) add('omega', '🐟', `Fish further down (${list[fishProtIdx]}, #${fishProtIdx + 1})`, 2, 'Present, but a small amount.');
+  if (fishOilIdx >= 0) {
+    if (counts(fishOilIdx)) add('omega', '🐟', `${list[fishOilIdx]} (#${fishOilIdx + 1}, above the salt line)`, 5,
+      "Fish oil is a fat, so it sits mid-list even when it's dosed well. Above salt means it's a real amount.");
+    else add('omega', '🧂', `${list[fishOilIdx]} — after the salt line (less than 1%)`, 0, "Less than 1% of the food — a small amount of fish oil. For real omega-3 benefit you'd want it higher on the list, or add sardines or fish oil yourself.");
+  }
+  if (fishProtIdx < 0 && (fishOilIdx < 0 || !counts(fishOilIdx))) {
+    const flax = list.some((i) => /\b(flax|chia)/.test(i));
+    add('omega', '🐟', 'No meaningful fish or fish oil', -3, flax
+      ? 'Flax/chia are plant omega-3 (ALA), and dogs convert very little of it into the EPA/DHA they use.'
+      : 'No real source of the omega-3s (EPA/DHA) that calm inflammation. Sardines are the easy fix.');
+  }
+  const o6 = top(10).filter((i) => OMEGA6_OIL.test(i));
+  if (o6.length) add('omega', '🌻', `Omega-6 heavy oil high up: ${o6[0]}`, -3, 'Seed oils push the omega-6:3 ratio up, which drives inflammation.');
+  const ratio = parseRatio(n?.omega_ratio);
+  if (ratio != null) {
+    const r = `${Math.round(ratio * 10) / 10}:1`;
+    if (ratio <= 5) add('omega', '⚖️', `Omega ratio ${r} — at or under the 5:1 target`, 6, 'Excellent. Especially good for dogs that lean heavier, where inflammation matters most.');
+    else if (ratio <= 8) add('omega', '⚖️', `Omega ratio ${r} — close to target`, 3, 'Good. Sardines or fish oil would bring it under 5:1.');
+    else if (ratio <= 10) add('omega', '⚖️', `Omega ratio ${r}`, 1, 'Aim for 5:1 or lower — sardines or fish oil help.');
+    else add('omega', '⚖️', `Omega ratio ${r}`, 0, 'Most kibble runs 15:1 to 30:1. Aim for 5:1 or lower — adding sardines or fish oil is the easy fix. (No penalty — this only earns points.)');
+  }
+
+  // 4. ORGANS (above the salt line) ────────────────────────────
+  const seenOrgan = new Set<string>();
+  list.forEach((ing, idx) => {
+    if (/\boil\b/.test(ing)) return;
+    for (const o of ORGANS) {
+      if (!o.re.test(ing) || seenOrgan.has(o.name)) continue;
+      seenOrgan.add(o.name);
+      if (!counts(idx)) { add('organs', '🧂', `${o.name} — after the salt line (less than 1%)`, 0, 'Less than 1% of the food — nice to see, but too small to earn points. Organs belong higher on the list.'); continue; }
+      add('organs', '🫀', `${o.name} (${ing})`, o.pts, `${o.why}. Organs make great treats too — freeze-dried liver or heart.`,
+        o.name === 'Heart' ? 'Heart' : o.name === 'Liver' ? 'Liver' : o.name === 'Kidney' ? 'Kidneys' : undefined);
+      if (o.name === 'Liver' && idx < 2) {
+        add('organs', '⚠️', `Liver very high on the list (#${idx + 1})`, -2, undefined, 'Liver');
+        warnings.push({ icon: '⚠️', organ: 'Liver', level: 'moderate', title: 'Liver: a lot of it',
+          detail: 'Liver this high likely means well over the ~5% of the diet that raw feeders cap it at. Vitamin A and copper build up — copper especially matters for Labs. Great as a treat or a small part of the bowl; watch it as a big staple.' });
+      } else if (o.name === 'Liver' && idx === 2) {
+        warnings.push({ icon: 'ℹ️', organ: 'Liver', level: 'info', title: 'Liver: fairly high',
+          detail: 'Liver is #3 here. Probably fine in a varied bowl — just keep the ~5% guideline in mind if you also feed liver treats.' });
+      }
+    }
+  });
+
+  // 5. CARBS (top 5, above the salt line) + guaranteed analysis
+  // Sorghum: NEUTRAL for now (Kyle, 2026-11-20) until Dr. Judy's view is researched —
+  // see docs/PAWGRADE_ISSUES.md. Not penalised as a carb; noted instead.
+  const sorghumIdx = top(10).findIndex((i) => /\bsorghum\b/.test(i));
+  if (sorghumIdx >= 0) add('carbs', '🌾', `sorghum (#${sorghumIdx + 1})`, 0, 'An ancient, gluten-free grain. Treated as neutral for now — not penalised as a carb.');
+  // Kyle (2026-11-20): carbs shouldn't sit above the 3rd–4th ingredient — steepest at the top.
+  top(5).forEach((ing, idx) => {
+    if (!STARCH.test(ing) || isPulse(ing) || /\b(gluten|protein)\b/.test(ing)) return;
+    const base = [6, 4, 3, 1, 0][idx];
+    if (!base) return;
+    const pts = WHOLE_GRAIN.test(ing) ? Math.ceil(base / 2) : base;
+    add('carbs', '🌾', `${ing} (#${idx + 1})`, -pts, WHOLE_GRAIN.test(ing) ? 'Whole grain — gentler than refined starch, counted at half.' : idx === 0 ? 'A starch is the biggest ingredient.' : undefined);
+  });
+  for (const b of ['rice', 'corn', 'wheat', 'potato', 'oat', 'barley', 'pea']) {
+    const c = top(10).filter((i) => new RegExp(`\\b${b}`).test(i)).length;
+    if (c >= 3) add('carbs', '✂️', `"${b}" split into ${c} forms`, -3, 'Splitting one ingredient into several forms makes each look smaller on the label than it really is.');
+  }
+  // Guaranteed analysis is AS-FED; convert to dry matter before judging, or a
+  // 70%-moisture fresh food looks low in everything (AllProvide: 10% fat as-fed
+  // = ~33% fat dry).
+  const carbDM = dm(n?.carb_pct);
+  const fatDM = dm(n?.fat_pct);
+  const fiberDM = dm(n?.fiber_pct);
+  // CARB PERCENTAGE (Kyle, 2026-11-20): big penalty over 20%, major over 30%, and 40% is the
+  // ceiling — "there shouldn't be a need for more", even for working dogs, who can use up to
+  // ~40%. Only applies when the guaranteed analysis was scanned (dry matter).
+  const LIFE_STAGE_NOTE = 'These carb guidelines are for healthy adult dogs. Puppies, pregnant or nursing dogs, and dogs with medical conditions have different needs — ask your veterinarian.';
+  if (carbDM != null) {
+    const c = Math.round(carbDM);
+    if (c > 40) add('carbs', '🌾', `Carbs ~${c}% — over the 40% limit`, -20,
+      `More than 40% carbs (dry matter) has no good reason, even for working dogs — that much starch is taking the place of meat. Most dogs do best at 20% or less. ${LIFE_STAGE_NOTE}`);
+    else if (c > 30) add('carbs', '🌾', `Carbs ~${c}% — high`, -12,
+      `Over 30% carbs (dry matter). Most dogs do best at 20% or less. Working and very active dogs can use more — up to about 40%. ${LIFE_STAGE_NOTE}`);
+    else if (c > 20) add('carbs', '🌾', `Carbs ~${c}% — above 20%`, -6,
+      `Over 20% carbs (dry matter). Dogs have no carb requirement, and there's rarely a need for more than 20% — unless your dog is a true working dog, which can use up to about 40%. ${LIFE_STAGE_NOTE}`);
+    else add('carbs', '🌾', `Low carbs (~${c}% dry matter)`, 0, 'Closer to what dogs evolved on, and great for steady energy.');
+  }
+
+  // Added-oil/rendered-fat position rule: drafted 2026-11-20, then parked by Kyle ("leave it
+  // for now") — on docs/PAWGRADE_ISSUES.md to revisit. Fat itself is never penalised.
+
+  // ENERGY STYLE (Kyle's rule 16, revised 2026-11-20) — information, never a penalty.
+  // Fat is not penalised: fresh and raw diets naturally run 30–50% fat on a dry basis.
+  const hersheyNote = "Kyle's experience with Hershey (8, Lab mix): on a low-carb fresh food he swam and played for hours, even in 90° heat, but tired faster sprinting at the ball field. With more carbs (and cooling duck instead of warming chicken) he sprints longer and takes fewer rests.";
+  if (fatDM != null && carbDM != null && fatDM >= 25 && carbDM <= 20) {
+    warnings.push({ icon: '🏊', level: 'info', title: 'Energy style: fat-fuelled',
+      detail: `High fat, low carb (~${Math.round(fatDM)}% fat, ~${Math.round(carbDM)}% carbs, dry basis). Great for steady, long-lasting energy — walks, jogging, swimming, long days out. Dogs doing lots of repeated hard sprints may tire a little sooner, because sprinting burns stored muscle sugar (glycogen) that carbs top up. ${hersheyNote}` });
+  } else if (carbDM != null && carbDM >= 40) {
+    warnings.push({ icon: '⚡', level: 'info', title: 'Energy style: carb-fuelled',
+      detail: `More carbs (~${Math.round(carbDM)}% dry basis) means quicker energy for bursts — sprinting, fetch, hard play. Even very active and working dogs shouldn't need more than about 40%; for a less active dog the extra calories mean extra weight. ${hersheyNote}` });
+  }
+  if (fiberDM != null && fiberDM < 3) {
+    warnings.push({ icon: '🌿', level: 'info', title: `Low fiber (~${Math.round(fiberDM * 10) / 10}% dry basis)`,
+      detail: 'Some dogs do great on this; others get softer or less regular stools. A spoon of plain pumpkin adds gentle fiber if needed.' });
+  }
+  const fatTop4 = list.slice(0, 4).find((i) => FAT_OR_OIL.test(i));
+  const proc0 = detectProcessing(opts.processingMethod, opts.productName);
+  if (fatTop4 && (proc0 === 'Kibble' || proc0 === 'Unknown')) {
+    warnings.push({ icon: '🎈', level: 'info', title: 'Bloat note for big, deep-chested dogs',
+      detail: `${fatTop4} is in the first four ingredients. In one Purdue study of dogs eating dry food, fat or oil in the first four was linked to 2.4× the risk of bloat (GDV). Observational — worth knowing for Labs, Shepherds and other deep-chested breeds.` });
+  }
+
+  // 6. GUT ────────────────────────────────────────────────────
+  if (list.some((i) => PROBIOTIC.test(i))) add('gut', '🦠', 'Probiotics listed', 2,
+    "I'd personally recommend a probiotic. Long-term benefits in dogs aren't proven, and lab tests have found pet foods often don't contain what the label claims (Weese 2003) — a separate, activated probiotic is more reliable.", 'Gut');
+  if (list.some((i, idx) => counts(idx) && PREBIOTIC.test(i))) add('gut', '🦠', 'Prebiotic fibre', 1, 'Feeds the good gut bacteria.', 'Gut');
+  if (list.some((i, idx) => counts(idx) && FERMENTED.test(i))) add('gut', '🦠', 'Fermented / living food', 1, undefined, 'Gut');
+
+  // 7. PRODUCE (above the salt line) ───────────────────────────
+  const produceAll = list.map((ing, idx) => ({ ing, idx })).filter(({ ing }) => PRODUCE.test(ing) && !/\b(fiber|fibre|pomace|powder|extract|pulp)\b/.test(ing));
+  const produce = produceAll.filter((p) => counts(p.idx));
+  if (produce.length) add('produce', '🥦', `Whole fruit & veg (${produce.length})`, Math.min(produce.length, 3),
+    'A nice extra, not a must — dogs have no requirement for carbs or produce. One Purdue study linked vegetables 3+ times a week to less bladder cancer in Scottish Terriers.');
+  // Kyle (2026-11-20): fruit & veg listed BEFORE meats/organs — the produce outweighs
+  // the meat. Starchy veg (sweet potato, potato) is already scored under carbs, so skipped.
+  const lastMeatIdx = list.reduce((last, ing, idx) => (counts(idx) && (isAnimal(ing) || ORGANS.some((o) => o.re.test(ing))) ? idx : last), -1);
+  const produceFirst = produce.filter((p) => p.idx < lastMeatIdx && !STARCH.test(p.ing));
+  if (produceFirst.length) add('produce', '🥕', `Fruit/veg before meat or organs: ${produceFirst.map((p) => `${p.ing} (#${p.idx + 1})`).join(', ')}`,
+    -2 * Math.min(produceFirst.length, 2), 'Listed by weight, so there is more of this than of the meat or organs after it. Fruit and veg are a nice extra — they shouldn\'t outweigh the meat.');
+  const sprayed = produceAll
+    .map((p) => ({ p, hit: PESTICIDE_PRODUCE.find((x) => x.re.test(p.ing)) }))
+    .filter((x) => x.hit && !/organic/.test(x.p.ing));
+  if (sprayed.length) {
+    const names = Array.from(new Set(sprayed.map((x) => `${x.hit!.name} (${x.hit!.pct}%)`)));
+    add('produce', '🧪', `Often high in pesticide residue: ${names.join(', ')}`, 0,
+      'Percent of USDA samples with at least one pesticide residue (Pesticide Data Program). Found ≠ over the legal limit, and cooking, freezing or canning lowers it.');
+    warnings.push({ icon: '🧪', level: 'moderate', title: 'Fruit/veg often high in pesticides',
+      detail: `${names.join(', ')} — that's the share of USDA test samples with at least one pesticide residue, even after washing. Found isn't the same as over the legal limit, and processing lowers it. If you add these to the bowl yourself, organic is worth it for these ones.` });
+  }
+  if (produceAll.length > produce.length) add('produce', '🧂', `${produceAll.length - produce.length} fruit/veg after the salt line (less than 1% each)`, 0, "Less than 1% each — that's fine for fruit and veg, just small amounts.");
+
+  // 8. MINERAL FORMS ──────────────────────────────────────────
+  if (list.some((i) => CHELATED.test(i))) add('minerals', '💊', 'Chelated minerals (proteinate / amino acid complex)', 3, 'The best-absorbed form of minerals.');
+  if (list.some((i) => /vitamin|supplement|mineral/.test(i))) add('minerals', 'ℹ️', 'Added vitamins & minerals', 0, 'Normal and required in a complete food — not a penalty.');
+
+  // 9. RED FLAGS — big ones first, then canonical HARMFUL_INGREDIENTS ─
+  let toxic = false;
+  let premix = 0; // sulfates + selenite, floored at -6 together
+  for (const f of BIG_FLAGS) {
+    const hits = list.filter((i) => f.re.test(i));
+    if (!hits.length) continue;
+    if (f.kind === 'color') {
+      const names = hits.map((h) => h.replace(/\s*\(.*?\)\s*/g, '').trim());
+      const pts = Math.min(24, 12 + 3 * (names.length - 1));
+      add('additives', '🚫', `Artificial color${names.length > 1 ? `s (${names.length})` : ''}: ${names.join(', ')}`, -pts, f.detail);
+    } else add('additives', '☣️', f.label, -f.pts, f.detail, f.organ);
+    warnings.push({ icon: f.kind === 'color' ? '🚫' : '☣️', level: 'high', organ: f.organ,
+      title: f.kind === 'color' ? 'Artificial color — no purpose for your dog' : `Possible carcinogen: ${f.label}`, detail: f.detail });
+  }
+  const charged = new Set<string>();
+  for (const h of opts.harmful) {
+    const term = h.term.toLowerCase();
+    if (V2_NOT_CHARGED[term] !== undefined || BIG_HARMFUL_TERMS.has(term) || charged.has(term)) continue;
+    if (!list.some((i) => new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\b`).test(i))) continue;
+    charged.add(term);
+    if (h.severity === 'toxic') toxic = true;
+    const isOxide = /\boxide\b/.test(term) && term !== 'ferric oxide';
+    const isPremix = /sulfate|selenite|selenate/.test(term);
+    if (isOxide) {
+      const pts = term === 'copper oxide' ? 8 : 6;
+      add('minerals', '🪨', `${h.term} — oxide form`, -pts,
+        (term === 'copper oxide' ? "AAFCO won't even let copper oxide count toward a food's copper minimum — dogs barely absorb it. " : 'Oxides are the cheapest, least absorbable mineral form. ') + h.reason, ORGAN_OF[term]);
+    } else if (isPremix) {
+      const pts = SEVERITY_V2[h.severity] ?? 2;
+      premix -= pts;
+      add('minerals', '🪨', `${h.term} (${h.severity})`, -pts, h.reason, ORGAN_OF[term]);
+    } else {
+      add('additives', h.severity === 'toxic' ? '☠️' : '⚠️', `${h.term} (${h.severity})`, -(SEVERITY_V2[h.severity] ?? 2), h.reason, ORGAN_OF[term]);
+    }
+  }
+  // Oxides by any name the label uses ("manganous oxide", "cupric oxide"…), not just
+  // the spellings in HARMFUL_INGREDIENTS. Titanium dioxide is a colour, handled above.
+  const chargedOxides = new Set(lines.filter((l) => /oxide form/.test(l.label)).map((l) => l.label.split(' — ')[0].toLowerCase()));
+  for (const m of list.flatMap((ing) => Array.from(ing.matchAll(/\b(zinc|manganous|manganese|magnesium|copper|cupric|ferrous|iron|calcium) oxide\b/g)))) {
+    const norm = m[0].replace('manganous', 'manganese').replace('cupric', 'copper').replace('ferrous', 'iron');
+    if (chargedOxides.has(norm) || chargedOxides.has(m[0])) continue;
+    chargedOxides.add(norm);
+    const isCopper = norm === 'copper oxide';
+    add('minerals', '🪨', `${m[0]} — oxide form`, isCopper ? -8 : -6,
+      isCopper ? "AAFCO won't even let copper oxide count toward a food's copper minimum — dogs barely absorb it." : 'Oxides are the cheapest, least absorbable mineral form.', isCopper ? 'Liver' : undefined);
+  }
+  if (premix < -6) add('minerals', '↩️', 'Standard mineral forms judged once', -6 - premix, "Sulfates and selenite together are capped so a normal premix isn't charged several times.");
+
+  // Homemade, or a list with no vitamin/mineral mix at all — always show the disclaimer.
+  const noPremix = !list.some((i) => /vitamin|mineral|supplement|premix|proteinate|sulfate|oxide|selenite/.test(i));
+  // Homemade or typed-in (format unknown): the full disclaimer. A commercial food with no
+  // premix (whole-food formulated, e.g. some freeze-dried) gets a gentler note instead.
+  if (proc0 === 'Homemade' || (noPremix && (proc0 === 'Unknown' || opts.typedIn))) {
+    warnings.push({ icon: '🏠', level: 'moderate', title: 'Homemade food: education only — not a complete-diet check', detail: HOMEMADE_DISCLAIMER });
+  } else if (noPremix) {
+    warnings.push({ icon: '🥩', level: 'info', title: 'No added vitamin & mineral mix',
+      detail: "Every nutrient in this food has to come from the ingredients themselves. That can be done well — check the bag for an AAFCO \"complete and balanced\" statement, which means the maker formulated it to meet the minimums. If you're making a food like this at home: " + HOMEMADE_DISCLAIMER });
+  }
+  // Pesticides on the carbs in this food (first 10, above salt). Information; potatoes −1
+  // as the most-sprayed by a wide margin, unless the label says organic.
+  const seenCarb = new Set<string>();
+  top(10).forEach((ing) => {
+    const pc = PESTICIDE_CARBS.find((c) => c.re.test(ing));
+    if (!pc || seenCarb.has(pc.name)) return;
+    seenCarb.add(pc.name);
+    const organic = /organic/.test(ing);
+    const pts = pc.name === 'Potatoes' && !organic ? -1 : 0;
+    add('carbs', '🧪', `Pesticides — ${pc.name}${organic ? ' (organic)' : ''}`, pts,
+      (organic ? 'Organic rules ban most synthetic pesticides, including glyphosate. ' : '') + pc.data + ' (USDA / FDA / CFIA data.)');
+  });
+
+  if (proc0 === 'Kibble' || proc0 === 'Kibble with raw pieces') {
+    warnings.push({ icon: '🔥', level: 'moderate', title: 'High-heat processed (kibble)',
+      detail: "Kibble is made by extrusion: the dough is cooked at about 250–300°F under pressure, then dried. That heat destroys most natural enzymes and many heat-sensitive vitamins — which is why a vitamin and mineral mix is sprayed back on afterwards, along with fat and flavour coatings to make it tasty again. That's normal and doesn't make a kibble bad on its own. Kibble isn't all equal — what matters is what goes in: named meat first, few fillers, real fish, no dyes. Adding something fresh (an egg, sardines) to the bowl helps any kibble." });
+  }
+
+  // 10. PROCESSING (Kyle's rule 8: the manual picker sets this) ─
+  const [pp, pdesc] = PROCESSING_PTS[proc0] ?? [0, ''];
+  add('processing', '🔥', proc0, pp, pdesc);
+
+  // ── ENERGETICS (shown, not scored) ─────────────────────────
+  const prot: V2Energetics['proteins'] = [];
+  top(6).forEach((ing) => {
+    if (!isAnimal(ing)) return;
+    const e = ENERGETICS.find((x) => x.re.test(ing));
+    if (e && !prot.some((p) => p.name === e.name)) prot.push({ name: e.name, temp: e.temp });
+  });
+  const tempScore = (t: string) => (t === 'Warming' ? 1 : t === 'Cooling' ? -1 : 0);
+  const weighted = prot.reduce((a, p, i) => a + tempScore(p.temp) * (i === 0 ? 2 : 1), 0);
+  const temps = new Set(prot.map((p) => p.temp));
+  const overall: V2Energetics['overall'] = !prot.length ? 'Unknown'
+    : temps.size === 1 ? prot[0].temp
+    : weighted >= 2 ? 'Warming' : weighted <= -2 ? 'Cooling'
+    : temps.has('Warming') && temps.has('Cooling') ? 'Mixed'
+    : weighted > 0 ? 'Warming' : weighted < 0 ? 'Cooling' : 'Neutral';
+  const energetics: V2Energetics = {
+    overall,
+    icon: overall === 'Warming' ? '🔥' : overall === 'Cooling' ? '❄️' : overall === 'Neutral' ? '⚖️' : overall === 'Mixed' ? '🔄' : '',
+    proteins: prot,
+    learnMore: 'In Traditional Chinese Veterinary Medicine, proteins warm or cool the body. A dog that runs hot (panting, seeking cool floors, itchy red skin) often does better on cooling proteins like duck, rabbit, white fish or pork; a cold, low-energy dog on warming ones like chicken, lamb or venison. Neither is better — it depends on your dog. This is a traditional framework, not something trials have tested.',
+  };
+
+  // ── totals, with per-category caps ─────────────────────────
+  const categories = {} as Record<V2Category, number>;
+  for (const c of Object.keys(CAPS) as V2Category[]) {
+    const raw = lines.filter((l) => l.category === c).reduce((a, l) => a + l.value, 0);
+    const [lo, hi] = CAPS[c];
+    categories[c] = Math.max(lo, Math.min(hi, raw));
+  }
+  let total = Object.values(categories).reduce((a, b) => a + b, 0);
+  const preCeiling = Math.max(5, Math.min(100, Math.round(total)));
+  const ceiling = PROCESSING_CEILING[proc0] ?? 100;
+  if (ceiling < 100) {
+    const capped = applyCeiling(preCeiling, proc0);
+    // Measured against the raw sum, so the section subtotals always add up to the final score.
+    const adj = capped - Math.round(total);
+    lines.push({ category: 'processing', icon: '📉', label: `${proc0}: the best possible score is ${ceiling}`, value: adj,
+      detail: `How a food is cooked sets how high it can score. This label's ingredients earn ${preCeiling}; on the ${proc0.toLowerCase()} scale that's ${capped}. A perfect ${proc0.toLowerCase()} would score ${ceiling}.` });
+    categories.processing += adj;
+    total = capped;
+  }
+  if (toxic) {
+    total = Math.min(total, 15);
+    warnings.unshift({ icon: '☠️', level: 'high', title: 'Contains an ingredient toxic to dogs', detail: 'Score capped at 15.' });
+  }
+  total = Math.max(5, Math.min(100, Math.round(total)));
+  const sections: V2Section[] = SECTION_ORDER
+    .map((c) => ({ category: c, ...SECTION_INFO[c], subtotal: categories[c], lines: lines.filter((l) => l.category === c) }))
+    .filter((s) => s.lines.length > 0);
+  const rank = { high: 0, moderate: 1, info: 2 } as const;
+  warnings.sort((a, b) => rank[a.level] - rank[b.level]);
+  return { total, grade: gradeFor(total), lines, warnings, categories, sections, energetics, processing: proc0, saltLine: saltIdx >= 0 ? saltIdx + 1 : null, kibbleRank: kibbleRank(preCeiling, proc0) };
+}

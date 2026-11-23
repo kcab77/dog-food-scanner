@@ -6,6 +6,7 @@ import { loadHistory, saveExchange, isNewConversation } from '@/lib/chatMemory'
 import { getNotebook, routeToNotebooks, topicsFor, labelFor } from '@/lib/notebooks'
 import { isAllowed } from '@/lib/ratelimit'
 import { DISCLAIMER } from '@/lib/disclaimer'
+import { matchAppTopics, searchAppBrain } from '@/lib/app-topics.generated'
 
 const COACH_PHILOSOPHY = `You are the PawGrade nutrition coach — a holistic, nutrition-first dog health guide. You help dog owners understand what's in their pet's food and what to do about it. Explain simply and conversationally.
 
@@ -36,7 +37,26 @@ HONESTY ABOUT WHAT YOU ACTUALLY KNOW — this matters more than sounding helpful
   trials", "mechanism only", "owner reports, weak study design". Saying the evidence
   is thin is not a weakness; it is the reason to trust the rest.
 - Never invent a dose, a study, a trial result, or a number. If you do not have the
-  dose, say you do not have it.`
+  dose, say you do not have it.
+
+YOU ARE THE AI INSIDE THE PAWGRADE APP:
+- The app has a Learn tab with topic cards (fish oil & omega-3, gut health, yeast,
+  joints, heart and more). When a PAWGRADE APP CARD block appears below, that is
+  exactly what the app shows the owner. You can see it — never say you can't access
+  the app or its sections. Treat it as Kyle's own curated guidance: lead with it,
+  and match its specifics (doses, timing, cheap options, how Kyle does it with
+  Hershey).
+
+ASK BEFORE YOU PRESCRIBE — like a good vet tech would:
+- When the right recommendation depends on the dog (a dose, a product, how hard to
+  push a change) and you don't already know the key facts from the dog profile or
+  the conversation, ask 1–2 short follow-up questions — e.g. "How old is your dog
+  and roughly how much does he weigh?", "How are his hips and joints — any
+  stiffness or limping?", "What does he eat now?".
+- Still be useful in the same reply: give the general recommendation and the safe
+  starting point first, then the questions, and say how the answers would change
+  the advice. Never answer with only questions.
+- Don't re-ask anything the owner or the dog profile has already told you.`
 
 export async function POST(req: NextRequest) {
   if (!isValidAppRequest(req)) return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
@@ -111,9 +131,29 @@ mention they can scan the bag in the app to get it analysed properly.`
 
     if (dogProfile) systemText += profilePromptBlock(dogProfile)
 
+    // The app's own Learn-tab cards (generated from app/index.tsx). Matched on the
+    // last few user turns so a follow-up ("he's 8 and his hips are bad") keeps the
+    // fish-oil card in view.
+    const recentUser = (messages as { role: string; content: string }[])
+      .filter((m) => m.role === 'user').slice(-3).map((m) => m.content).join(' ')
+    const appCards = matchAppTopics(recentUser, 2)
+    if (appCards.length > 0) {
+      systemText += `\n\n---\nPAWGRADE APP CARD${appCards.length > 1 ? 'S' : ''} (what the app's Learn tab shows — Kyle's curated content, use it first):\n\n${appCards.map((c) => c.text).join('\n\n---\n\n')}`
+    }
+    // The rest of the app's knowledge (supplement cards, harmful-ingredient
+    // reasons, lymphoma / larynx / lipoma guides, kibble upgrades, organ and
+    // nutrient maps...), keyword-matched so only the relevant sections ride along.
+    const brainChunks = searchAppBrain(
+      [recentUser, dogProfile?.conditions, dogProfile?.goals].filter(Boolean).join(' '),
+      appCards.length > 0 ? 5000 : 8000,
+    )
+    if (brainChunks.length > 0) {
+      systemText += `\n\n---\nPAWGRADE APP KNOWLEDGE (other sections of the app relevant to this question — Kyle's curated content; use what applies, ignore what doesn't):\n\n${brainChunks.map((c) => `[${c.source}]\n${c.text}`).join('\n\n')}`
+    }
+
     if (strongChunks.length > 0) {
       systemText += `\n\n---\nKNOWLEDGE BASE (PRIMARY SOURCE — USE THIS FIRST):\nThis curated Common Sense Dog knowledge directly addresses the question. Build your answer on it first; do not contradict it. Only add general knowledge to fill small gaps, and keep it within the holistic philosophy above.\n\n${strongChunks.join('\n\n---\n\n')}`
-    } else if (weakChunks.length === 0) {
+    } else if (weakChunks.length === 0 && appCards.length === 0 && brainChunks.length === 0) {
       systemText += `\n\n---\nKNOWLEDGE BASE: no curated entry matched this question. Say so plainly, answer briefly from general holistic principles, and do not state specific doses or study results you cannot source.`
     }
     if (weakChunks.length > 0 && strongChunks.length === 0) {
