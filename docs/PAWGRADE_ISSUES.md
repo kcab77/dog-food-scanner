@@ -88,6 +88,12 @@ Kyle's running list of what's wrong with the app. Add to it as things come up; m
   purina.com, 15 s, ~20¢; vague name → 5 choices, ~4¢.
 - ✅ A front-of-bag photo of a food we don't have saved now looks it up by name too, instead of
   asking for a second photo.
+- ✅ **Barcode → ingredients** (2026-11-27). When a barcode gives us the product's name but nobody
+  has its ingredients, the app runs the same name lookup. Verified → scored straight away and saved
+  under that barcode (next scan instant + free). Not verified → type-in screen, prefilled, to check.
+  ⚠️ Only works when some barcode service knows the NAME — the free UPC Item DB had nothing for
+  a Heart to Tail (Aldi) bag in a test. Next idea: search the barcode number itself on the web
+  (riskier — must confirm the page is that exact barcode).
 - ✅ Every verified food is saved to Supabase `products` (source `maker-site`, key `name:…`), so the
   next person who types the same name gets it free and instantly.
 - ✅ **Feature tracking:** `app_events` table, one anonymous row per feature use (app open, scans,

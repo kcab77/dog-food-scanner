@@ -36,6 +36,7 @@ import {
     lookupProduct,
     lookupFoodByName,
     lookupProductByName,
+    saveFoundFood,
     lookupWithGoUPC,
     saveProduct,
     saveProductGA,
@@ -10866,6 +10867,39 @@ export default function App() {
       if (rawIngredients && !looksLikeIngredientList(rawIngredients, name)) {
         console.log("Discarding non-ingredient text from barcode source:", rawIngredients);
         rawIngredients = "";
+      }
+
+      // Step 6 (2026-11-27, Kyle: make getting the ingredient list as easy as possible):
+      // the barcode told us the product's NAME but nobody had its ingredients. Look the
+      // name up online — the same "Find a food by name" lookup (maker's own page, list
+      // checked against that page). A verified list is scored straight away and saved
+      // under this barcode, so the next scan of this bag is instant and free. A list we
+      // couldn't double-check opens the type-in screen so the owner compares it first.
+      if (!rawIngredients && name.trim().length >= 4) {
+        const lookupName =
+          upcBrand && !name.toLowerCase().includes(upcBrand.toLowerCase()) ? `${upcBrand} ${name}` : name;
+        setSmartScanStep(`Found ${name} — looking up its ingredients (about 15 seconds)...`);
+        const web: any = await lookupFoodByName(lookupName);
+        setSmartScanStep("");
+        logEvent("barcode_lookup", web?.found ? (web.cached ? "saved" : web.verified ? "verified" : "unverified") : "not_found");
+        if (web?.found && web.ingredients && looksLikeIngredientList(String(web.ingredients), name)) {
+          if (web.verified) {
+            rawIngredients = String(web.ingredients);
+            name = web.product_name || name;
+            sheetProcessingMethod = web.processing_method || sheetProcessingMethod;
+            const site = domainOf(web.source_url || "");
+            setDataSource(`🔎 Barcode → ${site || "maker's page"}`);
+            saveFoundFood(data, web);
+          } else {
+            setNameQuery(lookupName);
+            applyNameLookup(web, name);
+            setLoading(false);
+            setScanned(false);
+            setScanMode("manual");
+            scanningRef.current = false;
+            return;
+          }
+        }
       }
 
       // Step 7: Not found anywhere — auto-switch to Smart Scan after brief message
