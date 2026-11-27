@@ -27,9 +27,10 @@ import {
 import { auditIngredientList } from "../lib/ingredientDatabase";
 import { analyzeIngredients } from "../lib/ingredientLookup";
 import { getDogProfile, getSession, logEvent, logScan, submitFeedback } from "../lib/supabase";
-import { t, scoreLabelEmoji } from "../lib/theme";
+import { t, scoreColor, scoreLabelEmoji } from "../lib/theme";
 import { scoreFoodV2, valueFor, type V2Result, type V2Category, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER } from "../lib/scoring-v2";
 import { AMAZON_DISCLOSURE, AMAZON_BETTER_OPTIONS_URL, amazonSearchUrl, isRealProductName } from "../lib/affiliate";
+import { loadMyFoods, rememberFood, forgetFood, whenScanned, type MyFood } from "../lib/myFoods";
 import {
     askNutritionCoach,
     lookupIngredientDetail,
@@ -37,6 +38,7 @@ import {
     lookupFoodByName,
     lookupProductByName,
     saveFoundFood,
+    searchSavedFoods,
     lookupWithGoUPC,
     saveProduct,
     saveProductGA,
@@ -8657,6 +8659,10 @@ export default function App() {
     verified: boolean;
     processing: string;
   } | null>(null);
+  // Search as you type — foods already saved, free and instant (2026-11-27).
+  const [savedMatches, setSavedMatches] = useState<any[]>([]);
+  // "My foods" — the last foods this phone scored, one tap to reopen (lib/myFoods.ts).
+  const [myFoods, setMyFoods] = useState<MyFood[]>([]);
   const [manualBarcode, setManualBarcode] = useState("");
   const [cameraProductName, setCameraProductName] = useState("");
   const [treatScore, setTreatScore] = useState<number | null>(null);
@@ -8764,6 +8770,26 @@ export default function App() {
   useEffect(() => {
     logEvent("app_open");
   }, []);
+  useEffect(() => {
+    loadMyFoods().then(setMyFoods).catch(() => {});
+  }, []);
+  // Search as you type: saved foods only (free). Waits for a pause in typing.
+  useEffect(() => {
+    const q = nameQuery.trim();
+    if (q.length < 3 || nameLookup) {
+      setSavedMatches([]);
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const hits = await searchSavedFoods(q);
+      if (!cancelled) setSavedMatches(hits);
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [nameQuery, nameLookup]);
   useEffect(() => {
     if (learnMode) logEvent("learn_tab");
   }, [learnMode]);
@@ -10062,11 +10088,13 @@ export default function App() {
     }
   };
 
-  const handleManualAnalyze = async () => {
-    const raw = manualIngredientText.trim();
+  // `reopen` = a food from "My foods" (2026-11-27): same analysis, no typing, not
+  // logged as a new scan, scored with the label numbers it had the first time.
+  const handleManualAnalyze = async (reopen?: MyFood) => {
+    const raw = (reopen ? reopen.raw : manualIngredientText).trim();
     if (!raw) return;
     // Came from "Find a food by name" and the owner didn't edit it?
-    const fromLookup = !!nameLookup && nameLookup.ingredients === raw;
+    const fromLookup = !reopen && !!nameLookup && nameLookup.ingredients === raw;
     const ingredientList = raw
       .split(/,|;|\n/)
       .map((i) => i.trim())
@@ -10078,7 +10106,7 @@ export default function App() {
     // ingredient. A real ingredient list has multiple comma-separated items.
     const nameNorm = manualProductName.trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     const rawNorm = raw.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    if (ingredientList.length < 2 || (nameNorm && rawNorm === nameNorm)) {
+    if (!reopen && (ingredientList.length < 2 || (nameNorm && rawNorm === nameNorm))) {
       Alert.alert(
         "That looks like a product name",
         'Please paste the actual ingredient list from the label — the comma-separated items, e.g. "Chicken, brown rice, salmon oil, peas, ...". Or use Smart Scan to photograph the label and we\'ll read it for you.',
@@ -10118,23 +10146,36 @@ export default function App() {
     setTreatVitaminFlags([]);
     setExpandedConcerns(new Set());
     setDataSource(
-      fromLookup
+      reopen
+        ? "🕘 My foods"
+        : fromLookup
         ? `🔎 Found by name${domainOf(nameLookup!.sourceUrl) ? ` — ${domainOf(nameLookup!.sourceUrl)}` : ""}`
         : "✏️ Manual Entry",
     );
     setIsTreatScan(false);
 
-    const name = manualProductName.trim() || "Analyzed Product";
+    const name = reopen ? reopen.name : manualProductName.trim() || "Analyzed Product";
+    if (reopen?.nutrition) setNutritionalProfile(reopen.nutrition);
     const barcodeOverride = manualBarcode.trim() || lastBarcode || "";
     setProductName(name);
     setIngredients(ingredientList);
     setRawIngredientsText(raw);
 
-    await processIngredients(name, raw, ingredientList, fromLookup ? nameLookup!.processing : "", undefined, false, false, null);
+    await processIngredients(
+      name,
+      raw,
+      ingredientList,
+      reopen ? reopen.processing.toLowerCase() : fromLookup ? nameLookup!.processing : "",
+      undefined,
+      false,
+      !!reopen, // a reopened food isn't a new scan
+      reopen ? reopen.nutrition : null,
+    );
+    if (reopen) logEvent("my_food_reopened");
     if (fromLookup) logEvent("name_search_analyzed");
     // A food found by name is already saved (lib/productLookup.js), so skip the
     // second save and its "Saved" pop-up.
-    if (!fromLookup) {
+    if (!fromLookup && !reopen) {
       const saveResult = await saveProduct(barcodeOverride, name, "", raw, "unknown");
       if (saveResult === true) {
         Alert.alert("✅ Saved", `${name} has been saved to the database.`);
@@ -10571,6 +10612,19 @@ export default function App() {
     setScoreBreakdown(breakdown);
     if (!isDemo && !isRescore) logScan({ productName: name, score: total, processingMethod: processingResult.method, ingredientCount: ingredientList.length, scanMethod: scanMode, ingredients: ingredientList, flaggedIngredients: foundHarmful.map((f) => f.name) }).catch(() => {});
     if (!isDemo && !isRescore) logEvent("scan_scored", scanMode);
+    // "My foods": remember it on this phone (a re-score just moves it to the top).
+    if (!isDemo) {
+      const usedGA = knownNutrition !== undefined ? knownNutrition : nutritionalProfile;
+      rememberFood({
+        name: isRealProductName(name) ? name : "Scanned food",
+        raw: rawIngredients || ingredientList.join(", "),
+        processing: processingResult.method,
+        score: total,
+        grade: v2?.grade ?? "",
+        at: Date.now(),
+        nutrition: usedGA ?? null,
+      }).then(setMyFoods).catch(() => {});
+    }
     // Fire recall check in background — don't await, never blocks results
     const brandWord = name.split(" ")[0];
     if (brandWord && brandWord.length > 2)
@@ -11269,6 +11323,15 @@ export default function App() {
       if (v2) total = v2.total;
       setScore(total);
       setScoreV2(v2);
+      rememberFood({
+        name: isRealProductName(name) ? name : "Scanned food",
+        raw: rawIngredients,
+        processing: processingResult.method,
+        score: total,
+        grade: v2?.grade ?? "",
+        at: Date.now(),
+        nutrition: barcodeGA,
+      }).then(setMyFoods).catch(() => {});
       setScoreBreakdown(breakdown);
       logScan({ productName: name, score: total, processingMethod: processingResult.method, ingredientCount: ingredientList.length, scanMethod: 'name_search', ingredients: ingredientList, flaggedIngredients: foundHarmful.map((f) => f.name) }).catch(() => {});
       // Save scan to Google Sheet in background
@@ -11669,7 +11732,10 @@ export default function App() {
                     placeholder="e.g. Blue Buffalo Life Protection Adult Chicken"
                     placeholderTextColor={t.textFaint}
                     value={nameQuery}
-                    onChangeText={setNameQuery}
+                    onChangeText={(v) => {
+                      setNameQuery(v);
+                      if (nameLookup) setNameLookup(null);
+                    }}
                     editable={!nameLookupBusy}
                     returnKeyType="search"
                     onSubmitEditing={() => runNameLookup()}
@@ -11704,6 +11770,42 @@ export default function App() {
                     )}
                   </TouchableOpacity>
                 </View>
+                {savedMatches.length > 0 && !nameLookupBusy && !nameLookup && (
+                  <View style={{ marginTop: 10 }}>
+                    <Text style={{ color: t.textFaint, fontSize: 11.5, fontWeight: "700", letterSpacing: 0.5 }}>
+                      ⚡ ALREADY SAVED — TAP FOR INSTANT RESULTS
+                    </Text>
+                    {savedMatches.map((m) => (
+                      <TouchableOpacity
+                        key={m.product_name}
+                        onPress={() => {
+                          Keyboard.dismiss();
+                          setNameQuery(m.product_name);
+                          applyNameLookup(m, m.product_name);
+                          logEvent("saved_food_pick");
+                        }}
+                        accessibilityRole="button"
+                        style={{
+                          backgroundColor: t.surfaceSunken,
+                          borderRadius: 10,
+                          paddingVertical: 9,
+                          paddingHorizontal: 12,
+                          marginTop: 6,
+                        }}
+                      >
+                        <Text style={{ color: t.textStrong, fontSize: 13, lineHeight: 18, fontWeight: "600" }}>
+                          {m.product_name} ›
+                        </Text>
+                        {!!m.brand && !String(m.product_name).toLowerCase().includes(String(m.brand).toLowerCase()) && (
+                          <Text style={{ color: t.textMuted, fontSize: 12 }}>{m.brand}</Text>
+                        )}
+                      </TouchableOpacity>
+                    ))}
+                    <Text style={{ color: t.textFaint, fontSize: 12, marginTop: 8 }}>
+                      Not it? Tap Find to look it up.
+                    </Text>
+                  </View>
+                )}
                 {nameLookupBusy && (
                   <Text style={{ color: t.textMuted, fontSize: 12.5, marginTop: 8 }}>
                     Looking it up. This takes about 15 seconds the first time anyone searches a food.
@@ -11829,7 +11931,7 @@ export default function App() {
                   borderWidth: 1,
                   borderColor: manualIngredientText.trim() ? t.goodDeep : t.border,
                 }}
-                onPress={handleManualAnalyze}
+                onPress={() => handleManualAnalyze()}
                 disabled={!manualIngredientText.trim()}
               >
                 <Text
@@ -11927,6 +12029,72 @@ export default function App() {
                 </Text>
               </TouchableOpacity>
             )}
+            </View>
+          )}
+          {/* 🕘 MY FOODS (2026-11-27) — the last foods this phone scored. One tap
+              reopens a food without scanning the bag again; hold to remove. A single
+              sideways row so the scan screen still fits without scrolling. */}
+          {scanMode !== "manual" && myFoods.length > 0 && (
+            <View style={{ width: "100%", marginTop: 12 }}>
+              <Text
+                style={{
+                  color: t.textFaint,
+                  fontSize: 11,
+                  fontWeight: "700",
+                  letterSpacing: 1.2,
+                  textTransform: "uppercase",
+                  marginBottom: 6,
+                  textAlign: "center",
+                }}
+              >
+                🕘 My foods
+              </Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}
+              >
+                {myFoods.map((f) => (
+                  <TouchableOpacity
+                    key={`${f.at}-${f.name}`}
+                    onPress={() => handleManualAnalyze(f)}
+                    onLongPress={() =>
+                      Alert.alert("Remove from My foods?", f.name, [
+                        { text: "Cancel", style: "cancel" },
+                        { text: "Remove", style: "destructive", onPress: () => forgetFood(f).then(setMyFoods) },
+                      ])
+                    }
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open ${f.name} again${f.grade ? `, graded ${f.grade}` : ""}`}
+                    accessibilityHint="Hold to remove it from My foods"
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      backgroundColor: t.surface,
+                      borderRadius: 12,
+                      borderWidth: 1,
+                      borderColor: t.border,
+                      paddingVertical: 8,
+                      paddingHorizontal: 10,
+                      maxWidth: 230,
+                    }}
+                  >
+                    {!!f.grade && (
+                      <Text style={{ color: scoreColor(f.score), fontWeight: "800", fontSize: 15, marginRight: 8 }}>
+                        {f.grade}
+                      </Text>
+                    )}
+                    <View style={{ flexShrink: 1 }}>
+                      <Text numberOfLines={1} style={{ color: t.textStrong, fontSize: 13, fontWeight: "700" }}>
+                        {f.name}
+                      </Text>
+                      <Text numberOfLines={1} style={{ color: t.textMuted, fontSize: 11.5 }}>
+                        {whenScanned(f.at)}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
             </View>
           )}
           {scanMode !== "manual" && (

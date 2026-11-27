@@ -19,7 +19,9 @@ export const AMAZON_DISCLOSURE = 'As an Amazon Associate, PawGrade earns from qu
 /** Names that aren't a real product (typed-in bowls, placeholders) — no buy link for these. */
 export function isRealProductName(name: string | null | undefined): boolean {
   const n = (name ?? '').trim().toLowerCase();
-  return n.length >= 4 && !/^(analyzed product|unknown|my food|homemade|typed in|scanned food)$/.test(n);
+  // "scanned product" / "scanned treat" added 2026-11-27 — they're the photo scan's
+  // fallback names, and an Amazon search for them finds nothing useful.
+  return n.length >= 4 && !/^(analyzed product|unknown|my food|homemade|typed in|scanned food|scanned product|scanned treat)$/.test(n);
 }
 
 /** Tagged Amazon search for a specific food. */
