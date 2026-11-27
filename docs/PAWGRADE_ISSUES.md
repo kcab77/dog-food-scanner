@@ -67,6 +67,20 @@ Kyle's running list of what's wrong with the app. Add to it as things come up; m
 - ✅ **Pesticides on carb sources** — done 2026-11-20 (USDA NASS / PDP, FDA, CFIA → docs/SOURCES.md);
   built into scoring v2 + the "Carbs: least to most sprayed" list.
 
+## 🛒 Affiliate income (started 2026-11-27)
+- ✅ Every scanned food (real product name) gets "Find this food on Amazon" — tagged search link,
+  Associates ID `commonsen0dd5-20` (lib/affiliate.ts). C or better → the food itself; D/F → "Shop
+  higher-rated foods". Compare screen gets a buy button per food. Disclosure shown next to every link.
+- [ ] **Prices:** Amazon's rules forbid showing hand-typed prices — they must come from the Product
+      Advertising API (PA-API), which unlocks after qualifying sales (currently 10 in 30 days for new
+      accounts — check Associates Central). Once open: fetch live price + direct product link per food.
+- [ ] Direct product links (not search) for the foods Kyle recommends (Simple Food Project, AllProvide,
+      Primal…) — paste the amzn.to links and they replace the search link for that brand.
+- [ ] Other programs with higher food commission: Chewy (via Partnerize/Impact), brand programs
+      (some fresh/raw brands pay 10–20%) — check which of Kyle's brands have one.
+
+---
+
 ## 🐕 Hershey + research to-do (logged 2026-11-22)
 **Hershey right now:** 8 yrs. Good in the day — running and sprinting fine, minimal limping in the
 morning — but **limping more at night** (back and sometimes front legs), a bit slower. On half a can of

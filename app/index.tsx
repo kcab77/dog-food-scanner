@@ -27,7 +27,8 @@ import { auditIngredientList } from "../lib/ingredientDatabase";
 import { analyzeIngredients } from "../lib/ingredientLookup";
 import { getDogProfile, getSession, logScan, submitFeedback } from "../lib/supabase";
 import { t, scoreLabelEmoji } from "../lib/theme";
-import { scoreFoodV2, type V2Result, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER } from "../lib/scoring-v2";
+import { scoreFoodV2, type V2Result, type V2Category, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER } from "../lib/scoring-v2";
+import { AMAZON_DISCLOSURE, AMAZON_BETTER_OPTIONS_URL, amazonSearchUrl, isRealProductName } from "../lib/affiliate";
 import {
     askNutritionCoach,
     lookupIngredientDetail,
@@ -7459,6 +7460,13 @@ function V2PesticideList() {
   );
 }
 
+// Rows of the side-by-side compare table (scoring v2 categories).
+const COMPARE_ROWS: [V2Category, string][] = [
+  ["processing", "🔥 How it's made"], ["protein", "🥩 Protein"], ["heart", "❤️ Heart"],
+  ["omega", "🐟 Fish & omega-3"], ["organs", "🫀 Organs"], ["carbs", "🌾 Carbs"],
+  ["gut", "🦠 Gut"], ["produce", "🥦 Fruit & veg"], ["minerals", "🪨 Minerals"], ["additives", "⚠️ Red flags"],
+];
+
 function QuickTopic({ data }: { data: QuickTopicData }) {
   const label = (text: string) => (
     <Text style={{ color: t.textMuted, fontSize: 11, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 7 }}>
@@ -8678,6 +8686,7 @@ export default function App() {
   type SavedFood = {
     name: string; score: number; flagged: string[];
     processing: string; ingredients: string[];
+    v2?: V2Result | null;
   };
   const [compareFood, setCompareFood] = useState<SavedFood | null>(null);
   const [compareVisible, setCompareVisible] = useState(false);
@@ -8693,6 +8702,7 @@ export default function App() {
       flagged: flagged.map((f) => f.name),
       processing: processing?.method ?? "Unknown",
       ingredients,
+      v2: scoreV2,
     });
     // Deliberately NOT Alert.alert: it silently does nothing on react-native-web,
     // so the button looked completely dead in the browser preview. In-app state
@@ -12994,6 +13004,36 @@ export default function App() {
                     Scan another food and the compare button will show you which one wins.
                   </Text>
                 </View>
+              )}
+
+              {/* Shop (Kyle's Amazon Associates links, 2026-11-27). A real product scoring C or
+                  better gets a link to itself; below that, a link to higher-rated options —
+                  PawGrade doesn't push people toward a food it graded D or F. */}
+              {score !== null && isRealProductName(productName) && (
+                <TouchableOpacity
+                  onPress={() => Linking.openURL(score >= 50 ? amazonSearchUrl(productName) : AMAZON_BETTER_OPTIONS_URL)}
+                  style={{
+                    flexDirection: "row", alignItems: "center", gap: 12,
+                    backgroundColor: t.surfaceAlt, borderRadius: 18, padding: 16,
+                    marginHorizontal: 16, marginBottom: 4,
+                    borderWidth: 1, borderColor: t.border,
+                  }}
+                  accessibilityLabel={score >= 50 ? `Find ${productName} on Amazon` : "Shop higher-rated foods on Amazon"}
+                >
+                  <Text style={{ fontSize: 24 }}>🛒</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: t.textStrong, fontSize: 15, fontWeight: "800" }}>
+                      {score >= 50 ? "Find this food on Amazon" : "Shop higher-rated foods"}
+                    </Text>
+                    <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 18, marginTop: 2 }}>
+                      {score >= 50 ? "Check today's price and reviews." : "Freeze-dried and fresh options that score higher."}
+                    </Text>
+                  </View>
+                  <Text style={{ color: t.textMuted, fontSize: 20, fontWeight: "700" }}>›</Text>
+                </TouchableOpacity>
+              )}
+              {score !== null && isRealProductName(productName) && (
+                <Text style={{ color: t.textDim, fontSize: 11, textAlign: "center", marginBottom: 14, marginTop: 4 }}>{AMAZON_DISCLOSURE}</Text>
               )}
 
               {scoreV2 && (
@@ -18001,8 +18041,8 @@ export default function App() {
               <>
                 <View style={{ flexDirection: "row", gap: 12 }}>
                   {[
-                    { label: compareFood.name, s: compareFood.score, fl: compareFood.flagged, pr: compareFood.processing },
-                    { label: productName, s: score, fl: flagged.map((f) => f.name), pr: processing?.method ?? "Unknown" },
+                    { label: compareFood.name, s: compareFood.score, fl: compareFood.flagged, pr: compareFood.processing, g: compareFood.v2?.grade },
+                    { label: productName, s: score, fl: flagged.map((f) => f.name), pr: processing?.method ?? "Unknown", g: scoreV2?.grade },
                   ].map((f, i) => {
                     const wins = f.s === Math.max(compareFood.score, score);
                     const tie = compareFood.score === score;
@@ -18024,9 +18064,9 @@ export default function App() {
                           {f.label}
                         </Text>
                         <Text style={{ color: getScoreColor(f.s), fontSize: 34, fontWeight: "800", marginTop: 6 }}>
-                          {f.s}
+                          {f.g ?? f.s}
                         </Text>
-                        <Text style={{ color: t.textDim, fontSize: 11 }}>out of 100</Text>
+                        <Text style={{ color: t.textDim, fontSize: 11 }}>{f.g ? `${f.s}/100` : "out of 100"}</Text>
                         <Text style={{ color: t.textMuted, fontSize: 12, marginTop: 8 }}>{f.pr}</Text>
                         <Text style={{ color: f.fl.length ? t.critical : t.good, fontSize: 12, marginTop: 6 }}>
                           {f.fl.length ? `${f.fl.length} flagged` : "No flags"}
@@ -18035,6 +18075,62 @@ export default function App() {
                     );
                   })}
                 </View>
+
+                {/* Side by side, category by category (scoring v2, 2026-11-27). */}
+                {compareFood.v2 && scoreV2 && (
+                  <View style={{ backgroundColor: t.surface, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: t.border }}>
+                    <Text style={{ color: t.textStrong, fontSize: 15, fontWeight: "800", marginBottom: 2 }}>Side by side</Text>
+                    <Text style={{ color: t.textMuted, fontSize: 12, marginBottom: 8 }}>Green helped, red hurt. ✓ marks the better one in each row.</Text>
+                    <View style={{ flexDirection: "row", paddingBottom: 6, borderBottomWidth: 1, borderBottomColor: t.border }}>
+                      <Text style={{ flex: 1.4, color: t.textDim, fontSize: 11, fontWeight: "800" }}> </Text>
+                      <Text numberOfLines={1} style={{ flex: 1, color: t.textDim, fontSize: 11, fontWeight: "800", textAlign: "center" }}>A</Text>
+                      <Text numberOfLines={1} style={{ flex: 1, color: t.textDim, fontSize: 11, fontWeight: "800", textAlign: "center" }}>B</Text>
+                    </View>
+                    {COMPARE_ROWS.map(([key, label]) => {
+                      const a = compareFood.v2!.categories[key];
+                      const b = scoreV2.categories[key];
+                      const cell = (v: number, win: boolean) => (
+                        <Text style={{ flex: 1, textAlign: "center", fontSize: 13.5, fontWeight: "800", color: v > 0 ? t.good : v < 0 ? t.critical : t.textMuted }}>
+                          {v > 0 ? `+${v}` : v}{win ? " ✓" : ""}
+                        </Text>
+                      );
+                      return (
+                        <View key={key} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: t.border }}>
+                          <Text style={{ flex: 1.4, color: t.text, fontSize: 13 }}>{label}</Text>
+                          {cell(a, a > b)}
+                          {cell(b, b > a)}
+                        </View>
+                      );
+                    })}
+                    <View style={{ flexDirection: "row", alignItems: "center", paddingVertical: 7 }}>
+                      <Text style={{ flex: 1.4, color: t.text, fontSize: 13 }}>Warming / cooling</Text>
+                      <Text style={{ flex: 1, textAlign: "center", fontSize: 12.5, color: t.textStrong }}>{compareFood.v2.energetics.icon} {compareFood.v2.energetics.overall}</Text>
+                      <Text style={{ flex: 1, textAlign: "center", fontSize: 12.5, color: t.textStrong }}>{scoreV2.energetics.icon} {scoreV2.energetics.overall}</Text>
+                    </View>
+                  </View>
+                )}
+
+                {/* Buy buttons — Kyle's Amazon Associates links (lib/affiliate.ts). */}
+                {(isRealProductName(compareFood.name) || isRealProductName(productName)) && (
+                  <View style={{ gap: 8 }}>
+                    {[
+                      { label: compareFood.name, s: compareFood.score },
+                      { label: productName, s: score },
+                    ].filter((f) => isRealProductName(f.label)).map((f, i) => (
+                      <TouchableOpacity
+                        key={i}
+                        onPress={() => Linking.openURL(amazonSearchUrl(f.label))}
+                        style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: t.surfaceAlt, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: t.border }}
+                        accessibilityLabel={`Find ${f.label} on Amazon`}
+                      >
+                        <Text style={{ fontSize: 18 }}>🛒</Text>
+                        <Text numberOfLines={1} style={{ flex: 1, color: t.textStrong, fontSize: 13.5, fontWeight: "700" }}>Find {f.label} on Amazon</Text>
+                        <Text style={{ color: t.textMuted, fontSize: 18 }}>›</Text>
+                      </TouchableOpacity>
+                    ))}
+                    <Text style={{ color: t.textDim, fontSize: 11, textAlign: "center" }}>{AMAZON_DISCLOSURE}</Text>
+                  </View>
+                )}
 
                 {compareVerdict ? (
                   <View style={{ backgroundColor: t.goodTint, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: t.good }}>
