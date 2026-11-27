@@ -6507,6 +6507,11 @@ const SHOW_SCAN_MODE_TABS = false;
 // docs/SCORING_V2.md. ON for the 1.9.4 TestFlight preview. Flip to false to go back
 // to the v1 scorer below, which is untouched and still computes alongside.
 const USE_SCORING_V2 = true;
+// Do the label numbers (protein %, carbs %, omega ratio from the guaranteed analysis)
+// earn or lose points? true = v2 as built. false = Kyle's "ingredient list first" idea
+// (2026-11-27): numbers still show, at 0 points, so the grade comes from the ingredient
+// list alone. Waiting on Kyle's yes — see docs/SCORING_V2.md "Label numbers".
+const LABEL_NUMBERS_COUNT = true;
 const SHOW_TREATS = false;
 const SCAN_DOOR = "scan";
 
@@ -10595,6 +10600,7 @@ export default function App() {
       ? scoreFoodV2(ingredientList, {
           processingMethod: processingResult.method, productName: name, harmful: HARMFUL_INGREDIENTS,
           typedIn: scanMode === "manual",
+          labelNumbersCount: LABEL_NUMBERS_COUNT,
           // BUG FIXED 2026-11-27: this used to fall back to `nutritionalProfile` state,
           // which nothing cleared between scans and which hasn't updated yet when scoring
           // runs. So a food could be graded with the PREVIOUS food's label numbers — e.g.
@@ -11318,7 +11324,7 @@ export default function App() {
       if (foundHarmful.some((h) => h.severity === "toxic")) total = Math.min(total, TOXIC_SCORE_CEILING);
       total = Math.max(5, Math.round(total));
       const v2 = USE_SCORING_V2
-        ? scoreFoodV2(ingredientList, { processingMethod: processingResult.method, productName: name, harmful: HARMFUL_INGREDIENTS, nutrition: barcodeGA })
+        ? scoreFoodV2(ingredientList, { processingMethod: processingResult.method, productName: name, harmful: HARMFUL_INGREDIENTS, nutrition: barcodeGA, labelNumbersCount: LABEL_NUMBERS_COUNT })
         : null;
       if (v2) total = v2.total;
       setScore(total);

@@ -82,3 +82,31 @@ kibble <2 / <4 / <6 / 6+ · fresh & raw <4 / <7 / <12 / 12+ · freeze- & air-dri
 
 Code: `valueFor()` in `lib/scoring-v2.ts`; UI: "💲 Good for the money?" card on results.
 Amazon rule: we never display a price ourselves — the owner types what they see.
+
+## 🔢 Label numbers — should they count? (built 2026-11-27, switch OFF = waiting on Kyle)
+
+**Kyle (2026-11-27):** "we need to focus on only the ingredients list first and foremost."
+
+Three v2 rules use the **label numbers** (the guaranteed analysis panel), not the ingredient list:
+protein % (±3), carbs % (−6 / −12 / −20) and the omega ratio (+1 / +3 / +6). They only fire when
+the owner ALSO photographs that panel, so the same food could get two different grades.
+
+**The switch:** `LABEL_NUMBERS_COUNT` in `app/index.tsx` (passed to `scoreFoodV2` as
+`labelNumbersCount`). `true` = as built (current). `false` = the numbers still show with their notes,
+at 0 points — the ingredient list alone sets the grade.
+
+**What it changes** (the app's three samples, scored by `lib/scoring-v2.ts` on 2026-11-27):
+
+| Food | Numbers count (now) | Numbers don't count | No numbers photographed |
+|---|---|---|---|
+| Purina Pro Plan Adult Chicken & Rice | **22 F** | 31 D− | 31 D− |
+| Kibbles 'n Bits Original | 5 F | 5 F | 5 F |
+| The Simple Food Project Chicken & Turkey | **97 A+** | 92 A | 92 A |
+
+- Pro Plan's numbers net −9 (protein +3, carbs ~32% −12); Simple Food Project's net +9 (protein +3,
+  omega 4:1 +6), squeezed to +5 under freeze-dried's 97 ceiling. Kibbles 'n Bits is at the floor.
+- With the switch off, "numbers count" and "no numbers photographed" are always the same — that's the point.
+- The foods in our database have no label numbers stored, so their scores don't change either way.
+- **Found on the way (fixed 2026-11-27, commit 1160ede):** before this, a photo scan never used its
+  OWN label numbers and could pick up the PREVIOUS food's (e.g. a sample's 44% carbs). So until the
+  next build, label numbers effectively only counted on the samples.

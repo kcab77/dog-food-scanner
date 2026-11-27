@@ -405,7 +405,16 @@ const parseRatio = (r?: string | null): number | null => {
 // ── scorer ──────────────────────────────────────────────────────────────────
 export function scoreFoodV2(
   ingredientList: string[],
-  opts: { processingMethod?: string; productName?: string; harmful: Harmful[]; nutrition?: V2Nutrition | null; /** typed in by hand — usually a homemade bowl */ typedIn?: boolean },
+  opts: {
+    processingMethod?: string; productName?: string; harmful: Harmful[]; nutrition?: V2Nutrition | null;
+    /** typed in by hand — usually a homemade bowl */ typedIn?: boolean;
+    /** Do the LABEL NUMBERS (guaranteed analysis: protein %, carbs %, omega ratio) earn or lose
+     * points? Default true = how v2 was built. false = Kyle's "ingredient list first" idea
+     * (2026-11-27, waiting on his yes): the numbers still show, with their notes, at 0 points,
+     * so the grade comes from the ingredient list alone and doesn't change with whether the
+     * owner also photographed the numbers panel. Switch: LABEL_NUMBERS_COUNT in app/index.tsx. */
+    labelNumbersCount?: boolean;
+  },
 ): V2Result {
   const list = ingredientList.map((i) => i.toLowerCase().replace(/\s+/g, ' ').trim()).filter(Boolean);
   const lines: V2Line[] = [];
@@ -417,6 +426,10 @@ export function scoreFoodV2(
   const top = (k: number) => list.slice(0, saltIdx < 0 ? k : Math.min(k, saltIdx));
   const isAnimal = (ing: string) => ANIMAL.some((a) => new RegExp(`\\b${a}s?\\b`).test(ing)) && !/\b(fat|oil|broth|flavou?r|digest|by-?products?|tallow)\b/.test(ing);
   const n = opts.nutrition ?? null;
+  const numbersCount = opts.labelNumbersCount !== false;
+  /** Points for a label-number rule — 0 when label numbers are info only. */
+  const ln = (pts: number) => (numbersCount ? pts : 0);
+  const LN_NOTE = numbersCount ? '' : ' (From the label numbers — shown for information. The ingredient list sets the grade.)';
   const moisture = n?.moisture_pct ?? null;
   const dm = (v?: number | null) => (v == null ? null : moisture != null && moisture < 100 ? (v / (100 - moisture)) * 100 : v / 0.9);
 
@@ -457,8 +470,8 @@ export function scoreFoodV2(
   if (boosters.length) add('protein', '🌱', `Plant protein booster: ${boosters.join(', ')}`, -4 * Math.min(boosters.length, 2), 'Raises the protein number on the bag with plant protein instead of meat.');
   const proteinDM = dm(n?.protein_pct);
   if (proteinDM != null) {
-    if (proteinDM >= 32) add('protein', '💪', `High protein (~${Math.round(proteinDM)}% dry matter)`, 3);
-    else if (proteinDM < 22) add('protein', '💪', `Low protein (~${Math.round(proteinDM)}% dry matter)`, -3, 'Less room for meat, more for filler.');
+    if (proteinDM >= 32) add('protein', '💪', `High protein (~${Math.round(proteinDM)}% dry matter)`, ln(3), LN_NOTE.trim() || undefined);
+    else if (proteinDM < 22) add('protein', '💪', `Low protein (~${Math.round(proteinDM)}% dry matter)`, ln(-3), 'Less room for meat, more for filler.' + LN_NOTE);
   }
 
   // 2. HEART — peas & lentils in the TOP 5 (Kyle, 2026-11-20: "I want the peas/lentils in
@@ -512,9 +525,9 @@ export function scoreFoodV2(
   const ratio = parseRatio(n?.omega_ratio);
   if (ratio != null) {
     const r = `${Math.round(ratio * 10) / 10}:1`;
-    if (ratio <= 5) add('omega', '⚖️', `Omega ratio ${r} — at or under the 5:1 target`, 6, 'Excellent. Especially good for dogs that lean heavier, where inflammation matters most.');
-    else if (ratio <= 8) add('omega', '⚖️', `Omega ratio ${r} — close to target`, 3, 'Good. Sardines or fish oil would bring it under 5:1.');
-    else if (ratio <= 10) add('omega', '⚖️', `Omega ratio ${r}`, 1, 'Aim for 5:1 or lower — sardines or fish oil help.');
+    if (ratio <= 5) add('omega', '⚖️', `Omega ratio ${r} — at or under the 5:1 target`, ln(6), 'Excellent. Especially good for dogs that lean heavier, where inflammation matters most.' + LN_NOTE);
+    else if (ratio <= 8) add('omega', '⚖️', `Omega ratio ${r} — close to target`, ln(3), 'Good. Sardines or fish oil would bring it under 5:1.' + LN_NOTE);
+    else if (ratio <= 10) add('omega', '⚖️', `Omega ratio ${r}`, ln(1), 'Aim for 5:1 or lower — sardines or fish oil help.' + LN_NOTE);
     else add('omega', '⚖️', `Omega ratio ${r}`, 0, 'Most kibble runs 15:1 to 30:1. Aim for 5:1 or lower — adding sardines or fish oil is the easy fix. (No penalty — this only earns points.)');
   }
 
@@ -568,12 +581,12 @@ export function scoreFoodV2(
   const LIFE_STAGE_NOTE = 'These carb guidelines are for healthy adult dogs. Puppies, pregnant or nursing dogs, and dogs with medical conditions have different needs — ask your veterinarian.';
   if (carbDM != null) {
     const c = Math.round(carbDM);
-    if (c > 40) add('carbs', '🌾', `Carbs ~${c}% — over the 40% limit`, -20,
-      `More than 40% carbs (dry matter) has no good reason, even for working dogs — that much starch is taking the place of meat. Most dogs do best at 20% or less. ${LIFE_STAGE_NOTE}`);
-    else if (c > 30) add('carbs', '🌾', `Carbs ~${c}% — high`, -12,
-      `Over 30% carbs (dry matter). Most dogs do best at 20% or less. Working and very active dogs can use more — up to about 40%. ${LIFE_STAGE_NOTE}`);
-    else if (c > 20) add('carbs', '🌾', `Carbs ~${c}% — above 20%`, -6,
-      `Over 20% carbs (dry matter). Dogs have no carb requirement, and there's rarely a need for more than 20% — unless your dog is a true working dog, which can use up to about 40%. ${LIFE_STAGE_NOTE}`);
+    if (c > 40) add('carbs', '🌾', `Carbs ~${c}% — over the 40% limit`, ln(-20),
+      `More than 40% carbs (dry matter) has no good reason, even for working dogs — that much starch is taking the place of meat. Most dogs do best at 20% or less. ${LIFE_STAGE_NOTE}${LN_NOTE}`);
+    else if (c > 30) add('carbs', '🌾', `Carbs ~${c}% — high`, ln(-12),
+      `Over 30% carbs (dry matter). Most dogs do best at 20% or less. Working and very active dogs can use more — up to about 40%. ${LIFE_STAGE_NOTE}${LN_NOTE}`);
+    else if (c > 20) add('carbs', '🌾', `Carbs ~${c}% — above 20%`, ln(-6),
+      `Over 20% carbs (dry matter). Dogs have no carb requirement, and there's rarely a need for more than 20% — unless your dog is a true working dog, which can use up to about 40%. ${LIFE_STAGE_NOTE}${LN_NOTE}`);
     else add('carbs', '🌾', `Low carbs (~${c}% dry matter)`, 0, 'Closer to what dogs evolved on, and great for steady energy.');
   }
 
