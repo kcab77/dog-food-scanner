@@ -17,14 +17,19 @@ TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was ref
 3. **Run the SQL** `supabase/migrations/20261127_app_events_and_name_lookup.sql` in Supabase →
    Pet Food Scanner → SQL Editor. Turns on feature tracking (`app_events`) + `products.source_url`.
 4. **Decide:** should label numbers (carbs %, protein %, omega ratio) stop counting toward the grade
-   and show as info only, so the ingredient list alone sets it? Kyle said "yes"/"sure" to messages
-   that also asked other things — not taken as approval. Scoring unchanged until a clear yes.
+   and show as info only, so the ingredient list alone sets it? **Built overnight, switched OFF:**
+   flip `LABEL_NUMBERS_COUNT` to `false` in app/index.tsx. Before/after in docs/SCORING_V2.md
+   (Pro Plan 22 F → 31 D−, Simple Food Project 97 A+ → 92 A, Kibbles 'n Bits 5 F either way).
+   Scoring unchanged until a clear yes.
+4b. **Built overnight 2026-11-27, NOT in build 72 — needs a new build after 72:** the label-numbers
+   carryover bug fix (a food could get the previous food's numbers), search-as-you-type from saved
+   foods, and the "🕘 My foods" row on the scan screen. Untested on a phone.
 5. **Before submitting 1.9.4 for review:** App Privacy label → add "Usage Data → Product
    Interaction, not linked to the user, not used for tracking" (the new feature tracking).
 6. Kyle's $500 "certified dog nutritionist" course: send Claude the link to check the syllabus
    (worth it only if it teaches balancing a recipe to nutrient minimums). Raw-food service in the
    app: parked for now — liability + time; revisit when users ask. Notes in the vault Inbox.
-7. Next "easy ingredient list" steps after barcode lookup: search-as-you-type from saved foods →
+7. Next "easy ingredient list" steps (search-as-you-type + My foods ✅ built 11-27) →
    pre-load the ~200 most popular foods (~$20–40 one time, confirm first) → "add another photo"
    for lists that wrap around the bag → "My foods".
 
