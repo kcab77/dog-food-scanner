@@ -79,6 +79,44 @@ Kyle's running list of what's wrong with the app. Add to it as things come up; m
 - [ ] Other programs with higher food commission: Chewy (via Partnerize/Impact), brand programs
       (some fresh/raw brands pay 10–20%) — check which of Kyle's brands have one.
 
+## 🔎 Find a food by name + feature tracking (built 2026-11-27)
+- ✅ **Type a food's name → its real ingredient list.** Type-in screen, new "🔎 Find a food by name"
+  card. The website (`/api/lookup-food`) has Claude find the product's own page (maker first, then
+  Chewy/Petco/PetSmart), copy the list word for word, and checks the list is really on that page.
+  The owner sees it and taps Analyze. Vague names ("blue buffalo chicken") get a "which one?" list,
+  never a guess. Tested 2026-11-27: Pro Plan Sensitive Skin & Stomach found + verified on
+  purina.com, 15 s, ~20¢; vague name → 5 choices, ~4¢.
+- ✅ A front-of-bag photo of a food we don't have saved now looks it up by name too, instead of
+  asking for a second photo.
+- ✅ Every verified food is saved to Supabase `products` (source `maker-site`, key `name:…`), so the
+  next person who types the same name gets it free and instantly.
+- ✅ **Feature tracking:** `app_events` table, one anonymous row per feature use (app open, scans,
+  samples, name search, compare, value grade, Amazon taps, AI coach + free-limit hits, Learn
+  topics, sections opened, dog profile saved). Ask Claude "what features are people using?"
+- [ ] **Kyle: run `supabase/migrations/20261127_app_events_and_name_lookup.sql`** in the Supabase
+      SQL editor (project Pet Food Scanner). Until then tracking quietly does nothing.
+- [ ] **Kyle: App Store privacy label** → add "Usage Data → Product Interaction", *not linked to the
+      user, not used for tracking*, before submitting the build that has tracking.
+- [ ] **Deploy the website** (push to main) — the app's name search says "coming in the next
+      update" until `/api/lookup-food` is live.
+- [ ] The type-in "✅ Saved to the database" pop-up shows to every user after a typed scan — it's a
+      leftover dev message. Remove or soften it (skipped already for name-search results).
+
+## 💳 PawGrade Pro — monthly subscription (idea logged 2026-11-27)
+- **Kyle's idea:** "scan another bag and compare" (+ combine) as the upgrade — one free try, then Pro
+  monthly. Compare is already built (build 71); name search is new.
+- **What exists today:** NO payment code in the app. The "5 free questions" screen only says the coach
+  is "coming as a premium feature". Nobody can pay yet, whatever is set up in App Store Connect.
+- **Needed to charge:** (1) Paid Applications Agreement + bank + tax in App Store Connect → Business;
+  (2) a subscription product (name, price) in App Store Connect; (3) purchase code in the app
+  (RevenueCat is the usual easy route); (4) Apple reviews the subscription with that version.
+- Claude's API key couldn't read subscriptions (403) — Kyle checks Business → Agreements himself.
+- **Suggested:** scan + grade stay free (that's what gets installs). Pro = compare, name search, AI
+  coach past 5 questions. Use `app_events` (`compare_open`, `coach_free_limit_hit`) to see what
+  people actually reach for before choosing what goes behind the paywall.
+- [ ] Kyle: does "combines them" mean a score for a MIXED bowl (e.g. SFP + AllProvide)? That's a new
+      feature, separate from side-by-side compare.
+
 ---
 
 ## 🐕 Hershey + research to-do (logged 2026-11-22)

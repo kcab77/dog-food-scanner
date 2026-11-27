@@ -16,7 +16,7 @@ import {
 import { router, type Href } from 'expo-router';
 import t, { radius, space, type } from '../lib/theme';
 import {
-  getSession, getDogProfile, saveDogProfile, signOut, EMPTY_PROFILE,
+  getSession, getDogProfile, saveDogProfile, signOut, EMPTY_PROFILE, logEvent,
 } from '../lib/supabase';
 
 type Profile = typeof EMPTY_PROFILE;
@@ -77,6 +77,7 @@ export default function DogProfileScreen() {
     setError(null);
     try {
       await saveDogProfile(profile);
+      logEvent('dog_profile_saved');
       setSaved(true);
       setTimeout(() => router.back(), 700);
     } catch (e) {

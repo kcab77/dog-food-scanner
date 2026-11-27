@@ -8,6 +8,7 @@ import {
   Image,
     ActivityIndicator,
     Alert,
+    Keyboard,
     KeyboardAvoidingView,
     LayoutAnimation,
     Linking,
@@ -25,7 +26,7 @@ import {
 } from "react-native";
 import { auditIngredientList } from "../lib/ingredientDatabase";
 import { analyzeIngredients } from "../lib/ingredientLookup";
-import { getDogProfile, getSession, logScan, submitFeedback } from "../lib/supabase";
+import { getDogProfile, getSession, logEvent, logScan, submitFeedback } from "../lib/supabase";
 import { t, scoreLabelEmoji } from "../lib/theme";
 import { scoreFoodV2, valueFor, type V2Result, type V2Category, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER } from "../lib/scoring-v2";
 import { AMAZON_DISCLOSURE, AMAZON_BETTER_OPTIONS_URL, amazonSearchUrl, isRealProductName } from "../lib/affiliate";
@@ -33,6 +34,7 @@ import {
     askNutritionCoach,
     lookupIngredientDetail,
     lookupProduct,
+    lookupFoodByName,
     lookupProductByName,
     lookupWithGoUPC,
     saveProduct,
@@ -8251,6 +8253,7 @@ function AccordionSection({
   if (topic && activeTopic !== topic) return null;
   const toggle = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    if (!open) logEvent("section_open", title);
     setOpen((o) => !o);
   };
   const header = (
@@ -8641,6 +8644,18 @@ export default function App() {
   );
   const [manualIngredientText, setManualIngredientText] = useState("");
   const [manualProductName, setManualProductName] = useState("");
+  // 🔎 Find a food by name (2026-11-27) — see lookupFoodByName in lib/productLookup.js.
+  const [nameQuery, setNameQuery] = useState("");
+  const [nameLookupBusy, setNameLookupBusy] = useState(false);
+  const [nameLookupMsg, setNameLookupMsg] = useState("");
+  const [nameLookupOptions, setNameLookupOptions] = useState<string[]>([]);
+  const [nameLookup, setNameLookup] = useState<{
+    productName: string;
+    ingredients: string;
+    sourceUrl: string;
+    verified: boolean;
+    processing: string;
+  } | null>(null);
   const [manualBarcode, setManualBarcode] = useState("");
   const [cameraProductName, setCameraProductName] = useState("");
   const [treatScore, setTreatScore] = useState<number | null>(null);
@@ -8741,6 +8756,28 @@ export default function App() {
     setCompareVerdict(reply);
     setCompareLoading(false);
   };
+
+  // ── Feature usage (2026-11-27) → app_events, see logEvent in lib/supabase.js.
+  // Watching state rather than every button, so each feature counts once however
+  // it was opened.
+  useEffect(() => {
+    logEvent("app_open");
+  }, []);
+  useEffect(() => {
+    if (learnMode) logEvent("learn_tab");
+  }, [learnMode]);
+  useEffect(() => {
+    if (openTopic) logEvent("learn_topic", openTopic);
+  }, [openTopic]);
+  useEffect(() => {
+    if (coachVisible) logEvent("coach_open");
+  }, [coachVisible]);
+  useEffect(() => {
+    if (showCoachPaywall) logEvent("coach_free_limit_hit");
+  }, [showCoachPaywall]);
+  useEffect(() => {
+    if (compareVisible) logEvent("compare_open");
+  }, [compareVisible]);
 
   // Refresh whenever the coach opens, so a profile saved mid-session shows up
   // without needing an app restart.
@@ -9893,8 +9930,23 @@ export default function App() {
           );
           applyScannedAafco();
         } else {
-          // Product not in cache — prompt user to scan the ingredient list
-          setShowIngredientScanPrompt(true);
+          // Not saved yet. Look it up by name online first (2026-11-27) — if the
+          // maker's page has it, open the type-in screen with the list filled in so
+          // the owner can check it and tap Analyze. Otherwise ask for a photo of
+          // the ingredient panel, as before.
+          const web: any = identified.trim().length >= 3
+            ? (setSmartScanStep(`Found ${identified} — looking up its ingredients online...`),
+              await lookupFoodByName(identified))
+            : null;
+          logEvent("front_of_bag_lookup", web?.found ? (web.cached ? "saved" : web.verified ? "verified" : "unverified") : "not_found");
+          if (web?.found && web.ingredients) {
+            setNameQuery(identified);
+            applyNameLookup(web, identified);
+            setScanMode("manual");
+            setScanned(false);
+          } else {
+            setShowIngredientScanPrompt(true);
+          }
           setError("");
           scanningRef.current = false;
         }
@@ -9942,6 +9994,7 @@ export default function App() {
       }
     } catch (e: any) {
       console.log("Smart scan error:", e);
+      logEvent("photo_scan_failed");
       setError("Scan failed — check your internet connection and try again.");
     }
     scanningRef.current = false;
@@ -9949,9 +10002,58 @@ export default function App() {
     setLoading(false);
   };
 
+  /** "https://www.purina.com/x" → "purina.com" (for "Found on …"). */
+  const domainOf = (u: string) => {
+    const m = /^https?:\/\/(?:www\.|shop\.)?([^/?#]+)/i.exec(u || "");
+    return m ? m[1] : "";
+  };
+
+  /** Put a found food into the type-in boxes so the owner can check it, then Analyze. */
+  const applyNameLookup = (res: any, fallbackName: string) => {
+    const ingredientsText = String(res.ingredients).trim();
+    setNameLookup({
+      productName: res.product_name || fallbackName,
+      ingredients: ingredientsText,
+      sourceUrl: res.source_url || "",
+      verified: !!res.verified,
+      processing: res.processing_method || "",
+    });
+    setManualProductName(res.product_name || fallbackName);
+    setManualIngredientText(ingredientsText);
+    setNameLookupMsg("");
+    setNameLookupOptions([]);
+  };
+
+  const runNameLookup = async (override?: string) => {
+    const q = (override ?? nameQuery).trim();
+    if (q.length < 3 || nameLookupBusy) return;
+    Keyboard.dismiss();
+    setNameLookupBusy(true);
+    setNameLookupMsg("");
+    setNameLookupOptions([]);
+    setNameLookup(null);
+    logEvent("name_search");
+    const res: any = await lookupFoodByName(q);
+    setNameLookupBusy(false);
+    if (res?.found && res.ingredients) {
+      applyNameLookup(res, q);
+      logEvent("name_search_result", res.cached ? "saved" : res.verified ? "verified" : "unverified");
+    } else {
+      const opts: string[] = Array.isArray(res?.options) ? res.options.slice(0, 5) : [];
+      setNameLookupOptions(opts);
+      setNameLookupMsg(
+        res?.reason ||
+          "Couldn't find that food. Try the brand plus the formula name — or paste the list below.",
+      );
+      logEvent("name_search_result", opts.length ? "options" : "not_found");
+    }
+  };
+
   const handleManualAnalyze = async () => {
     const raw = manualIngredientText.trim();
     if (!raw) return;
+    // Came from "Find a food by name" and the owner didn't edit it?
+    const fromLookup = !!nameLookup && nameLookup.ingredients === raw;
     const ingredientList = raw
       .split(/,|;|\n/)
       .map((i) => i.trim())
@@ -10002,7 +10104,11 @@ export default function App() {
     setTreatFlags([]);
     setTreatVitaminFlags([]);
     setExpandedConcerns(new Set());
-    setDataSource("✏️ Manual Entry");
+    setDataSource(
+      fromLookup
+        ? `🔎 Found by name${domainOf(nameLookup!.sourceUrl) ? ` — ${domainOf(nameLookup!.sourceUrl)}` : ""}`
+        : "✏️ Manual Entry",
+    );
     setIsTreatScan(false);
 
     const name = manualProductName.trim() || "Analyzed Product";
@@ -10011,12 +10117,17 @@ export default function App() {
     setIngredients(ingredientList);
     setRawIngredientsText(raw);
 
-    await processIngredients(name, raw, ingredientList, "");
-    const saveResult = await saveProduct(barcodeOverride, name, "", raw, "unknown");
-    if (saveResult === true) {
-      Alert.alert("✅ Saved", `${name} has been saved to the database.`);
-    } else {
-      Alert.alert("❌ Save Failed", `Could not save to database: ${saveResult}`);
+    await processIngredients(name, raw, ingredientList, fromLookup ? nameLookup!.processing : "");
+    if (fromLookup) logEvent("name_search_analyzed");
+    // A food found by name is already saved (lib/productLookup.js), so skip the
+    // second save and its "Saved" pop-up.
+    if (!fromLookup) {
+      const saveResult = await saveProduct(barcodeOverride, name, "", raw, "unknown");
+      if (saveResult === true) {
+        Alert.alert("✅ Saved", `${name} has been saved to the database.`);
+      } else {
+        Alert.alert("❌ Save Failed", `Could not save to database: ${saveResult}`);
+      }
     }
     setLoading(false);
   };
@@ -10438,6 +10549,7 @@ export default function App() {
     setScoreV2(v2);
     setScoreBreakdown(breakdown);
     if (!isDemo && !isRescore) logScan({ productName: name, score: total, processingMethod: processingResult.method, ingredientCount: ingredientList.length, scanMethod: scanMode, ingredients: ingredientList, flaggedIngredients: foundHarmful.map((f) => f.name) }).catch(() => {});
+    if (!isDemo && !isRescore) logEvent("scan_scored", scanMode);
     // Fire recall check in background — don't await, never blocks results
     const brandWord = name.split(" ")[0];
     if (brandWord && brandWord.length > 2)
@@ -10503,6 +10615,7 @@ export default function App() {
 
   const sendCoachMessage = async () => {
     if (!coachInput.trim() || coachLoading) return;
+    logEvent("coach_question");
 
     const countStr = await AsyncStorage.getItem("coach_message_count");
     const count = parseInt(countStr || "0", 10);
@@ -11163,6 +11276,7 @@ export default function App() {
   };
 
   const loadDemo = async () => {
+    logEvent("sample_scan", "pro_plan");
     const demoName = "Purina Pro Plan Adult Chicken & Rice";
     const demoRaw =
       "Chicken, Rice, Whole Grain Wheat, Poultry By-Product Meal, Whole Grain Corn, Soybean Meal, Beef Fat Preserved With Mixed-Tocopherols, Corn Protein Meal, Dried Egg Product, Natural Flavor, Dried Beet Pulp, Glycerin, Mono And Dicalcium Phosphate, Wheat Bran, Calcium Carbonate, Fish Meal, Salt, Soybean Oil, Potassium Chloride, Zinc Proteinate, Ferrous Sulfate, Manganese Proteinate, Copper Proteinate, Calcium Iodate, Sodium Selenite, Vitamin E Supplement, Niacin, Thiamine Mononitrate, Calcium Pantothenate, Vitamin A Supplement, Riboflavin Supplement, Vitamin B-12 Supplement, Pyridoxine Hydrochloride, Folic Acid, Menadione Sodium Bisulfite Complex, Biotin, Vitamin D-3 Supplement, Choline Chloride, Dried Bacillus Coagulans Fermentation Product, L-Ascorbyl-2-Polyphosphate, L-Lysine Monohydrochloride, Garlic Oil";
@@ -11193,6 +11307,7 @@ export default function App() {
   // Exercises every v2 rule: corn first, BHA, propylene glycol, caramel color, five
   // dyes incl. titanium dioxide, zinc + manganous oxide, peas after the salt line.
   const loadBadDemo = async () => {
+    logEvent("sample_scan", "kibbles_n_bits");
     const demoName = "Kibbles 'n Bits Original Savory Beef & Chicken";
     const demoRaw =
       "Corn, Soybean Meal, Beef & Bone Meal, Whole Wheat, Animal Fat (bha Used As Preservative), Corn Syrup, Wheat Middlings, Water Sufficient For Processing, Animal Digest (source Of Chicken Flavor), Propylene Glycol, Salt, Hydrochloric Acid, Potassium Chloride, Peas, Caramel Color, Sorbic Acid (used As A Preservative), Choline Chloride, Sodium Carbonate, Minerals (Ferrous Sulfate, Zinc Oxide, Manganous Oxide, Copper Sulfate, Calcium Iodate, Sodium Selenite), Vitamins (Vitamin E Supplement, Niacin, D-Calcium Pantothenate, Vitamin A Supplement, Riboflavin Supplement, Thiamine Mononitrate, Vitamin D3 Supplement, Vitamin B12 Supplement, Pyridoxine Hydrochloride, Folic Acid, Biotin), DL-methionine, Calcium Sulfate, Carrots, Green Beans, Wheat Flour, Titanium Dioxide (color), Lactic Acid (used As A Preservative), Yellow 5, Yellow 6, Red 40, BHA (used As A Preservative), Blue 1";
@@ -11217,6 +11332,7 @@ export default function App() {
   };
 
   const loadGoodDemo = async () => {
+    logEvent("sample_scan", "simple_food_project");
     const demoName = "The Simple Food Project Chicken & Turkey";
     const demoRaw =
       "Chicken, Turkey, Chicken Hearts, Chicken Liver, Flaxseed, Sweet Potato, Whole Ground Krill, Whole Ground Pumpkin Seeds, Organic Spinach, Organic Carrots, Organic Blueberries, Organic Cinnamon, Sea Salt, Dried Kelp, Dried Yeast, Mixed Tocopherols";
@@ -11277,7 +11393,7 @@ export default function App() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.scanEyebrow}>🐾 PawGrade</Text>
                 <Text style={[styles.title, { marginBottom: 0 }]}>
-                  {scanMode === "manual" ? "Type in ingredients" : "Scan a food"}
+                  {scanMode === "manual" ? "Find or type a food" : "Scan a food"}
                 </Text>
               </View>
               {/* Ask AI — the assistant's front door. It only appears once a food has
@@ -11447,11 +11563,156 @@ export default function App() {
               viewfinder, so it keeps a one-line instruction of its own. */}
           {scanMode === "manual" && (
             <Text style={styles.scanHint}>
-              Paste the ingredient list from the bag
+              Search a food by name, or paste the ingredient list from the bag
             </Text>
           )}
           {scanMode === "manual" ? (
-            <View style={{ flex: 1, width: "100%", paddingHorizontal: 16, paddingTop: 8 }}>
+            /* ScrollView (was a View) since the name-search card was added on top —
+               keeps the Analyze button reachable on small phones. */
+            <ScrollView
+              style={{ flex: 1, width: "100%" }}
+              contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 28 }}
+              keyboardShouldPersistTaps="handled"
+            >
+              {/* 🔎 FIND A FOOD BY NAME (2026-11-27, Kyle: "type the name and the
+                  ingredients come up"). Fills the two boxes below with the real list
+                  from the maker's page; the owner checks it and taps Analyze. */}
+              <View
+                style={{
+                  backgroundColor: t.surface,
+                  borderRadius: 14,
+                  borderWidth: 1,
+                  borderColor: t.border,
+                  padding: 14,
+                  marginBottom: 16,
+                }}
+              >
+                <Text style={{ color: t.textStrong, fontWeight: "800", fontSize: 15, marginBottom: 4 }}>
+                  🔎 Find a food by name
+                </Text>
+                <Text style={{ color: t.textMuted, fontSize: 13, lineHeight: 18, marginBottom: 10 }}>
+                  Type the brand and formula. We'll pull the ingredient list from the maker's page.
+                </Text>
+                <View style={{ flexDirection: "row", alignItems: "stretch" }}>
+                  <TextInput
+                    style={{
+                      flex: 1,
+                      backgroundColor: t.bg,
+                      color: t.textStrong,
+                      borderRadius: 12,
+                      borderWidth: 1,
+                      borderColor: t.border,
+                      paddingHorizontal: 12,
+                      paddingVertical: 11,
+                      fontSize: 14,
+                      marginRight: 8,
+                    }}
+                    placeholder="e.g. Blue Buffalo Life Protection Adult Chicken"
+                    placeholderTextColor={t.textFaint}
+                    value={nameQuery}
+                    onChangeText={setNameQuery}
+                    editable={!nameLookupBusy}
+                    returnKeyType="search"
+                    onSubmitEditing={() => runNameLookup()}
+                    autoCorrect={false}
+                  />
+                  <TouchableOpacity
+                    onPress={() => runNameLookup()}
+                    disabled={nameLookupBusy || nameQuery.trim().length < 3}
+                    accessibilityRole="button"
+                    accessibilityLabel="Find this food"
+                    style={{
+                      backgroundColor: nameQuery.trim().length >= 3 ? t.good : t.surfaceSunken,
+                      borderRadius: 12,
+                      paddingHorizontal: 16,
+                      justifyContent: "center",
+                      minWidth: 64,
+                      alignItems: "center",
+                    }}
+                  >
+                    {nameLookupBusy ? (
+                      <ActivityIndicator color={t.onAccent} />
+                    ) : (
+                      <Text
+                        style={{
+                          color: nameQuery.trim().length >= 3 ? t.onAccent : t.textFaint,
+                          fontWeight: "800",
+                          fontSize: 14,
+                        }}
+                      >
+                        Find
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                </View>
+                {nameLookupBusy && (
+                  <Text style={{ color: t.textMuted, fontSize: 12.5, marginTop: 8 }}>
+                    Looking it up. This takes about 15 seconds the first time anyone searches a food.
+                  </Text>
+                )}
+                {!!nameLookupMsg && !nameLookupBusy && (
+                  <Text style={{ color: t.textMuted, fontSize: 13, lineHeight: 18, marginTop: 10 }}>
+                    {nameLookupMsg}
+                  </Text>
+                )}
+                {nameLookupOptions.length > 0 && !nameLookupBusy && (
+                  <View style={{ marginTop: 8 }}>
+                    {nameLookupOptions.map((opt) => (
+                      <TouchableOpacity
+                        key={opt}
+                        onPress={() => {
+                          setNameQuery(opt);
+                          runNameLookup(opt);
+                        }}
+                        accessibilityRole="button"
+                        style={{
+                          backgroundColor: t.surfaceSunken,
+                          borderRadius: 10,
+                          paddingVertical: 9,
+                          paddingHorizontal: 12,
+                          marginTop: 6,
+                        }}
+                      >
+                        <Text style={{ color: t.textStrong, fontSize: 13, lineHeight: 18 }}>{opt} ›</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
+                {nameLookup && !nameLookupBusy && (
+                  <View
+                    style={{
+                      marginTop: 10,
+                      borderRadius: 10,
+                      padding: 11,
+                      backgroundColor: nameLookup.verified ? t.goodTint : t.moderateTint,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: nameLookup.verified ? t.goodDeep : t.moderateDeep,
+                        fontSize: 13,
+                        lineHeight: 19,
+                        fontWeight: "600",
+                      }}
+                    >
+                      {nameLookup.verified
+                        ? `✓ Found it${domainOf(nameLookup.sourceUrl) ? ` on ${domainOf(nameLookup.sourceUrl)}` : ""}. Check it matches your bag, then tap Analyze.`
+                        : `⚠️ We found a list${domainOf(nameLookup.sourceUrl) ? ` on ${domainOf(nameLookup.sourceUrl)}` : ""} but couldn't double-check it. Compare it with your bag before you tap Analyze.`}
+                    </Text>
+                    {!!nameLookup.sourceUrl && (
+                      <Text
+                        onPress={() => Linking.openURL(nameLookup.sourceUrl).catch(() => {})}
+                        style={{ color: t.info, fontSize: 13, fontWeight: "700", marginTop: 6 }}
+                      >
+                        See the page it came from ›
+                      </Text>
+                    )}
+                  </View>
+                )}
+              </View>
+              <Text style={{ color: t.textFaint, fontSize: 12, fontWeight: "700", letterSpacing: 0.6, marginBottom: 8 }}>
+                OR PASTE IT YOURSELF
+              </Text>
               <TextInput
                 style={{
                   backgroundColor: t.surface,
@@ -11523,7 +11784,7 @@ export default function App() {
                   Analyze Ingredients
                 </Text>
               </TouchableOpacity>
-            </View>
+            </ScrollView>
           ) : (
             /* No flex:1 here any more — the viewfinder is a fixed height now, so
                this block sizes to its content and everything below it (sample
@@ -11603,7 +11864,7 @@ export default function App() {
                 accessibilityRole="button"
               >
                 <Text style={{ color: t.textMuted, fontSize: 13 }}>
-                  No camera handy? <Text style={{ color: t.good, fontWeight: "700" }}>Type the ingredients in ›</Text>
+                  No camera handy? <Text style={{ color: t.good, fontWeight: "700" }}>Search by name or type it in ›</Text>
                 </Text>
               </TouchableOpacity>
             )}
@@ -13024,7 +13285,10 @@ export default function App() {
                   PawGrade doesn't push people toward a food it graded D or F. */}
               {score !== null && isRealProductName(productName) && (
                 <TouchableOpacity
-                  onPress={() => Linking.openURL(score >= 50 ? amazonSearchUrl(productName) : AMAZON_BETTER_OPTIONS_URL)}
+                  onPress={() => {
+                    logEvent("amazon_tap", score >= 50 ? "buy_this_food" : "shop_better_foods");
+                    Linking.openURL(score >= 50 ? amazonSearchUrl(productName) : AMAZON_BETTER_OPTIONS_URL);
+                  }}
                   style={{
                     flexDirection: "row", alignItems: "center", gap: 12,
                     backgroundColor: t.surfaceAlt, borderRadius: 18, padding: 16,
@@ -13062,7 +13326,7 @@ export default function App() {
                     </Text>
                     <View style={{ flexDirection: "row", gap: 8 }}>
                       <TextInput value={valuePrice} onChangeText={setValuePrice} placeholder="Price  $54.99" placeholderTextColor={t.textFaint} keyboardType="decimal-pad" returnKeyType="done" style={box} accessibilityLabel="Bag price in dollars" />
-                      <TextInput value={valueLbs} onChangeText={setValueLbs} placeholder="Bag size  30 lb" placeholderTextColor={t.textFaint} keyboardType="decimal-pad" returnKeyType="done" style={box} accessibilityLabel="Bag size in pounds" />
+                      <TextInput value={valueLbs} onChangeText={setValueLbs} onEndEditing={() => { if (valuePrice && valueLbs) logEvent("value_check"); }} placeholder="Bag size  30 lb" placeholderTextColor={t.textFaint} keyboardType="decimal-pad" returnKeyType="done" style={box} accessibilityLabel="Bag size in pounds" />
                     </View>
                     {v ? (
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 14, marginTop: 12 }}>
@@ -13077,7 +13341,7 @@ export default function App() {
                       </View>
                     ) : (
                       isRealProductName(productName) ? (
-                        <TouchableOpacity onPress={() => Linking.openURL(amazonSearchUrl(productName))} style={{ marginTop: 10 }}>
+                        <TouchableOpacity onPress={() => { logEvent("amazon_tap", "value_card"); Linking.openURL(amazonSearchUrl(productName)); }} style={{ marginTop: 10 }}>
                           <Text style={{ color: t.good, fontSize: 13, fontWeight: "700" }}>Check the price on Amazon ›</Text>
                         </TouchableOpacity>
                       ) : null
@@ -18172,7 +18436,7 @@ export default function App() {
                     ].filter((f) => isRealProductName(f.label)).map((f, i) => (
                       <TouchableOpacity
                         key={i}
-                        onPress={() => Linking.openURL(amazonSearchUrl(f.label))}
+                        onPress={() => { logEvent("amazon_tap", "compare"); Linking.openURL(amazonSearchUrl(f.label)); }}
                         style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: t.surfaceAlt, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: t.border }}
                         accessibilityLabel={`Find ${f.label} on Amazon`}
                       >

@@ -113,7 +113,7 @@ dog-food-scanner/
 │   │   ├── page.tsx            # Home page with AI chat
 │   │   ├── answers/[slug]/     # SEO answer pages
 │   │   ├── library/[slug]/     # Health A–Z (generated from the Obsidian vault)
-│   │   └── api/                # chat · coach · scan · ingredient · barcode
+│   │   └── api/                # chat · coach · scan · ingredient · barcode · lookup-food (name → ingredients)
 │   ├── lib/
 │   │   ├── pinecone.ts         # Pinecone search + upsert helpers
 │   │   ├── blog-data.ts        # ⚠️ Blog content lives HERE, not in the root lib/
