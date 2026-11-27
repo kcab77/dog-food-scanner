@@ -67,3 +67,18 @@ propylene glycol = toxic cap).
    subtotals (a line can show −10 while its category is floored at −6).
 
 Sources read for the thresholds: see `docs/SOURCES.md` → "Scoring v2".
+
+## 💲 Value grade — "good for the money" (added 2026-11-27, Kyle)
+A **second** grade beside quality (never mixed into it). The owner types price + bag size; cost is
+per pound of **dry matter** (moisture from the label, else defaults: kibble 10%, freeze-dried 5%,
+air-dried 15%, fresh/raw 70%, wet 78%). Tiers (rough US benchmarks): Budget <$4 · Mid $4–8 ·
+Premium $8–20 · Luxury >$20 per lb dry.
+
+| Quality | Budget | Mid | Premium | Luxury |
+|---|---|---|---|---|
+| A/B (70+) | A | A | B | B |
+| C (50–69) | B | C | D | F |
+| D/F (<50) | C | D | F | F |
+
+Code: `valueFor()` in `lib/scoring-v2.ts`; UI: "💲 Good for the money?" card on results.
+Amazon rule: we never display a price ourselves — the owner types what they see.

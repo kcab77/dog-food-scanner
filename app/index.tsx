@@ -27,7 +27,7 @@ import { auditIngredientList } from "../lib/ingredientDatabase";
 import { analyzeIngredients } from "../lib/ingredientLookup";
 import { getDogProfile, getSession, logScan, submitFeedback } from "../lib/supabase";
 import { t, scoreLabelEmoji } from "../lib/theme";
-import { scoreFoodV2, type V2Result, type V2Category, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER } from "../lib/scoring-v2";
+import { scoreFoodV2, valueFor, type V2Result, type V2Category, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER } from "../lib/scoring-v2";
 import { AMAZON_DISCLOSURE, AMAZON_BETTER_OPTIONS_URL, amazonSearchUrl, isRealProductName } from "../lib/affiliate";
 import {
     askNutritionCoach,
@@ -8620,6 +8620,9 @@ export default function App() {
   } | null>(null);
   const [score, setScore] = useState<number | null>(null);
   const [scoreV2, setScoreV2] = useState<V2Result | null>(null);
+  // "Good for the money?" — the price + bag size the owner sees (2026-11-27).
+  const [valuePrice, setValuePrice] = useState("");
+  const [valueLbs, setValueLbs] = useState("");
   const [rawIngredientsText, setRawIngredientsText] = useState("");
   const [vitaminScore, setVitaminScore] = useState<{
     count: number;
@@ -9789,6 +9792,8 @@ export default function App() {
     setProcessing(null);
     setScore(null);
     setScoreV2(null);
+    setValuePrice("");
+    setValueLbs("");
     setProductName("");
     setDbAvoidFlags([]);
     setDbPoorFormFlags([]);
@@ -9987,6 +9992,8 @@ export default function App() {
     setProcessing(null);
     setScore(null);
     setScoreV2(null);
+    setValuePrice("");
+    setValueLbs("");
     setDbAvoidFlags([]);
     setDbPoorFormFlags([]);
     setDbCombinationWarnings([]);
@@ -10024,6 +10031,8 @@ export default function App() {
     setIsTreatScan(true);
     setScore(null);
     setScoreV2(null);
+    setValuePrice("");
+    setValueLbs("");
     setNutritionalProfile(null);
     setFlagged([]);
     setScoreBreakdown([]);
@@ -10554,6 +10563,8 @@ export default function App() {
     setProcessing(null);
     setScore(null);
     setScoreV2(null);
+    setValuePrice("");
+    setValueLbs("");
     setProductName("");
     setDbAvoidFlags([]);
     setDbPoorFormFlags([]);
@@ -11134,6 +11145,8 @@ export default function App() {
     setProcessing(null);
     setScore(null);
     setScoreV2(null);
+    setValuePrice("");
+    setValueLbs("");
     setScoreBreakdown([]);
     setDbAvoidFlags([]);
     setDbPoorFormFlags([]);
@@ -13035,6 +13048,46 @@ export default function App() {
               {score !== null && isRealProductName(productName) && (
                 <Text style={{ color: t.textDim, fontSize: 11, textAlign: "center", marginBottom: 14, marginTop: 4 }}>{AMAZON_DISCLOSURE}</Text>
               )}
+
+              {/* 💲 Good for the money? — a second grade, quality vs price (lib/scoring-v2 valueFor).
+                  The owner types the price they see; we never show a price ourselves. */}
+              {score !== null && scoreV2 && (() => {
+                const v = valueFor(score, parseFloat(valuePrice.replace(/[^0-9.]/g, "")), parseFloat(valueLbs.replace(/[^0-9.]/g, "")), scoreV2.processing, nutritionalProfile?.moisture_pct);
+                const box = { flex: 1, backgroundColor: t.surface, color: t.textStrong, borderRadius: 10, borderWidth: 1, borderColor: t.border, paddingVertical: 10, paddingHorizontal: 12, fontSize: 15 } as const;
+                return (
+                  <View style={{ marginHorizontal: 16, marginBottom: 14, backgroundColor: t.surfaceAlt, borderRadius: 18, padding: 16, borderWidth: 1, borderColor: t.border }}>
+                    <Text style={{ color: t.textStrong, fontSize: 15, fontWeight: "800" }}>💲 Good for the money?</Text>
+                    <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 18, marginTop: 2, marginBottom: 10 }}>
+                      Type the price and bag size you see — we'll grade the value next to the quality.
+                    </Text>
+                    <View style={{ flexDirection: "row", gap: 8 }}>
+                      <TextInput value={valuePrice} onChangeText={setValuePrice} placeholder="Price  $54.99" placeholderTextColor={t.textFaint} keyboardType="decimal-pad" returnKeyType="done" style={box} accessibilityLabel="Bag price in dollars" />
+                      <TextInput value={valueLbs} onChangeText={setValueLbs} placeholder="Bag size  30 lb" placeholderTextColor={t.textFaint} keyboardType="decimal-pad" returnKeyType="done" style={box} accessibilityLabel="Bag size in pounds" />
+                    </View>
+                    {v ? (
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 14, marginTop: 12 }}>
+                        <Text style={{ fontSize: 40, fontWeight: "900", color: v.grade <= "B" ? t.good : v.grade === "C" ? t.textMuted : t.critical, minWidth: 40, textAlign: "center" }}>{v.grade}</Text>
+                        <View style={{ flex: 1 }}>
+                          <Text style={{ color: t.textStrong, fontSize: 14, fontWeight: "800" }}>Value grade · {v.tier}</Text>
+                          <Text style={{ color: t.text, fontSize: 12.5, lineHeight: 18, marginTop: 2 }}>{v.text}</Text>
+                          <Text style={{ color: t.textMuted, fontSize: 11.5, marginTop: 3 }}>
+                            ${v.perLb.toFixed(2)}/lb · ${v.perLbDry.toFixed(2)}/lb with the water taken out
+                          </Text>
+                        </View>
+                      </View>
+                    ) : (
+                      isRealProductName(productName) ? (
+                        <TouchableOpacity onPress={() => Linking.openURL(amazonSearchUrl(productName))} style={{ marginTop: 10 }}>
+                          <Text style={{ color: t.good, fontSize: 13, fontWeight: "700" }}>Check the price on Amazon ›</Text>
+                        </TouchableOpacity>
+                      ) : null
+                    )}
+                    <Text style={{ color: t.textDim, fontSize: 11, lineHeight: 15, marginTop: 10 }}>
+                      Price tiers are rough US benchmarks per pound of dry food: under $4 budget · $4–8 mid · $8–20 premium · over $20 luxury. Your quality grade doesn't change with price.
+                    </Text>
+                  </View>
+                );
+              })()}
 
               {scoreV2 && (
                 <View style={styles.section}>

@@ -332,6 +332,38 @@ export const PESTICIDE_PRODUCE: { re: RegExp; name: string; pct: number; year: n
   { re: /\b(butternut|winter) squash\b/, name: 'winter squash', pct: 82, year: 2021 },
 ];
 
+/** VALUE — "good for the money" (Kyle, 2026-11-27: "give it an A if it's good quality and
+ * cheap"). A SECOND grade beside quality, never mixed into it. The owner types the price and
+ * bag size they see (Amazon forbids us showing hand-typed prices; a user entering their own
+ * is fine). Cost is per pound of DRY MATTER, so a 70%-water fresh food isn't flattered next to
+ * kibble. Tiers are rough US retail benchmarks (2026) — label them as such. */
+const DEFAULT_MOISTURE: Record<string, number> = {
+  Kibble: 10, 'Kibble with raw pieces': 10, Baked: 10, 'Freeze-Dried': 5, 'Air-Dried': 15,
+  'Gently Cooked': 70, Raw: 70, Homemade: 70, Wet: 78, Unknown: 10,
+};
+export type ValueResult = { perLb: number; perLbDry: number; tier: 'Budget' | 'Mid' | 'Premium' | 'Luxury'; grade: string; text: string };
+export function valueFor(qualityScore: number, price: number, bagLbs: number, processing: string, moisturePct?: number | null): ValueResult | null {
+  if (!(price > 0) || !(bagLbs > 0)) return null;
+  const moisture = moisturePct != null && moisturePct > 0 && moisturePct < 95 ? moisturePct : DEFAULT_MOISTURE[processing] ?? 10;
+  const perLb = price / bagLbs;
+  const perLbDry = perLb / (1 - moisture / 100);
+  const tier = perLbDry < 4 ? 'Budget' : perLbDry < 8 ? 'Mid' : perLbDry < 20 ? 'Premium' : 'Luxury';
+  const q = qualityScore >= 70 ? 'AB' : qualityScore >= 50 ? 'C' : 'DF';
+  const table: Record<string, Record<string, string>> = {
+    AB: { Budget: 'A', Mid: 'A', Premium: 'B', Luxury: 'B' },
+    C: { Budget: 'B', Mid: 'C', Premium: 'D', Luxury: 'F' },
+    DF: { Budget: 'C', Mid: 'D', Premium: 'F', Luxury: 'F' },
+  };
+  const grade = table[q][tier];
+  const text =
+    grade === 'A' ? 'Great value — good quality for what it costs.' :
+    grade === 'B' ? (q === 'AB' ? 'Good food, and you pay for it — fair value.' : 'Cheap, and decent for the price.') :
+    grade === 'C' ? (q === 'DF' ? "It's cheap, but you get what you pay for." : 'About what you\'d expect for the price.') :
+    grade === 'D' ? 'Costs more than the quality justifies.' :
+    'Expensive for what\'s in it — better food is available for this money.';
+  return { perLb, perLbDry, tier, grade, text };
+}
+
 /** Highest score each cooking method can reach (Kyle, 2026-11-20: "base the scoring
  * on the chart for the cooking methods… a perfect kibble would be a perfect 70").
  * Above 50, scores are compressed toward the ceiling rather than chopped, so a great
