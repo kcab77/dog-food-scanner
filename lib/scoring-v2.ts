@@ -334,20 +334,27 @@ export const PESTICIDE_PRODUCE: { re: RegExp; name: string; pct: number; year: n
 
 /** VALUE — "good for the money" (Kyle, 2026-11-27: "give it an A if it's good quality and
  * cheap"). A SECOND grade beside quality, never mixed into it. The owner types the price and
- * bag size they see (Amazon forbids us showing hand-typed prices; a user entering their own
- * is fine). Cost is per pound of DRY MATTER, so a 70%-water fresh food isn't flattered next to
- * kibble. Tiers are rough US retail benchmarks (2026) — label them as such. */
-const DEFAULT_MOISTURE: Record<string, number> = {
-  Kibble: 10, 'Kibble with raw pieces': 10, Baked: 10, 'Freeze-Dried': 5, 'Air-Dried': 15,
-  'Gently Cooked': 70, Raw: 70, Homemade: 70, Wet: 78, Unknown: 10,
+ * bag size they see (Amazon forbids us showing hand-typed prices; a user entering their own is
+ * fine). Kyle: "if it's good quality it doesn't matter about the moisture compared to terrible
+ * kibble" — so each food is priced against ITS OWN TYPE (kibble vs kibble, fresh vs fresh),
+ * per pound as sold. Price bands are rough US retail benchmarks (2026); label them as such. */
+const PRICE_BANDS: Record<string, { label: string; budget: number; mid: number; premium: number }> = {
+  // $/lb as sold: under `budget` = Budget, under `mid` = Mid, under `premium` = Premium, else Luxury
+  kibble: { label: 'kibble', budget: 2, mid: 4, premium: 6 },
+  fresh: { label: 'fresh or raw food', budget: 4, mid: 7, premium: 12 },
+  dried: { label: 'freeze-dried or air-dried food', budget: 15, mid: 25, premium: 40 },
+  wet: { label: 'canned food', budget: 3, mid: 5, premium: 8 },
 };
-export type ValueResult = { perLb: number; perLbDry: number; tier: 'Budget' | 'Mid' | 'Premium' | 'Luxury'; grade: string; text: string };
-export function valueFor(qualityScore: number, price: number, bagLbs: number, processing: string, moisturePct?: number | null): ValueResult | null {
+const BAND_OF: Record<string, keyof typeof PRICE_BANDS> = {
+  Kibble: 'kibble', 'Kibble with raw pieces': 'kibble', Baked: 'kibble', Unknown: 'kibble',
+  'Gently Cooked': 'fresh', Raw: 'fresh', Homemade: 'fresh', 'Freeze-Dried': 'dried', 'Air-Dried': 'dried', Wet: 'wet',
+};
+export type ValueResult = { perLb: number; tier: 'Budget' | 'Mid' | 'Premium' | 'Luxury'; grade: string; text: string; comparedWith: string };
+export function valueFor(qualityScore: number, price: number, bagLbs: number, processing: string): ValueResult | null {
   if (!(price > 0) || !(bagLbs > 0)) return null;
-  const moisture = moisturePct != null && moisturePct > 0 && moisturePct < 95 ? moisturePct : DEFAULT_MOISTURE[processing] ?? 10;
+  const band = PRICE_BANDS[BAND_OF[processing] ?? 'kibble'];
   const perLb = price / bagLbs;
-  const perLbDry = perLb / (1 - moisture / 100);
-  const tier = perLbDry < 4 ? 'Budget' : perLbDry < 8 ? 'Mid' : perLbDry < 20 ? 'Premium' : 'Luxury';
+  const tier = perLb < band.budget ? 'Budget' : perLb < band.mid ? 'Mid' : perLb < band.premium ? 'Premium' : 'Luxury';
   const q = qualityScore >= 70 ? 'AB' : qualityScore >= 50 ? 'C' : 'DF';
   const table: Record<string, Record<string, string>> = {
     AB: { Budget: 'A', Mid: 'A', Premium: 'B', Luxury: 'B' },
@@ -357,11 +364,11 @@ export function valueFor(qualityScore: number, price: number, bagLbs: number, pr
   const grade = table[q][tier];
   const text =
     grade === 'A' ? 'Great value — good quality for what it costs.' :
-    grade === 'B' ? (q === 'AB' ? 'Good food, and you pay for it — fair value.' : 'Cheap, and decent for the price.') :
-    grade === 'C' ? (q === 'DF' ? "It's cheap, but you get what you pay for." : 'About what you\'d expect for the price.') :
+    grade === 'B' ? (q === 'AB' ? 'Good food at a higher price — fair value.' : 'Cheap, and decent for the price.') :
+    grade === 'C' ? (q === 'DF' ? "It's cheap, but you get what you pay for." : "About what you'd expect for the price.") :
     grade === 'D' ? 'Costs more than the quality justifies.' :
-    'Expensive for what\'s in it — better food is available for this money.';
-  return { perLb, perLbDry, tier, grade, text };
+    "Expensive for what's in it — better food is available for this money.";
+  return { perLb, tier, grade, text, comparedWith: band.label };
 }
 
 /** Highest score each cooking method can reach (Kyle, 2026-11-20: "base the scoring

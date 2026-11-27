@@ -69,10 +69,10 @@ propylene glycol = toxic cap).
 Sources read for the thresholds: see `docs/SOURCES.md` → "Scoring v2".
 
 ## 💲 Value grade — "good for the money" (added 2026-11-27, Kyle)
-A **second** grade beside quality (never mixed into it). The owner types price + bag size; cost is
-per pound of **dry matter** (moisture from the label, else defaults: kibble 10%, freeze-dried 5%,
-air-dried 15%, fresh/raw 70%, wet 78%). Tiers (rough US benchmarks): Budget <$4 · Mid $4–8 ·
-Premium $8–20 · Luxury >$20 per lb dry.
+A **second** grade beside quality (never mixed into it). The owner types price + bag size. **Each
+food is priced against its own type, per lb as sold** (Kyle: good quality shouldn't be dinged for
+costing more than terrible kibble). Rough US bands ($/lb — Budget / Mid / Premium / Luxury):
+kibble <2 / <4 / <6 / 6+ · fresh & raw <4 / <7 / <12 / 12+ · freeze- & air-dried <15 / <25 / <40 / 40+ · canned <3 / <5 / <8 / 8+.
 
 | Quality | Budget | Mid | Premium | Luxury |
 |---|---|---|---|---|

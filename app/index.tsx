@@ -13052,7 +13052,7 @@ export default function App() {
               {/* 💲 Good for the money? — a second grade, quality vs price (lib/scoring-v2 valueFor).
                   The owner types the price they see; we never show a price ourselves. */}
               {score !== null && scoreV2 && (() => {
-                const v = valueFor(score, parseFloat(valuePrice.replace(/[^0-9.]/g, "")), parseFloat(valueLbs.replace(/[^0-9.]/g, "")), scoreV2.processing, nutritionalProfile?.moisture_pct);
+                const v = valueFor(score, parseFloat(valuePrice.replace(/[^0-9.]/g, "")), parseFloat(valueLbs.replace(/[^0-9.]/g, "")), scoreV2.processing);
                 const box = { flex: 1, backgroundColor: t.surface, color: t.textStrong, borderRadius: 10, borderWidth: 1, borderColor: t.border, paddingVertical: 10, paddingHorizontal: 12, fontSize: 15 } as const;
                 return (
                   <View style={{ marginHorizontal: 16, marginBottom: 14, backgroundColor: t.surfaceAlt, borderRadius: 18, padding: 16, borderWidth: 1, borderColor: t.border }}>
@@ -13071,7 +13071,7 @@ export default function App() {
                           <Text style={{ color: t.textStrong, fontSize: 14, fontWeight: "800" }}>Value grade · {v.tier}</Text>
                           <Text style={{ color: t.text, fontSize: 12.5, lineHeight: 18, marginTop: 2 }}>{v.text}</Text>
                           <Text style={{ color: t.textMuted, fontSize: 11.5, marginTop: 3 }}>
-                            ${v.perLb.toFixed(2)}/lb · ${v.perLbDry.toFixed(2)}/lb with the water taken out
+                            ${v.perLb.toFixed(2)}/lb · compared with other {v.comparedWith}
                           </Text>
                         </View>
                       </View>
@@ -13083,7 +13083,7 @@ export default function App() {
                       ) : null
                     )}
                     <Text style={{ color: t.textDim, fontSize: 11, lineHeight: 15, marginTop: 10 }}>
-                      Price tiers are rough US benchmarks per pound of dry food: under $4 budget · $4–8 mid · $8–20 premium · over $20 luxury. Your quality grade doesn't change with price.
+                      Each food is compared with prices for its own type — kibble with kibble, fresh with fresh. Rough US price ranges. Your quality grade doesn't change with price.
                     </Text>
                   </View>
                 );
