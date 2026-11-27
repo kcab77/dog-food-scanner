@@ -3,7 +3,30 @@
 Kyle's running list of what's wrong with the app. Add to it as things come up; mark items
 ✅ with the date + build they shipped in. Newest status at the top of each item.
 
-**Last updated:** 2026-11-18 · **1.9.2 (66) SUBMITTED FOR REVIEW 2026-11-17** (camera fix); **build 67** = 66 + keyboard fix + scan-count fix + the simpler app (food-only scan results, Learn search + popular topics, fish oil/gut/yeast/heart cards) + 2026-11-18: search box on the results screen, new Joints card, gut & yeast rebuilt from Kyle's packs
+**Last updated:** 2026-11-27 · **Live on the App Store: 1.9.2 (66).** 1.9.3 (67) and 1.9.4 (68–71) on
+TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was refused (see below).
+
+## ▶️ Pick up here (left off 2026-11-27, night)
+1. **Upload build 72 to TestFlight.** Apple rejected the upload key saved in Expo twice ("rejected
+   the API authentication credentials") — probably revoked in Users and Access → Integrations on
+   11-27. Kyle, in Terminal: `cd ~/Documents/Projects/dog-food-scanner && npx eas submit -p ios --latest`
+   → sign in with the Apple ID → let EAS generate a new key. No rebuild needed.
+2. **"push it"** — 8 commits (scoring v2 → barcode lookup) are on the Mac but NOT on GitHub and not
+   live. Name search + barcode lookup in build 72 only work once the website deploys. The website
+   build was checked locally on 11-27 (clean). Claude's push was blocked — needs Kyle's explicit OK.
+3. **Run the SQL** `supabase/migrations/20261127_app_events_and_name_lookup.sql` in Supabase →
+   Pet Food Scanner → SQL Editor. Turns on feature tracking (`app_events`) + `products.source_url`.
+4. **Decide:** should label numbers (carbs %, protein %, omega ratio) stop counting toward the grade
+   and show as info only, so the ingredient list alone sets it? Kyle said "yes"/"sure" to messages
+   that also asked other things — not taken as approval. Scoring unchanged until a clear yes.
+5. **Before submitting 1.9.4 for review:** App Privacy label → add "Usage Data → Product
+   Interaction, not linked to the user, not used for tracking" (the new feature tracking).
+6. Kyle's $500 "certified dog nutritionist" course: send Claude the link to check the syllabus
+   (worth it only if it teaches balancing a recipe to nutrient minimums). Raw-food service in the
+   app: parked for now — liability + time; revisit when users ask. Notes in the vault Inbox.
+7. Next "easy ingredient list" steps after barcode lookup: search-as-you-type from saved foods →
+   pre-load the ~200 most popular foods (~$20–40 one time, confirm first) → "add another photo"
+   for lists that wrap around the bag → "My foods".
 
 ---
 

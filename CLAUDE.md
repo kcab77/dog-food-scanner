@@ -423,6 +423,10 @@ now "Below Average"/"Low Quality" (colors/thresholds/scoring math unchanged, pre
   ```
 - **`.easignore` is critical:** it deliberately lets `.env` through so `EXPO_PUBLIC_APP_SECRET` (+ `EXPO_PUBLIC_GOUPC_KEY`) get baked into the build. Without it, the app's calls to `commonsensedog.com/api/*` return **403** (that secret gates those endpoints). Never `.easignore` an app code dir (e.g. `storage/`) — it breaks the JS bundle.
 - **Apple PLA gotcha:** if build/submit fails with a 403 / "Program License Agreement" error, Kyle must accept the updated agreement at developer.apple.com first.
+- **Upload key gotcha (2026-11-27):** if `eas submit` (or `--auto-submit`) fails with "App Store
+  Connect rejected the API authentication credentials", the ASC API key stored in EAS was revoked.
+  The build itself is fine — don't rebuild. Kyle runs `npx eas submit -p ios --latest`
+  *interactively*, signs in with his Apple ID, and lets EAS generate a new key.
 - **Public release:** `eas submit` only uploads to App Store Connect → TestFlight. Going live is a separate "Submit for Review" in the App Store Connect web UI (Kyle does that step).
 
 ---
