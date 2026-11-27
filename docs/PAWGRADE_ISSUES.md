@@ -32,6 +32,16 @@ TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was ref
 
 ## 🔧 Bugs — fix next build
 
+### ✅ A food could be graded with the PREVIOUS food's label numbers — fixed 2026-11-27, not in build 72
+- **What happened:** the label numbers (protein %, carbs %, omega ratio) were never cleared between
+  scans, and the scorer read them before the new food's numbers had landed. So: try the Kibbles 'n
+  Bits sample (44% carbs → −20), then photograph your own food → your food could get that −20, and
+  the Guaranteed Analysis section could show the sample's numbers. A food's OWN label numbers also
+  never counted on a photo scan.
+- **Fix:** every scan clears the old numbers at the start, and each food is scored with its own
+  numbers (or none). Typed-in and found-by-name foods score with none.
+- **Ships in the next build after 72.** Found while building "My foods".
+
 ### 1. Can't close the keyboard in the type-in ingredients box
 - **What happens:** you type ingredients into the manual entry box and there's no way to put
   the keyboard down when you're done. It covers the screen / the Analyze button.

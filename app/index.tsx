@@ -9722,15 +9722,19 @@ export default function App() {
       const ratio = Math.round((ga.omega6_pct / ga.omega3_pct) * 10) / 10;
       omegaRatioStr = `${ratio}:1`;
     }
-    setNutritionalProfile({
-      protein_pct: ga.protein_pct,
-      fat_pct: ga.fat_pct,
-      fiber_pct: ga.fiber_pct,
-      moisture_pct: ga.moisture_pct,
+    const profile = {
+      protein_pct: ga.protein_pct ?? null,
+      fat_pct: ga.fat_pct ?? null,
+      fiber_pct: ga.fiber_pct ?? null,
+      moisture_pct: ga.moisture_pct ?? null,
       carb_pct: carbPct,
       omega_ratio: omegaRatioStr,
-    });
+    };
+    setNutritionalProfile(profile);
     if (lastBarcode) saveProductGA(lastBarcode, ga).catch(() => {});
+    // Returned so the caller can pass it straight to processIngredients — the state
+    // above hasn't landed yet when scoring runs (see the 2026-11-27 note there).
+    return profile;
   };
 
   const checkFDARecall = async (brand: string) => {
@@ -9812,6 +9816,7 @@ export default function App() {
     setNotFound(false);
     setError("");
     setShowIngredientScanPrompt(false);
+    setNutritionalProfile(null); // the previous food's label numbers (2026-11-27)
     setIsTreatScan(false);
     setIngredients([]);
     setFlagged([]);
@@ -9919,15 +9924,18 @@ export default function App() {
             .map((i: string) => i.trim())
             .filter((i: string) => i.length > 0);
           setIngredients(ingredientList);
-          if (cached.protein_pct != null || cached.fat_pct != null) {
-            applyGA(cached);
-          }
+          const cachedGA =
+            cached.protein_pct != null || cached.fat_pct != null ? applyGA(cached) : null;
           setSmartScanStep("Scoring formula...");
           await processIngredients(
             cached.product_name,
             cached.ingredients,
             ingredientList,
             cached.processing_method || "",
+            undefined,
+            false,
+            false,
+            cachedGA,
           );
           applyScannedAafco();
         } else {
@@ -9975,13 +9983,17 @@ export default function App() {
         setRawIngredientsText(rawIngredients);
         const scannedName = cameraProductName.trim() || result.product_name || "Scanned Product";
         setProductName(scannedName);
-        if (result.guaranteed_analysis) applyGA(result.guaranteed_analysis);
+        const scannedGA = result.guaranteed_analysis ? applyGA(result.guaranteed_analysis) : null;
         setSmartScanStep("Scoring formula...");
         await processIngredients(
           scannedName,
           rawIngredients,
           ingredientList,
           result.processing_method || "",
+          undefined,
+          false,
+          false,
+          scannedGA,
         );
         applyScannedAafco();
         saveToGoogleSheet(
@@ -10118,7 +10130,7 @@ export default function App() {
     setIngredients(ingredientList);
     setRawIngredientsText(raw);
 
-    await processIngredients(name, raw, ingredientList, fromLookup ? nameLookup!.processing : "");
+    await processIngredients(name, raw, ingredientList, fromLookup ? nameLookup!.processing : "", undefined, false, false, null);
     if (fromLookup) logEvent("name_search_analyzed");
     // A food found by name is already saved (lib/productLookup.js), so skip the
     // second save and its "Saved" pop-up.
@@ -10542,7 +10554,15 @@ export default function App() {
       ? scoreFoodV2(ingredientList, {
           processingMethod: processingResult.method, productName: name, harmful: HARMFUL_INGREDIENTS,
           typedIn: scanMode === "manual",
-          nutrition: { ...((knownNutrition ?? nutritionalProfile) ?? {}), omega_ratio: knownOmegaRatio ?? knownNutrition?.omega_ratio ?? nutritionalProfile?.omega_ratio ?? null },
+          // BUG FIXED 2026-11-27: this used to fall back to `nutritionalProfile` state,
+          // which nothing cleared between scans and which hasn't updated yet when scoring
+          // runs. So a food could be graded with the PREVIOUS food's label numbers — e.g.
+          // try the Kibbles 'n Bits sample (44% carbs, −20), then scan your own food.
+          // Callers now pass this food's numbers, or null for "none".
+          nutrition: (() => {
+            const ga = knownNutrition !== undefined ? knownNutrition : nutritionalProfile;
+            return { ...(ga ?? {}), omega_ratio: knownOmegaRatio ?? ga?.omega_ratio ?? null };
+          })(),
         })
       : null;
     if (v2) total = v2.total;
@@ -10660,6 +10680,7 @@ export default function App() {
     setLoading(true);
     setLastBarcode(data);
     setError("");
+    setNutritionalProfile(null); // the previous food's label numbers (2026-11-27)
     setIngredients([]);
     setFlagged([]);
     setMeals([]);
@@ -10692,6 +10713,9 @@ export default function App() {
       let name = "";
       let rawIngredients = "";
       let sheetProcessingMethod = "";
+      // This bag's own label numbers, if a database row has them (Step 4) — scored
+      // directly, because the state set below hasn't landed when scoring runs.
+      let barcodeGA: { protein_pct: number | null; fat_pct: number | null; fiber_pct: number | null; moisture_pct: number | null; carb_pct: number | null; omega_ratio: string | null } | null = null;
 
       // Step 1: OUR OWN database first (SmartScan-sourced rows only).
       // (Replaces the deprecated unknown-origin Google Sheet.)
@@ -10789,14 +10813,15 @@ export default function App() {
                 ) / 10;
               omegaRatioStr = `${ratio}:1`;
             }
-            setNutritionalProfile({
-              protein_pct: supabaseProduct.protein_pct,
-              fat_pct: supabaseProduct.fat_pct,
-              fiber_pct: supabaseProduct.fiber_pct,
-              moisture_pct: supabaseProduct.moisture_pct,
+            barcodeGA = {
+              protein_pct: supabaseProduct.protein_pct ?? null,
+              fat_pct: supabaseProduct.fat_pct ?? null,
+              fiber_pct: supabaseProduct.fiber_pct ?? null,
+              moisture_pct: supabaseProduct.moisture_pct ?? null,
               carb_pct: carbPct,
               omega_ratio: omegaRatioStr,
-            });
+            };
+            setNutritionalProfile(barcodeGA);
           }
         }
       }
@@ -11239,7 +11264,7 @@ export default function App() {
       if (foundHarmful.some((h) => h.severity === "toxic")) total = Math.min(total, TOXIC_SCORE_CEILING);
       total = Math.max(5, Math.round(total));
       const v2 = USE_SCORING_V2
-        ? scoreFoodV2(ingredientList, { processingMethod: processingResult.method, productName: name, harmful: HARMFUL_INGREDIENTS, nutrition: nutritionalProfile })
+        ? scoreFoodV2(ingredientList, { processingMethod: processingResult.method, productName: name, harmful: HARMFUL_INGREDIENTS, nutrition: barcodeGA })
         : null;
       if (v2) total = v2.total;
       setScore(total);
@@ -11410,7 +11435,7 @@ export default function App() {
     resetDemoState();
     setProductName(demoName);
     setIngredients(demoList);
-    await processIngredients(demoName, demoRaw, demoList, "baked", null, true);
+    await processIngredients(demoName, demoRaw, demoList, "baked", null, true, false, null);
   };
 
   return (
