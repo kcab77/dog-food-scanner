@@ -8670,6 +8670,8 @@ export default function App() {
   const [myFoods, setMyFoods] = useState<MyFood[]>([]);
   // The History tab (2026-11-28) — the full list of myFoods.
   const [historyVisible, setHistoryVisible] = useState(false);
+  // "Wrong type? Change" on the results screen (2026-11-28).
+  const [showTypePicker, setShowTypePicker] = useState(false);
   const [manualBarcode, setManualBarcode] = useState("");
   const [cameraProductName, setCameraProductName] = useState("");
   const [treatScore, setTreatScore] = useState<number | null>(null);
@@ -10246,6 +10248,10 @@ export default function App() {
     // hasn't landed yet when this runs, so scoring v2 would otherwise see the old value.
     knownNutrition?: { protein_pct: number | null; fat_pct: number | null; fiber_pct: number | null; moisture_pct: number | null; carb_pct: number | null; omega_ratio: string | null } | null,
   ) => {
+    // Every food scored here keeps its own text for "Wrong type? Change" — barcode scans
+    // and samples never set it, so Change could re-score the PREVIOUS food (2026-11-28).
+    setRawIngredientsText(rawIngredients || ingredientList.join(", "));
+    if (!isRescore) setShowTypePicker(false); // a new food starts with the picker closed
     const customIngredients = await loadCustomIngredients();
     const top5 = ingredientList.slice(0, 5).map((i) => i.toLowerCase());
     const foundHarmful: { name: string; reason: string; severity: string; position: number }[] =
@@ -10612,7 +10618,10 @@ export default function App() {
     total = Math.max(5, Math.round(total));
     const v2 = USE_SCORING_V2
       ? scoreFoodV2(ingredientList, {
-          processingMethod: processingResult.method, productName: name, harmful: HARMFUL_INGREDIENTS,
+          // The old detector has no "wet" (and no homemade), so when it says Unknown, pass
+          // the type that was picked or read off the label instead (2026-11-28).
+          processingMethod: processingResult.method === "Unknown" && sheetProcessingMethod ? sheetProcessingMethod : processingResult.method,
+          productName: name, harmful: HARMFUL_INGREDIENTS,
           typedIn: scanMode === "manual",
           labelNumbersCount: LABEL_NUMBERS_COUNT,
           // BUG FIXED 2026-11-27: this used to fall back to `nutritionalProfile` state,
@@ -11021,6 +11030,7 @@ export default function App() {
         .map((i: string) => i.trim())
         .filter((i: string) => i.length > 0);
       setIngredients(ingredientList);
+      setRawIngredientsText(rawIngredients); // for "Wrong type? Change" (2026-11-28)
 
       const top5 = ingredientList.slice(0, 5).map((i) => i.toLowerCase());
 
@@ -11338,7 +11348,7 @@ export default function App() {
       if (foundHarmful.some((h) => h.severity === "toxic")) total = Math.min(total, TOXIC_SCORE_CEILING);
       total = Math.max(5, Math.round(total));
       const v2 = USE_SCORING_V2
-        ? scoreFoodV2(ingredientList, { processingMethod: processingResult.method, productName: name, harmful: HARMFUL_INGREDIENTS, nutrition: barcodeGA, labelNumbersCount: LABEL_NUMBERS_COUNT })
+        ? scoreFoodV2(ingredientList, { processingMethod: processingResult.method === "Unknown" && sheetProcessingMethod ? sheetProcessingMethod : processingResult.method, productName: name, harmful: HARMFUL_INGREDIENTS, nutrition: barcodeGA, labelNumbersCount: LABEL_NUMBERS_COUNT })
         : null;
       if (v2) total = v2.total;
       setScore(total);
@@ -13118,7 +13128,89 @@ export default function App() {
                   undercut the point of removing the format penalty. Every
                   format that earns a real bonus gets a green badge scaled to
                   how much it earned; kibble/unknown stay neutral. */}
-              {processing && !processing.rating.includes("Unknown") && (
+              {/* FOOD TYPE + "Wrong type? Change ›" (2026-11-28, Kyle: "I picked wet by
+                  accident and it was stuck — you should be able to switch between them").
+                  Uses v2's type, which knows Wet and Homemade (the old badge below
+                  doesn't). The picker opens on its own when the type is unknown. */}
+              {USE_SCORING_V2 && scoreV2 && !!rawIngredientsText && !isTreatScan && (
+                <View style={{ paddingHorizontal: 16, marginTop: 6, marginBottom: 4 }}>
+                  {scoreV2.processing !== "Unknown" && (
+                    <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+                      <View
+                        style={{
+                          backgroundColor: t.surfaceSunken,
+                          borderRadius: 20,
+                          paddingHorizontal: 10,
+                          paddingVertical: 4,
+                          borderWidth: 1,
+                          borderColor: t.border,
+                        }}
+                      >
+                        <Text style={{ color: t.textStrong, fontSize: 12, fontWeight: "700" }}>
+                          {(PROCESSING_LADDER.find((p) => p.method === scoreV2.processing)?.icon ?? "🍽️") + " " + scoreV2.processing}
+                        </Text>
+                      </View>
+                      <TouchableOpacity
+                        onPress={() => setShowTypePicker((v) => !v)}
+                        accessibilityRole="button"
+                        hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+                      >
+                        <Text style={{ color: t.good, fontSize: 12.5, fontWeight: "700" }}>
+                          {showTypePicker ? "Cancel" : "Wrong type? Change ›"}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                  {(scoreV2.processing === "Unknown" || showTypePicker) && (
+                    <View style={{ marginTop: 8 }}>
+                      <Text style={{ color: t.textDim, fontSize: 12, marginBottom: 6 }}>
+                        What type of food is this?
+                      </Text>
+                      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+                        {[
+                          { label: "Kibble", value: "kibble", type: "Kibble" },
+                          { label: "Wet / canned", value: "wet food", type: "Wet" },
+                          { label: "Freeze-Dried", value: "freeze dried", type: "Freeze-Dried" },
+                          { label: "Raw", value: "raw", type: "Raw" },
+                          { label: "Gently Cooked", value: "gently cooked", type: "Gently Cooked" },
+                          { label: "Air-Dried", value: "air dried", type: "Air-Dried" },
+                          { label: "Baked", value: "baked", type: "Baked" },
+                          { label: "Homemade", value: "homemade", type: "Homemade" },
+                        ].map((opt) => {
+                          const current = scoreV2.processing === opt.type;
+                          return (
+                            <TouchableOpacity
+                              key={opt.value}
+                              onPress={async () => {
+                                setShowTypePicker(false);
+                                if (current) return;
+                                logEvent("food_type_changed", opt.type);
+                                const list = rawIngredientsText.split(/,|;/).map((i: string) => i.trim()).filter((i: string) => i.length > 0);
+                                await processIngredients(productName, rawIngredientsText, list, opt.value, undefined, false, true);
+                              }}
+                              accessibilityRole="button"
+                              accessibilityState={{ selected: current }}
+                              style={{
+                                paddingVertical: 7,
+                                paddingHorizontal: 11,
+                                borderRadius: 999,
+                                backgroundColor: current ? t.goodTint : t.surface,
+                                borderWidth: 1,
+                                borderColor: current ? t.good : t.border,
+                              }}
+                            >
+                              <Text style={{ color: current ? t.goodDeep : t.textMuted, fontSize: 12, fontWeight: current ? "800" : "600" }}>
+                                {opt.label}
+                              </Text>
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </View>
+                    </View>
+                  )}
+                </View>
+              )}
+              {!(USE_SCORING_V2 && scoreV2) && processing && !processing.rating.includes("Unknown") && (
                 <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16, marginTop: 4, marginBottom: 4 }}>
                   <View style={{
                     backgroundColor: processing.bonus === 0 ? t.surfaceSunken : processing.bonus >= 18 ? t.goodTint : t.moderateTint,
@@ -13134,7 +13226,7 @@ export default function App() {
                   </View>
                 </View>
               )}
-              {(!processing || processing.rating.includes("Unknown")) && rawIngredientsText && !isTreatScan && (
+              {!(USE_SCORING_V2 && scoreV2) && (!processing || processing.rating.includes("Unknown")) && rawIngredientsText && !isTreatScan && (
                 <View style={{ paddingHorizontal: 16, marginTop: 8, marginBottom: 4 }}>
                   <Text style={{ color: t.textDim, fontSize: 12, marginBottom: 6 }}>What type of food is this?</Text>
                   <View style={{ flexDirection: "row", gap: 6 }}>

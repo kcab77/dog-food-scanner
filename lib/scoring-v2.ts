@@ -216,7 +216,14 @@ const SECTION_INFO: Record<V2Category, { icon: string; title: string; what: stri
 const SECTION_ORDER: V2Category[] = ['processing', 'protein', 'heart', 'omega', 'organs', 'carbs', 'gut', 'produce', 'minerals', 'additives'];
 
 export function detectProcessing(processingMethod = '', productName = ''): string {
-  const s = `${processingMethod} ${productName}`.toLowerCase();
+  // What was picked (or detected from the label) for THIS food wins; the product name is
+  // only a fallback. Fixed 2026-11-28: both used to be read as one string, so a "Loaf" in
+  // the name kept a food on Wet even after the owner picked Kibble — the type was stuck.
+  const picked = matchProcessing(processingMethod);
+  return picked !== 'Unknown' ? picked : matchProcessing(productName);
+}
+function matchProcessing(text: string): string {
+  const s = (text ?? '').toLowerCase();
   if (/home ?made|home[- ]cooked/.test(s)) return 'Homemade';
   // Kibble WITH raw/freeze-dried bits first — "RawRev… with freeze-dried raw pieces" is kibble.
   if (/raw (coated|pieces|infused)|rawmix|raw boost|rawrev|with (freeze[- ]?dried )?raw|kibble with raw|freeze[- ]?dried (raw )?(pieces|coated|bites)/.test(s)) return 'Kibble with raw pieces';
