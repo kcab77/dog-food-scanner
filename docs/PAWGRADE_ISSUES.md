@@ -118,19 +118,36 @@ TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was ref
       (some fresh/raw brands pay 10–20%) — check which of Kyle's brands have one.
 
 ## 🌿 Ingredient ratings follow the holistic vets (Kyle's rule, 2026-11-28)
-- ✅ **All by-products rated the same** — moderate, one shared note (4D/roadkill, 2018 pentobarbital
-  recall, can be organs). v2: −5 per kind, max −10. Kyle's "Classic Loaf in sauce" stays 49 D+ (three
-  kinds of by-products −10, nitrite −5, carrageenan −5); Pro Plan unchanged.
-- [ ] **Sodium nitrite — Kyle to decide.** Kyle's own note (vault `Brain/Nutrition/Vitamins and
-      Minerals.md`) rates it **Severe** ("forms nitrosamines → cancer risk"). The app has it at
-      **moderate** since 2026-11-20: the US NTP 2-year feeding study found no evidence of cancer in rats
-      (equivocal in mice), so it isn't called a carcinogen. Severe = −10 in v2 instead of −5.
-- [ ] **Carrageenan** — nothing from Dr. Judy or the other holistic vets in the vault yet. Find their
-      published view before changing (currently moderate).
-- [ ] **Audit every `HARMFUL_INGREDIENTS` rating** against what Dr. Judy / Dr. Andrew Jones / Dr. Becker
-      say (Kyle's notes first, then their own published work — never guessed). List proposed changes for
-      Kyle. Includes the 2026-08-14 evidence-tier retiers (menadione, potassium sorbate, corn syrup,
-      dl-methionine, wheat gluten, soy protein isolate).
+Sources read: Dr. Judy Morgan's own "20 Harmful Ingredients in Pet Food" (2018) and "Dangerous
+Ingredients" (2017), drjudymorgan.com. (She gives no citations in either — her view, stated as hers.)
+- ✅ **All by-products rated the same** — moderate, one shared note; v2 −5 per kind, max −10.
+- ✅ **Raised to her view:** sodium nitrite, TBHQ, menadione → severe · corn syrup, molasses, corn gluten
+  meal, wheat gluten, canola oil, vegetable oil → moderate. (Kyle's own vault note also said nitrite = Severe.)
+- ✅ **Added (she names them, we didn't rate them):** propyl gallate (severe) · MSG, sodium
+  hexametaphosphate, sodium tripolyphosphate, meat and bone meal (moderate) · guar, xanthan, cassia gum (mild).
+- ✅ **Lowered:** garlic and garlic powder → mild (Dr. Andrew Jones recommends low-dose garlic; the dose
+  note stays).
+- ✅ Carrageenan stays moderate — she lists it as harmful (IBD/IBS), so it already matched.
+- **Effect:** 467 database foods — median 43 → 43, 45 scores moved, 7 letter grades changed (wet foods
+  with nitrite + gums dropped most: Cesar 48→34). Kyle's "Classic Loaf in sauce" 49 D+ → 40 D. Pro Plan
+  22 → 20 F. Simple Food Project unchanged (97 A+).
+- [ ] **Kyle to decide (judgment calls, not applied):**
+  1. **Corn** — she lists corn as harmful (filler, GMO, mycotoxins → liver failure). v2 only scores corn
+     by its position as a carb. Add a corn penalty on top?
+  2. **Poultry fat** — she says rendered fat is "likely labeled as poultry fat or animal fat (unknown
+     source)". Rate "poultry fat" like animal fat (severe)? Big effect — it's in many kibbles.
+  3. **Feather meal** — she calls poultry protein isolate (ground feathers) "not dangerous". Lower
+     feather meal from moderate to mild?
+  4. **Sorbitol** — her two posts disagree ("not highly toxic" 2017 vs "toxic for pets" 2018). Leave mild?
+  5. **Sodium selenite** — a list written for Dr. Becker's site calls it very toxic; v2 judges it together
+     with the sulfates (max −6). Charge it on its own?
+- [ ] **Peas "top 5"** — still not traced to Dr. Judy or Dr. Jones. The page that says "first 5 ingredients"
+      is a dog trainer's (Homeskooling 4 Dogs), not hers. The rule stays — it's Kyle's call.
+- [ ] Not yet checked against her: the mineral oxide ratings (from Kyle's mineral cheat sheet), sulfates,
+      dl-methionine, potassium sorbate, calcium propionate, cellulose, peanut hulls, natural flavor, the
+      vitamin forms. Dr. Becker's and Dr. Jones's own ingredient lists weren't found on their sites yet.
+- [ ] The Supabase `ingredients` table (enrichment only) still has the old ratings for these — the app
+      wins (see CLAUDE.md), but resync it so the detail screen agrees.
 
 ## 🔎 Find a food by name + feature tracking (built 2026-11-27)
 - ✅ **Type a food's name → its real ingredient list.** Type-in screen, new "🔎 Find a food by name"

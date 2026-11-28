@@ -265,6 +265,14 @@ Scoring algorithm (**do not change scoring without asking Kyle** — full detail
   Andrew Jones, Dr. Karen Becker) has a known position on an ingredient, that sets its severity; the
   note text still states the evidence honestly. Unknown → keep the rating, add it to the audit list in
   `docs/PAWGRADE_ISSUES.md`. **This supersedes the evidence-tier cap below for future decisions.**
+- **Holistic-vet pass, 2026-11-28 — sources: Dr. Judy Morgan's own "20 Harmful Ingredients in Pet
+  Food" (2018) and "Dangerous Ingredients" (2017) on drjudymorgan.com.** Raised to her view: sodium
+  nitrite / TBHQ / menadione → `severe`; corn syrup, molasses, corn gluten meal, wheat gluten, canola &
+  vegetable oil → `moderate`. Added: propyl gallate (`severe`), MSG, sodium hexametaphosphate, sodium
+  tripolyphosphate, meat and bone meal (`moderate`), guar / xanthan / cassia gum (`mild`). Garlic and
+  garlic powder → `mild` (Dr. Andrew Jones uses low-dose garlic). Every changed note starts "🌿 HOLISTIC
+  VET VIEW" with her words, then the evidence text. Effect on 467 database foods: median 43 → 43, 45
+  scores moved, 7 letters changed (mostly wet foods). Open judgment calls: `docs/PAWGRADE_ISSUES.md` 🌿.
 - **All by-products rated the same (2026-11-28, Kyle).** chicken / pork / beef / poultry / meat / any
   by-products → `moderate`, one shared note (4D animals and roadkill per Dr. Andrew Jones and Dr. Judy
   Morgan, the 2018 pentobarbital recall, and that they *can* be organs). v2 charges them together:

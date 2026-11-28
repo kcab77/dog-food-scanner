@@ -141,6 +141,7 @@ const V2_NOT_CHARGED: Record<string, string> = {
   'natural flavor': 'Vague, not harmful.',
   'yeast culture': 'Fermentation product — fine.',
   'bone meal': 'A calcium source.',
+  'meat and bone meal': 'Scored under protein (unnamed meat).',
   'corn gluten meal': 'Scored under protein.', 'wheat gluten': 'Scored under protein.',
   'soy protein isolate': 'Scored under protein.', 'soy protein': 'Scored under protein.', 'soybean': 'Scored under protein / carbs.',
   'ground corn': 'Scored under carbs.', 'ground wheat': 'Scored under carbs.', 'brewer rice': 'Scored under carbs.', 'grain fragments': 'Scored under carbs.',

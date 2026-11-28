@@ -132,15 +132,15 @@ const HARMFUL_INGREDIENTS: {
   },
   {
     term: "tbhq",
-    severity: "moderate",
+    severity: "severe",
     reason:
-      "⚠️ Cited honestly: TBHQ is a synthetic antioxidant preservative. The concerns come from rodent feeding studies at high doses reporting immune effects and, in some work, precursor stomach lesions — and several countries restrict its use in human food. What we have NOT found is canine data at pet-food inclusion levels. So this is rodent evidence plus a regulatory signal, not demonstrated harm to dogs. Our position: prefer foods preserved with mixed tocopherols instead, because a better option exists — not because harm to dogs has been shown.",
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"Dangerous Ingredients\" (drjudymorgan.com, 2017) groups TBHQ with BHA, BHT and ethoxyquin as preservatives to avoid — \"many of these have been shown to cause cancer\" — and recommends natural vitamin E (mixed tocopherols) instead. Rated severe on that basis (Kyle, 2026-11-28).\n\n⚠️ Cited honestly: TBHQ is a synthetic antioxidant preservative. The concerns come from rodent feeding studies at high doses reporting immune effects and, in some work, precursor stomach lesions — and several countries restrict its use in human food. What we have NOT found is canine data at pet-food inclusion levels. So this is rodent evidence plus a regulatory signal, not demonstrated harm to dogs. Our position: prefer foods preserved with mixed tocopherols instead, because a better option exists — not because harm to dogs has been shown.",
   },
   {
     term: "sodium nitrite",
-    severity: "moderate",
+    severity: "severe",
     reason:
-      "⚠️ Mechanism, stated honestly: sodium nitrite can react with amines under stomach conditions to form nitrosamines, several of which are established carcinogens in animal studies. That chemistry is real and well described. What's missing is the dose question — how much actually forms at pet-food inclusion levels, and whether it reaches amounts that matter in a dog. Nobody has measured that in dogs. Also worth knowing vitamin C inhibits nitrosamine formation, which is why cured human foods often include it. Our position: a preservative worth avoiding on mechanism, not a demonstrated canine harm.",
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"20 Harmful Ingredients in Pet Food\" (drjudymorgan.com, 2018) lists sodium nitrite as harmful — a preservative that can cause methemoglobinemia at high doses and is linked to cancer. Rated severe on that basis (Kyle, 2026-11-28).\n\n⚠️ Mechanism, stated honestly: sodium nitrite can react with amines under stomach conditions to form nitrosamines, several of which are established carcinogens in animal studies. That chemistry is real and well described. What's missing is the dose question — how much actually forms at pet-food inclusion levels, and whether it reaches amounts that matter in a dog. Nobody has measured that in dogs. Also worth knowing vitamin C inhibits nitrosamine formation, which is why cured human foods often include it. Our position: a preservative worth avoiding on mechanism, not a demonstrated canine harm.",
   },
   {
     term: "sodium metabisulfite",
@@ -162,9 +162,9 @@ const HARMFUL_INGREDIENTS: {
   },
   {
     term: "menadione",
-    severity: "moderate",
+    severity: "severe",
     reason:
-      "Menadione is synthetic vitamin K3. The mechanism of concern is well established: it generates reactive oxygen species and depletes glutathione, causing oxidative stress that can damage red blood cells and liver cells — the route to hemolytic anemia. The FDA has banned it from over-the-counter human supplements, and doses as low as 10 mg have been linked to hemolytic anemia in susceptible people. ⚖️ In fairness: the FDA does permit it in animal feed, and over 50+ years of use there are no published reports of nutritional toxicity in dogs at pet-food inclusion levels — the studies showing harm used doses orders of magnitude higher, often injected or force-fed. Worth knowing too that neither K1 nor K2 is approved for pet food, so a manufacturer wanting to supplement vitamin K has no alternative. AAFCO does recognise menadione sodium bisulfite complex as a vitamin K source while noting that natural forms are preferred where available — which is roughly where the evidence sits. It's also worth knowing dogs synthesise vitamin K in the gut, so supplementation is rarely necessary in the first place; its presence often says more about the formulation being cheap than about the dog needing K. Our position: the mechanism and the human ban justify preferring foods without it, especially since dogs on a whole-food diet get K1 from plants and K2 from animal sources. We don't claim it has been shown to harm dogs at label doses, because it hasn't.",
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"20 Harmful Ingredients in Pet Food\" (drjudymorgan.com, 2018) lists menadione sodium bisulfite (synthetic vitamin K3) as harmful — \"highly toxic in high doses\". Rated severe on that basis (Kyle, 2026-11-28; it had been lowered to moderate on 2026-08-14).\n\nMenadione is synthetic vitamin K3. The mechanism of concern is well established: it generates reactive oxygen species and depletes glutathione, causing oxidative stress that can damage red blood cells and liver cells — the route to hemolytic anemia. The FDA has banned it from over-the-counter human supplements, and doses as low as 10 mg have been linked to hemolytic anemia in susceptible people. ⚖️ In fairness: the FDA does permit it in animal feed, and over 50+ years of use there are no published reports of nutritional toxicity in dogs at pet-food inclusion levels — the studies showing harm used doses orders of magnitude higher, often injected or force-fed. Worth knowing too that neither K1 nor K2 is approved for pet food, so a manufacturer wanting to supplement vitamin K has no alternative. AAFCO does recognise menadione sodium bisulfite complex as a vitamin K source while noting that natural forms are preferred where available — which is roughly where the evidence sits. It's also worth knowing dogs synthesise vitamin K in the gut, so supplementation is rarely necessary in the first place; its presence often says more about the formulation being cheap than about the dog needing K. Our position: the mechanism and the human ban justify preferring foods without it, especially since dogs on a whole-food diet get K1 from plants and K2 from animal sources. We don't claim it has been shown to harm dogs at label doses, because it hasn't.",
   },
   {
     term: "copper sulfate",
@@ -247,21 +247,21 @@ const HARMFUL_INGREDIENTS: {
   },
   {
     term: "corn syrup",
-    severity: "mild",
+    severity: "moderate",
     reason:
-      "⚪ Mechanistic, not trial-based: corn syrup is refined sugar added for palatability. Dogs have no dietary requirement for sugar, and adding it to a food serves the manufacturer (dogs eat more of it) rather than the dog. The concerns follow from what sugar does generally — spikes in blood glucose, a contribution to obesity and dental disease, and feeding of oral and gut yeast — rather than from controlled canine trials on corn syrup specifically. Its presence is also a signal: a food good enough to eat on its own merits doesn't need sweetening.",
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"20 Harmful Ingredients in Pet Food\" (drjudymorgan.com, 2018) lists sugar in any form — corn syrup, sucrose, dextrose, molasses, caramel — as harmful, linked to obesity, diabetes and yeast infections. Rated moderate, like the other sugars (Kyle, 2026-11-28).\n\n⚪ Mechanistic, not trial-based: corn syrup is refined sugar added for palatability. Dogs have no dietary requirement for sugar, and adding it to a food serves the manufacturer (dogs eat more of it) rather than the dog. The concerns follow from what sugar does generally — spikes in blood glucose, a contribution to obesity and dental disease, and feeding of oral and gut yeast — rather than from controlled canine trials on corn syrup specifically. Its presence is also a signal: a food good enough to eat on its own merits doesn't need sweetening.",
   },
   {
     term: "corn gluten meal",
-    severity: "mild",
+    severity: "moderate",
     reason:
-      "⚪ Formulation signal: corn gluten meal is a concentrated plant protein. It counts toward the crude protein figure on the guaranteed analysis without contributing meat — and since that figure doesn't distinguish sources, a food can advertise strong protein while much of it is plant-derived and lower in the amino acids dogs use most. That's a labelling limitation, not a toxicity claim. No canine harm has been shown at label levels.",
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"20 Harmful Ingredients in Pet Food\" (drjudymorgan.com, 2018) lists gluten as harmful — a binder and common allergen linked to yeasty ears, hot spots and skin infections. Rated moderate on that basis (Kyle, 2026-11-28).\n\n⚪ Formulation signal: corn gluten meal is a concentrated plant protein. It counts toward the crude protein figure on the guaranteed analysis without contributing meat — and since that figure doesn't distinguish sources, a food can advertise strong protein while much of it is plant-derived and lower in the amino acids dogs use most. That's a labelling limitation, not a toxicity claim. No canine harm has been shown at label levels.",
   },
   {
     term: "wheat gluten",
-    severity: "mild",
+    severity: "moderate",
     reason:
-      "⚪ Mechanistic / formulation signal: wheat gluten is concentrated plant protein used to raise the crude protein figure on the guaranteed analysis without meat. That matters because the protein percentage on a label doesn't distinguish sources, so a food can advertise strong protein while much of it is plant-derived and lower in the amino acids dogs need most. Also a wheat allergen source. Historical note: wheat gluten was the vehicle for melamine contamination in the 2007 recalls, though the melamine was the adulterant, not the gluten.",
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"20 Harmful Ingredients in Pet Food\" (drjudymorgan.com, 2018) lists gluten as harmful — a binder and common allergen linked to yeasty ears, hot spots and skin infections. Rated moderate on that basis (Kyle, 2026-11-28).\n\n⚪ Mechanistic / formulation signal: wheat gluten is concentrated plant protein used to raise the crude protein figure on the guaranteed analysis without meat. That matters because the protein percentage on a label doesn't distinguish sources, so a food can advertise strong protein while much of it is plant-derived and lower in the amino acids dogs need most. Also a wheat allergen source. Historical note: wheat gluten was the vehicle for melamine contamination in the 2007 recalls, though the melamine was the adulterant, not the gluten.",
   },
   {
     term: "soy protein isolate",
@@ -369,19 +369,19 @@ const HARMFUL_INGREDIENTS: {
     term: "carrageenan",
     severity: "moderate",
     reason:
-      "Some research has associated degraded carrageenan with intestinal inflammation. While food-grade carrageenan is considered different, some veterinary nutritionists recommend avoiding it, particularly for pets with sensitive digestive systems",
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"20 Harmful Ingredients in Pet Food\" (drjudymorgan.com, 2018) lists carrageenan as harmful — a binder linked to intestinal inflammation (IBD, IBS), found mostly in canned foods. In Dr. Judy Morgan, \"Dangerous Ingredients\" (drjudymorgan.com, 2017) she adds that carrageenan, guar, xanthan and cassia gums are not recommended \"as they may contribute to inflammatory bowel disease.\"\n\nSome research has associated degraded carrageenan with intestinal inflammation. While food-grade carrageenan is considered different, some veterinary nutritionists recommend avoiding it, particularly for pets with sensitive digestive systems",
   },
   {
     term: "canola oil",
-    severity: "mild",
+    severity: "moderate",
     reason:
-      "⚪ Formulation signal: canola is a cheap plant oil used to hit the fat percentage. It carries far more omega-6 than omega-3, so it pushes the ratio in the wrong direction in a food that is usually already omega-6 heavy. It is typically solvent-extracted and usually from GMO crops. Not toxic — but it is fat that does nothing useful, where fish oil or named animal fat would.",
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"Dangerous Ingredients\" (drjudymorgan.com, 2017): canola and other vegetable oils (soy, corn, sunflower, safflower, palm) are omega-6 oils that \"can cause inflammation\", and many come from GMO crops. Rated moderate on that basis (Kyle, 2026-11-28).\n\n⚪ Formulation signal: canola is a cheap plant oil used to hit the fat percentage. It carries far more omega-6 than omega-3, so it pushes the ratio in the wrong direction in a food that is usually already omega-6 heavy. It is typically solvent-extracted and usually from GMO crops. Not toxic — but it is fat that does nothing useful, where fish oil or named animal fat would.",
   },
   {
     term: "vegetable oil",
-    severity: "mild",
+    severity: "moderate",
     reason:
-      "⚪ Formulation signal: an unnamed plant oil. Like 'animal fat', the absence of a source means it can change batch to batch depending on commodity prices, and you cannot know the omega-6 to omega-3 ratio you are feeding. Named oils — salmon, sunflower, coconut — tell you what you are getting.",
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"Dangerous Ingredients\" (drjudymorgan.com, 2017): canola and other vegetable oils (soy, corn, sunflower, safflower, palm) are omega-6 oils that \"can cause inflammation\", and many come from GMO crops. Rated moderate on that basis (Kyle, 2026-11-28).\n\n⚪ Formulation signal: an unnamed plant oil. Like 'animal fat', the absence of a source means it can change batch to batch depending on commodity prices, and you cannot know the omega-6 to omega-3 ratio you are feeding. Named oils — salmon, sunflower, coconut — tell you what you are getting.",
   },
   {
     term: "soybean",
@@ -456,6 +456,12 @@ const HARMFUL_INGREDIENTS: {
       "Blood meal is a rendered slaughterhouse byproduct with variable digestibility. Pet nutrition researchers note that while it contains protein, its biological value and digestibility are considered lower than whole meat sources",
   },
   {
+    term: "meat and bone meal",
+    severity: "moderate",
+    reason:
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"20 Harmful Ingredients in Pet Food\" (drjudymorgan.com, 2018) lists meat and bone meal as harmful — an \"unidentified meat and bone source\" of \"the lowest quality.\" The animal is never named (Kyle, 2026-11-28).",
+  },
+  {
     term: "bone meal",
     severity: "mild",
     reason:
@@ -506,9 +512,9 @@ const HARMFUL_INGREDIENTS: {
   },
   {
     term: "molasses",
-    severity: "mild",
+    severity: "moderate",
     reason:
-      "⚪ Mechanistic, with a small caveat in its favour: molasses is added as a sweetener and binder, and it does carry trace minerals (iron, calcium, magnesium) unlike refined sugars. That doesn't make it a nutritional ingredient — the amounts are small and the sugar is not. Treat it as added sugar with a marginal upside, and as a signal that palatability is being engineered.",
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"20 Harmful Ingredients in Pet Food\" (drjudymorgan.com, 2018) lists sugar in any form — including molasses — as harmful, linked to obesity, diabetes and yeast infections. Rated moderate, like the other sugars (Kyle, 2026-11-28).\n\n⚪ Mechanistic, with a small caveat in its favour: molasses is added as a sweetener and binder, and it does carry trace minerals (iron, calcium, magnesium) unlike refined sugars. That doesn't make it a nutritional ingredient — the amounts are small and the sugar is not. Treat it as added sugar with a marginal upside, and as a signal that palatability is being engineered.",
   },
   {
     term: "sorbitol",
@@ -530,15 +536,15 @@ const HARMFUL_INGREDIENTS: {
   },
   {
     term: "vegetable oil",
-    severity: "mild",
+    severity: "moderate",
     reason:
-      "⚪ Mechanistic / transparency: 'vegetable oil' doesn't say which plant, so you can't know the fatty acid profile — and that's the whole point of the ingredient. The common cheap sources (corn, soybean, sunflower, safflower) are heavily weighted toward omega-6 linoleic acid, which is why unnamed vegetable oil tends to push a food's omega-6:3 ratio in the wrong direction. Named oils are assessable; this isn't.",
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"Dangerous Ingredients\" (drjudymorgan.com, 2017): canola and other vegetable oils (soy, corn, sunflower, safflower, palm) are omega-6 oils that \"can cause inflammation\", and many come from GMO crops. Rated moderate on that basis (Kyle, 2026-11-28).\n\n⚪ Mechanistic / transparency: 'vegetable oil' doesn't say which plant, so you can't know the fatty acid profile — and that's the whole point of the ingredient. The common cheap sources (corn, soybean, sunflower, safflower) are heavily weighted toward omega-6 linoleic acid, which is why unnamed vegetable oil tends to push a food's omega-6:3 ratio in the wrong direction. Named oils are assessable; this isn't.",
   },
   {
     term: "garlic",
-    severity: "moderate",
+    severity: "mild",
     reason:
-      "Garlic's toxic reputation traces to Lee et al. (2000), which fed dogs 5 g/kg body weight daily for a week — roughly 20 cloves a day for a 20kg dog. That produced Heinz bodies and reduced hematocrit, but no dog developed clinical hemolytic anemia. Typical holistic dosing (about a quarter clove per 10 lb) is roughly 20x lower than that study. A 2025 in-vitro study (Beleć, Barć & Lasek, Animals) found no safe threshold has been established, so caution is still warranted — but garlic is not in the same category as onion, which carries stronger evidence of harm. In commercial food it is usually a trace flavoring listed below salt.",
+      "🌿 HOLISTIC VET VIEW: holistic vets use small amounts of garlic on purpose — Dr. Andrew Jones, DVM, recommends it for fleas — so a little garlic in a food is rated mild, not a red flag (Kyle, 2026-11-28). The dose is what matters: large amounts damage red blood cells.\n\nGarlic's toxic reputation traces to Lee et al. (2000), which fed dogs 5 g/kg body weight daily for a week — roughly 20 cloves a day for a 20kg dog. That produced Heinz bodies and reduced hematocrit, but no dog developed clinical hemolytic anemia. Typical holistic dosing (about a quarter clove per 10 lb) is roughly 20x lower than that study. A 2025 in-vitro study (Beleć, Barć & Lasek, Animals) found no safe threshold has been established, so caution is still warranted — but garlic is not in the same category as onion, which carries stronger evidence of harm. In commercial food it is usually a trace flavoring listed below salt.",
   },
   {
     term: "onion",
@@ -554,9 +560,9 @@ const HARMFUL_INGREDIENTS: {
   },
   {
     term: "garlic powder",
-    severity: "moderate",
+    severity: "mild",
     reason:
-      "The dried, granulated form — and form appears to matter. A 2025 in-vitro study (Beleć, Barć & Lasek, Animals, Univ. of Agriculture Krakow) found granulated garlic produced Heinz bodies in about 15% of canine red blood cells versus about 5% for fresh garlic, suggesting drying increases release of the reactive compounds. The authors concluded no safe intake threshold has been established for dogs. Amount matters as much as form: as a flavoring this is usually present in trace quantities below salt.",
+      "🌿 HOLISTIC VET VIEW: holistic vets use small amounts of garlic on purpose — Dr. Andrew Jones, DVM, recommends garlic powder for fleas — so rated mild (Kyle, 2026-11-28). Powder is concentrated, so the amount matters more than with fresh garlic.\n\nThe dried, granulated form — and form appears to matter. A 2025 in-vitro study (Beleć, Barć & Lasek, Animals, Univ. of Agriculture Krakow) found granulated garlic produced Heinz bodies in about 15% of canine red blood cells versus about 5% for fresh garlic, suggesting drying increases release of the reactive compounds. The authors concluded no safe intake threshold has been established for dogs. Amount matters as much as form: as a flavoring this is usually present in trace quantities below salt.",
   },
   // Vitamins & Minerals — tiered by severity per research
   {
@@ -600,6 +606,48 @@ const HARMFUL_INGREDIENTS: {
     severity: "mild",
     reason:
       "The 'dl-' prefix is the tell: this is synthetic vitamin E. Natural vitamin E (d-alpha, or RRR-alpha-tocopherol) is a single stereoisomer that matches the alpha-tocopherol transport protein in the liver. Synthetic dl-alpha-tocopherol is a mixture of eight isomers, only about 12.5% of which is that RRR form. The conversion used in nutrition — 1 mg natural equals roughly 2 mg synthetic — reflects roughly double the bioavailability and tissue retention for the natural form. Not harmful, simply a weaker version of the same nutrient. 'Mixed tocopherols' on a label indicates the better one, and is also a natural preservative.",
+  },
+  {
+    term: "propyl gallate",
+    severity: "severe",
+    reason:
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"Dangerous Ingredients\" (drjudymorgan.com, 2017) lists propyl gallate with BHA, BHT, ethoxyquin and TBHQ as preservatives to avoid — \"many of these have been shown to cause cancer\" — and recommends natural vitamin E (mixed tocopherols) instead (Kyle, 2026-11-28).",
+  },
+  {
+    term: "monosodium glutamate",
+    severity: "moderate",
+    reason:
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"20 Harmful Ingredients in Pet Food\" (drjudymorgan.com, 2018) lists MSG as harmful — a common allergen. She notes it can hide under other names, such as hydrolyzed protein, natural flavors and autolyzed yeast (Kyle, 2026-11-28).",
+  },
+  {
+    term: "sodium hexametaphosphate",
+    severity: "moderate",
+    reason:
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"20 Harmful Ingredients in Pet Food\" (drjudymorgan.com, 2018) lists sodium hexametaphosphate as harmful, saying it can cause skin irritation, kidney disease and stunted growth. She doesn't cite sources for this (Kyle, 2026-11-28).",
+  },
+  {
+    term: "sodium tripolyphosphate",
+    severity: "moderate",
+    reason:
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"20 Harmful Ingredients in Pet Food\" (drjudymorgan.com, 2018) lists sodium tripolyphosphate as harmful — a preservative also sold as an insecticide, fungicide and rodenticide, harmful if inhaled and a skin irritant, \"but considered safe to eat!\" She doesn't cite sources for this (Kyle, 2026-11-28).",
+  },
+  {
+    term: "guar gum",
+    severity: "mild",
+    reason:
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"Dangerous Ingredients\" (drjudymorgan.com, 2017): carrageenan, guar, xanthan and cassia gums are thickeners in many canned foods, and \"none of these ingredients are recommended, as they may contribute to inflammatory bowel disease.\" Rated mild — she names carrageenan as the main one (Kyle, 2026-11-28).",
+  },
+  {
+    term: "xanthan gum",
+    severity: "mild",
+    reason:
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"Dangerous Ingredients\" (drjudymorgan.com, 2017): carrageenan, guar, xanthan and cassia gums are thickeners in many canned foods, and \"none of these ingredients are recommended, as they may contribute to inflammatory bowel disease.\" Rated mild — she names carrageenan as the main one (Kyle, 2026-11-28).",
+  },
+  {
+    term: "cassia gum",
+    severity: "mild",
+    reason:
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"Dangerous Ingredients\" (drjudymorgan.com, 2017): carrageenan, guar, xanthan and cassia gums are thickeners in many canned foods, and \"none of these ingredients are recommended, as they may contribute to inflammatory bowel disease.\" Rated mild — she names carrageenan as the main one (Kyle, 2026-11-28).",
   },
 ];
 
