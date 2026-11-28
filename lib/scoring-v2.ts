@@ -668,9 +668,20 @@ export function scoreFoodV2(
     warnings.push({ icon: f.kind === 'color' ? '🚫' : '☣️', level: 'high', organ: f.organ,
       title: f.kind === 'color' ? 'Artificial color — no purpose for your dog' : `Possible carcinogen: ${f.label}`, detail: f.detail });
   }
+  // BY-PRODUCTS (Kyle, 2026-11-28): every by-product is rated the same, whichever animal the
+  // label names — −5 for each kind, at most −10. Charged here, once, instead of per harmful-list
+  // entry (chicken by-products used to cost −10 while pork and beef by-products cost nothing).
+  const byProducts = Array.from(new Set(
+    list.filter((i) => /\bby[- ]?products?\b/.test(i)).map((i) => i.replace(/\s*\(.*?\)\s*/g, '').trim()),
+  ));
+  if (byProducts.length) {
+    const note = opts.harmful.find((h) => h.term.toLowerCase() === 'by-product')?.reason;
+    add('additives', '⚠️', `By-products: ${byProducts.join(', ')}`, -5 * Math.min(byProducts.length, 2), note);
+  }
   const charged = new Set<string>();
   for (const h of opts.harmful) {
     const term = h.term.toLowerCase();
+    if (/\bby[- ]?products?\b/.test(term)) continue; // scored together above
     if (V2_NOT_CHARGED[term] !== undefined || BIG_HARMFUL_TERMS.has(term) || charged.has(term)) continue;
     if (!list.some((i) => new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\b`).test(i))) continue;
     charged.add(term);

@@ -117,6 +117,21 @@ TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was ref
 - [ ] Other programs with higher food commission: Chewy (via Partnerize/Impact), brand programs
       (some fresh/raw brands pay 10–20%) — check which of Kyle's brands have one.
 
+## 🌿 Ingredient ratings follow the holistic vets (Kyle's rule, 2026-11-28)
+- ✅ **All by-products rated the same** — moderate, one shared note (4D/roadkill, 2018 pentobarbital
+  recall, can be organs). v2: −5 per kind, max −10. Kyle's "Classic Loaf in sauce" stays 49 D+ (three
+  kinds of by-products −10, nitrite −5, carrageenan −5); Pro Plan unchanged.
+- [ ] **Sodium nitrite — Kyle to decide.** Kyle's own note (vault `Brain/Nutrition/Vitamins and
+      Minerals.md`) rates it **Severe** ("forms nitrosamines → cancer risk"). The app has it at
+      **moderate** since 2026-11-20: the US NTP 2-year feeding study found no evidence of cancer in rats
+      (equivocal in mice), so it isn't called a carcinogen. Severe = −10 in v2 instead of −5.
+- [ ] **Carrageenan** — nothing from Dr. Judy or the other holistic vets in the vault yet. Find their
+      published view before changing (currently moderate).
+- [ ] **Audit every `HARMFUL_INGREDIENTS` rating** against what Dr. Judy / Dr. Andrew Jones / Dr. Becker
+      say (Kyle's notes first, then their own published work — never guessed). List proposed changes for
+      Kyle. Includes the 2026-08-14 evidence-tier retiers (menadione, potassium sorbate, corn syrup,
+      dl-methionine, wheat gluten, soy protein isolate).
+
 ## 🔎 Find a food by name + feature tracking (built 2026-11-27)
 - ✅ **Type a food's name → its real ingredient list.** Type-in screen, new "🔎 Find a food by name"
   card. The website (`/api/lookup-food`) has Claude find the product's own page (maker first, then

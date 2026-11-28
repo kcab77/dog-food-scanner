@@ -259,6 +259,16 @@ Scoring algorithm (**do not change scoring without asking Kyle** — full detail
   +25, Gently Cooked +22, Air-Dried +18, Baked +8, Kibble/Unknown +0. `scoreCap` is now a
   uniform 100 everywhere (just the general ceiling).
 - Harmful ingredient penalties: capped at -10 per ingredient, scaled by position (ingredients 20+ get 20% penalty)
+- **⚠️ CHANGED 2026-11-28 (Kyle): ingredient ratings follow the holistic vets.** *"I 100% want all
+  this scoring now and forever to be backed by Dr. Judy and other holistic vets as what they think for
+  each ingredient when knowledge is available."* When Dr. Judy Morgan (or another holistic vet — Dr.
+  Andrew Jones, Dr. Karen Becker) has a known position on an ingredient, that sets its severity; the
+  note text still states the evidence honestly. Unknown → keep the rating, add it to the audit list in
+  `docs/PAWGRADE_ISSUES.md`. **This supersedes the evidence-tier cap below for future decisions.**
+- **All by-products rated the same (2026-11-28, Kyle).** chicken / pork / beef / poultry / meat / any
+  by-products → `moderate`, one shared note (4D animals and roadkill per Dr. Andrew Jones and Dr. Judy
+  Morgan, the 2018 pentobarbital recall, and that they *can* be organs). v2 charges them together:
+  −5 per kind, max −10. Was: chicken by-product `severe` (−10) while pork/beef by-products cost 0.
 - **Severity is capped by evidence tier (changed 2026-08-14, Kyle approved).** Mechanism-only or
   "formulation signal" → `mild` max. Observational/association → `moderate` max. Only documented
   canine harm → `severe`/`toxic`. Applied to seven entries: menadione severe→moderate, and
