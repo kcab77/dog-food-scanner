@@ -30,7 +30,7 @@ import { getDogProfile, getSession, logEvent, logScan, submitFeedback } from "..
 import { t, scoreColor, scoreLabelEmoji } from "../lib/theme";
 import { scoreFoodV2, valueFor, type V2Result, type V2Category, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER } from "../lib/scoring-v2";
 import { AMAZON_DISCLOSURE, AMAZON_BETTER_OPTIONS_URL, amazonSearchUrl, isRealProductName } from "../lib/affiliate";
-import { loadMyFoods, rememberFood, forgetFood, whenScanned, type MyFood } from "../lib/myFoods";
+import { loadMyFoods, rememberFood, forgetFood, clearMyFoods, whenScanned, type MyFood } from "../lib/myFoods";
 import {
     askNutritionCoach,
     lookupIngredientDetail,
@@ -8668,6 +8668,8 @@ export default function App() {
   const [savedMatches, setSavedMatches] = useState<any[]>([]);
   // "My foods" — the last foods this phone scored, one tap to reopen (lib/myFoods.ts).
   const [myFoods, setMyFoods] = useState<MyFood[]>([]);
+  // The History tab (2026-11-28) — the full list of myFoods.
+  const [historyVisible, setHistoryVisible] = useState(false);
   const [manualBarcode, setManualBarcode] = useState("");
   const [cameraProductName, setCameraProductName] = useState("");
   const [treatScore, setTreatScore] = useState<number | null>(null);
@@ -8810,6 +8812,9 @@ export default function App() {
   useEffect(() => {
     if (compareVisible) logEvent("compare_open");
   }, [compareVisible]);
+  useEffect(() => {
+    if (historyVisible) logEvent("history_open", String(myFoods.length));
+  }, [historyVisible]);
 
   // Refresh whenever the coach opens, so a profile saved mid-session shows up
   // without needing an app restart.
@@ -10093,6 +10098,15 @@ export default function App() {
     }
   };
 
+  /** History → full results again (same path as the scan screen's "Recent" row). */
+  const openFromHistory = (f: MyFood) => {
+    setHistoryVisible(false);
+    setLearnMode(false);
+    setOpenDoor(null);
+    setOpenTopic(null);
+    handleManualAnalyze(f);
+  };
+
   // `reopen` = a food from "My foods" (2026-11-27): same analysis, no typing, not
   // logged as a new scan, scored with the label numbers it had the first time.
   const handleManualAnalyze = async (reopen?: MyFood) => {
@@ -10629,7 +10643,7 @@ export default function App() {
         grade: v2?.grade ?? "",
         at: Date.now(),
         nutrition: usedGA ?? null,
-      }).then(setMyFoods).catch(() => {});
+      }, { keepDate: !!isRescore }).then(setMyFoods).catch(() => {});
     }
     // Fire recall check in background — don't await, never blocks results
     const brandWord = name.split(" ")[0];
@@ -12053,7 +12067,10 @@ export default function App() {
                   textAlign: "center",
                 }}
               >
-                🕘 My foods
+                🕘 Recent scans ·{" "}
+                <Text onPress={() => setHistoryVisible(true)} style={{ color: t.good }}>
+                  See all ›
+                </Text>
               </Text>
               <ScrollView
                 horizontal
@@ -18833,15 +18850,130 @@ export default function App() {
         </View>
       </Modal>
 
+      {/* ── HISTORY (2026-11-28, Kyle: "a history log that stays after each scan
+          so you can go back and see it"). Every food scored on this phone, newest
+          first (lib/myFoods.ts). Tap = full results again, hold = remove one. */}
+      <Modal
+        visible={historyVisible}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setHistoryVisible(false)}
+      >
+        <View style={{ flex: 1, backgroundColor: t.bg }}>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              paddingHorizontal: 20,
+              paddingTop: 22,
+              paddingBottom: 10,
+            }}
+          >
+            <Text style={{ color: t.textStrong, fontSize: 26, fontWeight: "800" }}>🕘 History</Text>
+            <TouchableOpacity
+              onPress={() => setHistoryVisible(false)}
+              accessibilityRole="button"
+              accessibilityLabel="Close history"
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Text style={{ color: t.good, fontSize: 16, fontWeight: "700" }}>Done</Text>
+            </TouchableOpacity>
+          </View>
+          <Text style={{ color: t.textMuted, fontSize: 13.5, lineHeight: 19, paddingHorizontal: 20, marginBottom: 12 }}>
+            Every food you've scanned on this phone. Tap one to see its full results again — no need to scan the bag.
+          </Text>
+          {myFoods.length === 0 ? (
+            <View style={{ alignItems: "center", paddingHorizontal: 32, paddingTop: 48 }}>
+              <Text style={{ fontSize: 40, marginBottom: 10 }}>📷</Text>
+              <Text style={{ color: t.textStrong, fontSize: 16, fontWeight: "700", textAlign: "center", marginBottom: 6 }}>
+                No scans yet
+              </Text>
+              <Text style={{ color: t.textMuted, fontSize: 14, lineHeight: 20, textAlign: "center" }}>
+                Scan a food and it'll show up here, so you can come back to it any time.
+              </Text>
+            </View>
+          ) : (
+            <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 40 }}>
+              {myFoods.map((f) => (
+                <TouchableOpacity
+                  key={`${f.at}-${f.name}`}
+                  onPress={() => openFromHistory(f)}
+                  onLongPress={() =>
+                    Alert.alert("Remove from History?", f.name, [
+                      { text: "Cancel", style: "cancel" },
+                      { text: "Remove", style: "destructive", onPress: () => forgetFood(f).then(setMyFoods) },
+                    ])
+                  }
+                  accessibilityRole="button"
+                  accessibilityLabel={`${f.name}${f.grade ? `, graded ${f.grade}` : ""}, ${whenScanned(f.at)}. Open full results.`}
+                  accessibilityHint="Hold to remove it from History"
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    backgroundColor: t.surface,
+                    borderRadius: 14,
+                    borderWidth: 1,
+                    borderColor: t.border,
+                    paddingVertical: 12,
+                    paddingHorizontal: 14,
+                    marginBottom: 8,
+                  }}
+                >
+                  <View
+                    style={{
+                      width: 46,
+                      height: 46,
+                      borderRadius: 12,
+                      backgroundColor: t.surfaceSunken,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      marginRight: 12,
+                    }}
+                  >
+                    <Text style={{ color: scoreColor(f.score), fontSize: 18, fontWeight: "800" }}>{f.grade || "–"}</Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text numberOfLines={2} style={{ color: t.textStrong, fontSize: 15, fontWeight: "700", lineHeight: 20 }}>
+                      {f.name}
+                    </Text>
+                    <Text numberOfLines={1} style={{ color: t.textMuted, fontSize: 12.5, marginTop: 2 }}>
+                      {whenScanned(f.at)} · {f.score}/100{f.processing && f.processing !== "Unknown" ? ` · ${f.processing}` : ""}
+                    </Text>
+                  </View>
+                  <Text style={{ color: t.textFaint, fontSize: 20, marginLeft: 8 }}>›</Text>
+                </TouchableOpacity>
+              ))}
+              <Text style={{ color: t.textFaint, fontSize: 12, lineHeight: 17, textAlign: "center", marginTop: 10 }}>
+                Saved on this phone only · the last 50 foods · hold a food to remove it.
+                {"\n"}Opening a food re-checks it with today's scoring, so a grade can change if the scoring was updated.
+              </Text>
+              <TouchableOpacity
+                onPress={() =>
+                  Alert.alert("Clear all history?", "This removes every food from History on this phone.", [
+                    { text: "Cancel", style: "cancel" },
+                    { text: "Clear", style: "destructive", onPress: () => clearMyFoods().then(setMyFoods) },
+                  ])
+                }
+                accessibilityRole="button"
+                style={{ alignSelf: "center", paddingVertical: 12, paddingHorizontal: 16, marginTop: 6 }}
+              >
+                <Text style={{ color: t.critical, fontSize: 14, fontWeight: "600" }}>Clear history</Text>
+              </TouchableOpacity>
+            </ScrollView>
+          )}
+        </View>
+      </Modal>
+
       {/* ── BOTTOM TAB BAR (v1.9 remodel, step 2) ──────────────────────────
           Replaces the in-scroll "doors" as the app's navigation. Three tabs,
           all wired to things that already exist — no dead buttons:
             Scan    = this screen (always active while you're here)
             Hershey = the dog profile, which was previously buried
             Ask     = the AI coach modal
-          A History tab is in the design but deliberately NOT shipped here,
-          because the screen doesn't exist yet and a tab that does nothing is
-          worse than one that's missing. */}
+          A History tab was in the design but held back until the screen existed
+          (a tab that does nothing is worse than one that's missing). Added
+          2026-11-28 — it opens the History sheet below. */}
       <View
         style={{
           flexDirection: "row",
@@ -18870,6 +19002,13 @@ export default function App() {
               setOpenDoor(null);
               setOpenTopic(null);
             },
+          },
+          {
+            key: "history",
+            icon: "🕘",
+            label: "History",
+            active: historyVisible,
+            onPress: () => setHistoryVisible(true),
           },
           {
             key: "learn",

@@ -1,9 +1,11 @@
 /**
- * "My foods" (2026-11-27, Kyle: make the ingredient list as easy as possible).
+ * Scan history — "My foods" (2026-11-27) → the History tab (2026-11-28, Kyle: "make it so
+ * the history log stays after each scan so you can go back and see it").
  *
- * The last foods this phone scored, so an owner can reopen one with a tap instead of
- * scanning the bag again. Kept on the phone only (AsyncStorage) — nothing is sent
- * anywhere. Newest first, at most MAX, one entry per food.
+ * The foods this phone scored, so an owner can reopen one with a tap instead of scanning
+ * the bag again. Kept on the phone only (AsyncStorage) — nothing is sent anywhere, and it
+ * survives closing the app (not deleting it). Newest first, at most MAX, one entry per
+ * food (scanning the same food again moves it to the top with the new date).
  *
  * The label numbers are kept with the food so a reopened food scores exactly as it
  * did the first time.
@@ -30,7 +32,7 @@ export type MyFood = {
 };
 
 const KEY = 'pg_my_foods';
-const MAX = 15;
+const MAX = 50;
 
 /** Same food = same ingredient list (names vary: "Scanned Product", typos…). */
 const keyOf = (f: Pick<MyFood, 'raw'>) =>
@@ -55,12 +57,20 @@ async function save(list: MyFood[]): Promise<MyFood[]> {
   return list;
 }
 
-/** Add (or move to the top) a food that was just scored. */
-export async function rememberFood(food: MyFood): Promise<MyFood[]> {
+/** Add (or move to the top) a food that was just scored. `keepDate`: it's the same scan
+ *  being looked at again (opened from History, food type changed) — keep the date it was
+ *  first scanned, so History doesn't call last week's food "Today". */
+export async function rememberFood(food: MyFood, opts: { keepDate?: boolean } = {}): Promise<MyFood[]> {
   if (!food.raw || food.raw.trim().length < 10) return loadMyFoods();
   const k = keyOf(food);
-  const rest = (await loadMyFoods()).filter((f) => keyOf(f) !== k);
-  return save([food, ...rest].slice(0, MAX));
+  const all = await loadMyFoods();
+  const existing = all.find((f) => keyOf(f) === k);
+  const entry = opts.keepDate && existing ? { ...food, at: existing.at } : food;
+  return save([entry, ...all.filter((f) => keyOf(f) !== k)].slice(0, MAX));
+}
+
+export async function clearMyFoods(): Promise<MyFood[]> {
+  return save([]);
 }
 
 export async function forgetFood(food: Pick<MyFood, 'raw'>): Promise<MyFood[]> {
