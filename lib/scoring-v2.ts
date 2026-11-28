@@ -89,6 +89,8 @@ export type V2Result = {
   saltLine: number | null;
   /** % of scored kibbles this food beats — kibble only, else null. */
   kibbleRank: number | null;
+  /** Score before the cooking-method ceiling — what the kibble comparison list is built from. */
+  preCeiling: number;
 };
 
 // ── word lists ──────────────────────────────────────────────────────────────
@@ -170,6 +172,14 @@ const BIG_FLAGS: { re: RegExp; label: string; pts: number; kind: 'carcinogen' | 
 const BIG_HARMFUL_TERMS = new Set(['bha', 'caramel color', 'artificial color', 'artificial colour', 'red 40', 'yellow 5', 'yellow 6', 'blue 2']);
 
 const SEVERITY_V2: Record<string, number> = { mild: 2, moderate: 5, severe: 10, toxic: 25 };
+/** Harmful-list entries that are FOOD ingredients (their amount varies, so position scales the
+ * deduction — Kyle, 2026-11-28). Everything else on the list is an additive: preservatives, dyes,
+ * synthetic vitamins, minerals, gums, chemicals — dosed tiny on purpose, so judged wherever it sits. */
+const FOOD_TERMS = new Set([
+  'animal digest', 'animal fat', 'rendered fat', 'poultry fat', 'meat and bone meal', 'blood meal', 'feather meal',
+  'hydrolyzed protein', 'sugar', 'sucrose', 'fructose', 'glucose', 'corn syrup', 'molasses', 'sorbitol',
+  'cellulose', 'peanut hulls', 'soybean',
+]);
 const ORGAN_OF: Record<string, string> = {
   bht: 'Liver · Thyroid', tbhq: 'Liver', 'sodium nitrite': 'Gut',
   ethoxyquin: 'Liver · Kidneys', menadione: 'Liver · Blood', 'propylene glycol': 'Blood', xylitol: 'Liver · Blood sugar',
@@ -266,10 +276,10 @@ export const PROCESSING_LADDER: { method: string; icon: string; heat: string; en
   { method: 'Kibble', icon: '🔥', heat: '250–300°F + pressure', enzymes: 'Virtually none', points: 0, ceiling: 70, note: 'Extruded under high heat and pressure. Vitamins are added back afterwards.' },
 ];
 
-/** v2 scores of the 71 kibbles in the products database (2026-11-20). Lets a kibble be
+/** v2 scores (before the kibble ceiling) of the 146 kibbles in the products database with a full, complete English label (15+ ingredients, a vitamin/mineral premix) — regenerated 2026-11-28 after the holistic-vet rating pass. Lets a kibble be
  * judged against other kibble — Kyle: "tell the customer which kibble is better,
  * rather than just knocking kibble." Regenerate when the scorer changes. */
-export const KIBBLE_SCORES = [5,10,15,16,23,28,32,34,34,38,40,41,41,42,42,42,45,46,46,46,46,46,47,47,48,51,52,54,55,56,56,56,56,56,57,57,57,57,58,58,58,60,60,62,62,62,62,63,64,64,67,68,72,73,73,73,73,73,73,74,75,75,76,79,79,79,80,87,88,89,91];
+export const KIBBLE_SCORES = [5,5,5,5,5,5,5,5,5,5,6,7,7,8,12,15,15,16,19,25,26,28,28,29,30,31,31,33,33,33,34,34,34,35,35,36,36,37,37,38,38,38,38,38,39,41,41,42,42,42,42,42,42,42,42,42,42,42,42,42,43,43,43,43,43,43,43,43,43,43,43,43,43,43,44,44,44,44,44,44,45,45,46,46,47,47,47,47,48,48,48,49,50,50,50,50,51,51,51,51,52,52,52,53,54,54,54,55,56,56,56,56,57,57,58,59,59,60,60,61,62,62,63,64,64,64,65,65,65,68,69,69,69,70,72,72,72,73,77,77,79,80,81,86,87,88];
 
 /** % of scored kibbles this one beats, or null if it isn't kibble. */
 export function kibbleRank(score: number, processing: string): number | null {
@@ -430,6 +440,16 @@ export function scoreFoodV2(
   const add = (category: V2Category, icon: string, label: string, value: number, detail?: string, organ?: string) =>
     lines.push({ category, icon, label, value, detail, organ });
   const saltIdx = list.findIndex((i) => SALT.test(i));
+  // POSITION (Kyle, 2026-11-28: "if it's higher up it gets more point deduction compared to if it's
+  // lower on the list"). Labels list ingredients by weight, so for FOOD ingredients (fats, meals,
+  // by-products, corn, sugars, fillers) lower down = less of it. Top 5: full · #6-10: 60% · further
+  // down: 40% · after the salt line (under ~1%): 20%. Additives (preservatives, dyes, chemicals) are
+  // NOT scaled — they sit at the bottom of every label because they're dosed tiny on purpose.
+  const posWeight = (idx: number) =>
+    idx < 5 ? 1 : idx < 10 ? 0.6 : saltIdx >= 0 && idx > saltIdx ? 0.2 : 0.4;
+  const scaled = (pts: number, idx: number) => Math.max(1, Math.round(pts * posWeight(idx)));
+  const where = (idx: number) =>
+    posWeight(idx) === 1 ? `#${idx + 1}` : `#${idx + 1} — lower on the list, so it counts less`;
   const counts = (idx: number) => saltIdx < 0 || idx < saltIdx; // above the salt line?
   const top = (k: number) => list.slice(0, saltIdx < 0 ? k : Math.min(k, saltIdx));
   const isAnimal = (ing: string) => ANIMAL.some((a) => new RegExp(`\\b${a}s?\\b`).test(ing)) && !/\b(fat|oil|broth|flavou?r|digest|by-?products?|tallow)\b/.test(ing);
@@ -657,7 +677,6 @@ export function scoreFoodV2(
 
   // 9. RED FLAGS — big ones first, then canonical HARMFUL_INGREDIENTS ─
   let toxic = false;
-  let premix = 0; // sulfates + selenite, floored at -6 together
   for (const f of BIG_FLAGS) {
     const hits = list.filter((i) => f.re.test(i));
     if (!hits.length) continue;
@@ -672,19 +691,32 @@ export function scoreFoodV2(
   // BY-PRODUCTS (Kyle, 2026-11-28): every by-product is rated the same, whichever animal the
   // label names — −5 for each kind, at most −10. Charged here, once, instead of per harmful-list
   // entry (chicken by-products used to cost −10 while pork and beef by-products cost nothing).
-  const byProducts = Array.from(new Set(
-    list.filter((i) => /\bby[- ]?products?\b/.test(i)).map((i) => i.replace(/\s*\(.*?\)\s*/g, '').trim()),
-  ));
+  // Each kind is weighted by where it sits (see posWeight); the two highest count, max −10.
+  const bpSeen = new Set<string>();
+  const byProducts = list
+    .map((ing, idx) => ({ name: ing.replace(/\s*\(.*?\)\s*/g, '').trim(), idx }))
+    .filter(({ name }) => /\bby[- ]?products?\b/.test(name) && !bpSeen.has(name) && !!bpSeen.add(name));
   if (byProducts.length) {
     const note = opts.harmful.find((h) => h.term.toLowerCase() === 'by-product')?.reason;
-    add('additives', '⚠️', `By-products: ${byProducts.join(', ')}`, -5 * Math.min(byProducts.length, 2), note);
+    const pts = byProducts.slice(0, 2).reduce((a, b) => a + scaled(5, b.idx), 0);
+    add('additives', '⚠️', `By-products: ${byProducts.map((b) => `${b.name} (#${b.idx + 1})`).join(', ')}`, -Math.min(10, pts),
+      (byProducts.some((b) => posWeight(b.idx) < 1) ? 'Lower on the list counts less. ' : '') + (note ?? ''));
+  }
+  // CORN (Kyle, 2026-11-28 — Dr. Judy Morgan lists corn as harmful: a filler, almost all GMO, and
+  // often contaminated with mycotoxins). On top of the carb-position rule; weighted by position.
+  // Corn gluten, corn syrup and corn oil are rated as their own ingredients.
+  const cornIdx = list.findIndex((i) => /\b(corn|maize)\b/.test(i) && !/\b(gluten|syrup|oil|protein)\b/.test(i));
+  if (cornIdx >= 0) {
+    add('carbs', '🌽', `Corn: ${list[cornIdx]} (${where(cornIdx)})`, -scaled(5, cornIdx),
+      "Dr. Judy Morgan lists corn among harmful pet food ingredients — a cheap filler, almost all of it GMO, and often contaminated with mycotoxins (mold toxins) that can cause liver failure. The FDA's 2020–21 aflatoxin recall was corn-based food. Higher on the list counts more.");
   }
   const charged = new Set<string>();
   for (const h of opts.harmful) {
     const term = h.term.toLowerCase();
     if (/\bby[- ]?products?\b/.test(term)) continue; // scored together above
     if (V2_NOT_CHARGED[term] !== undefined || BIG_HARMFUL_TERMS.has(term) || charged.has(term)) continue;
-    if (!list.some((i) => new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\b`).test(i))) continue;
+    const hitIdx = list.findIndex((i) => new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\b`).test(i));
+    if (hitIdx < 0) continue;
     charged.add(term);
     if (h.severity === 'toxic') toxic = true;
     const isOxide = /\boxide\b/.test(term) && term !== 'ferric oxide';
@@ -694,9 +726,13 @@ export function scoreFoodV2(
       add('minerals', '🪨', `${h.term} — oxide form`, -pts,
         (term === 'copper oxide' ? "AAFCO won't even let copper oxide count toward a food's copper minimum — dogs barely absorb it. " : 'Oxides are the cheapest, least absorbable mineral form. ') + h.reason, ORGAN_OF[term]);
     } else if (isPremix) {
+      // Each mineral counts on its own (Kyle, 2026-11-28: "every mineral and vitamin should be
+      // just individual"). Was: sulfates + selenite floored at −6 together.
       const pts = SEVERITY_V2[h.severity] ?? 2;
-      premix -= pts;
       add('minerals', '🪨', `${h.term} (${h.severity})`, -pts, h.reason, ORGAN_OF[term]);
+    } else if (FOOD_TERMS.has(term) && h.severity !== 'toxic') {
+      // A food ingredient: how much is in there matters, so position scales it.
+      add('additives', '⚠️', `${h.term} (${h.severity}, ${where(hitIdx)})`, -scaled(SEVERITY_V2[h.severity] ?? 2, hitIdx), h.reason, ORGAN_OF[term]);
     } else {
       add('additives', h.severity === 'toxic' ? '☠️' : '⚠️', `${h.term} (${h.severity})`, -(SEVERITY_V2[h.severity] ?? 2), h.reason, ORGAN_OF[term]);
     }
@@ -712,7 +748,6 @@ export function scoreFoodV2(
     add('minerals', '🪨', `${m[0]} — oxide form`, isCopper ? -8 : -6,
       isCopper ? "AAFCO won't even let copper oxide count toward a food's copper minimum — dogs barely absorb it." : 'Oxides are the cheapest, least absorbable mineral form.', isCopper ? 'Liver' : undefined);
   }
-  if (premix < -6) add('minerals', '↩️', 'Standard mineral forms judged once', -6 - premix, "Sulfates and selenite together are capped so a normal premix isn't charged several times.");
 
   // Homemade, or a list with no vitamin/mineral mix at all — always show the disclaimer.
   const noPremix = !list.some((i) => /vitamin|mineral|supplement|premix|proteinate|sulfate|oxide|selenite/.test(i));
@@ -797,5 +832,5 @@ export function scoreFoodV2(
     .filter((s) => s.lines.length > 0);
   const rank = { high: 0, moderate: 1, info: 2 } as const;
   warnings.sort((a, b) => rank[a.level] - rank[b.level]);
-  return { total, grade: gradeFor(total), lines, warnings, categories, sections, energetics, processing: proc0, saltLine: saltIdx >= 0 ? saltIdx + 1 : null, kibbleRank: kibbleRank(preCeiling, proc0) };
+  return { total, grade: gradeFor(total), lines, warnings, categories, sections, energetics, processing: proc0, saltLine: saltIdx >= 0 ? saltIdx + 1 : null, kibbleRank: kibbleRank(preCeiling, proc0), preCeiling };
 }

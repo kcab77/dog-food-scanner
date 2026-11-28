@@ -469,9 +469,9 @@ const HARMFUL_INGREDIENTS: {
   },
   {
     term: "feather meal",
-    severity: "moderate",
+    severity: "mild",
     reason:
-      "⚪ Mechanistic / quality signal: feather meal is hydrolysed poultry feathers, used as a cheap protein source. It's genuinely high in crude protein by analysis, but the protein is largely keratin, which is poorly digestible and unbalanced in the amino acids dogs need — low in lysine and methionine in particular. This is the clearest example of why crude protein on a label can mislead: the number can be high while the usable protein is low. Its presence signals cost-driven formulation.",
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"Dangerous Ingredients\" (drjudymorgan.com, 2017) calls poultry protein isolate — ground chicken feathers — \"not dangerous\", just a poor protein. Rated mild on that basis (Kyle, 2026-11-28).\n\n⚪ Mechanistic / quality signal: feather meal is hydrolysed poultry feathers, used as a cheap protein source. It's genuinely high in crude protein by analysis, but the protein is largely keratin, which is poorly digestible and unbalanced in the amino acids dogs need — low in lysine and methionine in particular. This is the clearest example of why crude protein on a label can mislead: the number can be high while the usable protein is low. Its presence signals cost-driven formulation.",
   },
   {
     term: "chicken by-product",
@@ -518,15 +518,21 @@ const HARMFUL_INGREDIENTS: {
   },
   {
     term: "sorbitol",
-    severity: "mild",
+    severity: "moderate",
     reason:
-      "⚪ Mechanistic: sorbitol is a sugar alcohol used as a sweetener and humectant. Unlike xylitol — which is genuinely dangerous to dogs — sorbitol is not toxic, and conflating the two is a common error. The practical issue is that sugar alcohols are poorly absorbed and draw water into the gut, so meaningful amounts cause loose stools and gas. Present in small amounts in soft treats, it's a minor concern rather than a hazard.",
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan's two posts differ — in 2017 she called sorbitol \"not highly toxic\" (large amounts can cause loose stool or nausea); in 2018 she listed it with xylitol as \"toxic for pets\". Rated moderate, between the two (Kyle, 2026-11-28). Not the same as xylitol, which is truly dangerous.\n\n⚪ Mechanistic: sorbitol is a sugar alcohol used as a sweetener and humectant. Unlike xylitol — which is genuinely dangerous to dogs — sorbitol is not toxic, and conflating the two is a common error. The practical issue is that sugar alcohols are poorly absorbed and draw water into the gut, so meaningful amounts cause loose stools and gas. Present in small amounts in soft treats, it's a minor concern rather than a hazard.",
   },
   {
     term: "melamine",
     severity: "toxic",
     reason:
       "Melamine is an industrial chemical with no approved use in food of any kind. It was the adulterant behind the 2007 pet food contamination — added to wheat gluten and rice protein concentrate to inflate apparent protein readings, because standard protein tests measure nitrogen and melamine is nitrogen-rich. Combined with cyanuric acid it forms crystals that cause acute kidney failure. Thousands of pets died, the FDA recall was one of the largest in pet food history, and melamine is now specifically screened for in safety testing. Its presence on an ingredient list would indicate adulteration, not formulation.",
+  },
+  {
+    term: "poultry fat",
+    severity: "severe",
+    reason:
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"20 Harmful Ingredients in Pet Food\" (drjudymorgan.com, 2018) lists rendered fat as harmful and says it is likely labeled as \"poultry fat or animal fat (unknown source)\" — probably from 4D animals, \"generally rancid and filled with fat soluble toxins.\" So poultry fat is rated like animal fat (Kyle, 2026-11-28). Lower on the list counts less. A NAMED fat — chicken fat, beef fat — is a good ingredient and isn't flagged.",
   },
   {
     term: "rendered fat",

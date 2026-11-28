@@ -131,7 +131,14 @@ Ingredients" (2017), drjudymorgan.com. (She gives no citations in either — her
 - **Effect:** 467 database foods — median 43 → 43, 45 scores moved, 7 letter grades changed (wet foods
   with nitrite + gums dropped most: Cesar 48→34). Kyle's "Classic Loaf in sauce" 49 D+ → 40 D. Pro Plan
   22 → 20 F. Simple Food Project unchanged (97 A+).
-- [ ] **Kyle to decide (judgment calls, not applied):**
+- ✅ **Kyle's calls (2026-11-28):** corn penalty added (position-weighted) · poultry fat = like animal fat
+  (severe, position-weighted) · feather meal → mild · minerals counted individually (no −6 floor) ·
+  position scaling for food ingredients. Sorbitol set to moderate for now — **Kyle to check**: her 2018
+  post (newer) says "toxic for pets", her 2017 post (more specific) says "not highly toxic".
+- [ ] **Mineral harshness check:** individually, a typical kibble premix (selenite + 4 sulfates) costs
+      −18 (was −6). Pro Plan 15 → 9. Gentler option if Kyle wants: sodium selenite severe → moderate
+      (premix −13). Dr. Judy doesn't mention selenite; "severe" comes from Kyle's own philosophy list.
+- [ ] ~~Kyle to decide (judgment calls)~~ — answered above; original list kept for the record:
   1. **Corn** — she lists corn as harmful (filler, GMO, mycotoxins → liver failure). v2 only scores corn
      by its position as a carb. Add a corn penalty on top?
   2. **Poultry fat** — she says rendered fat is "likely labeled as poultry fat or animal fat (unknown

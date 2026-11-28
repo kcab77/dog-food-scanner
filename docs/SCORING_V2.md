@@ -110,3 +110,18 @@ at 0 points — the ingredient list alone sets the grade.
 - **Found on the way (fixed 2026-11-27, commit 1160ede):** before this, a photo scan never used its
   OWN label numbers and could pick up the PREVIOUS food's (e.g. a sample's 44% carbs). So until the
   next build, label numbers effectively only counted on the samples.
+
+## 📍 Position + the holistic-vet pass (2026-11-28, Kyle)
+
+- **Position scales FOOD ingredients** (Kyle: "if it's higher up it gets more point deduction"). Top 5:
+  full · #6–10: 60% · further down: 40% · after the salt line: 20%. Food ingredients only (`FOOD_TERMS`
+  in `lib/scoring-v2.ts`, plus by-products and corn). Additives are not scaled — they're at the bottom
+  of every label by design, so position says nothing about how much they matter.
+- **By-products:** all the same rating; each kind weighted by position, top two count, max −10.
+- **Corn:** −5 × position (Dr. Judy: filler, GMO, mycotoxins), on top of the carb-position rule.
+- **Minerals individually:** no more "judged once" floor. Sodium selenite (severe) −10, each sulfate −2.
+- **Ratings that follow Dr. Judy Morgan's own lists:** see `docs/PAWGRADE_ISSUES.md` 🌿 and CLAUDE.md.
+- **Effect** (467 database foods, vs. the start of the night): median 43 → 43; 179 scores moved; 38 letter
+  grades changed (C 128→107, F 34→45). Pro Plan 22 → 9 F · Kyle's Classic Loaf 49 D+ → 41 D · Simple
+  Food Project 97 A+ unchanged. Biggest single drop: Beneful Healthy Puppy 37 → 15.
+- `KIBBLE_SCORES` regenerated: 146 kibbles with a full English label (15+ ingredients, a premix). Median 43.

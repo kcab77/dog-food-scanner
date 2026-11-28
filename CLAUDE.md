@@ -273,6 +273,17 @@ Scoring algorithm (**do not change scoring without asking Kyle** — full detail
   garlic powder → `mild` (Dr. Andrew Jones uses low-dose garlic). Every changed note starts "🌿 HOLISTIC
   VET VIEW" with her words, then the evidence text. Effect on 467 database foods: median 43 → 43, 45
   scores moved, 7 letters changed (mostly wet foods). Open judgment calls: `docs/PAWGRADE_ISSUES.md` 🌿.
+- **Position matters for FOOD ingredients (2026-11-28, Kyle: "if it's higher up it gets more point
+  deduction").** v2 `posWeight`: top 5 full · #6–10 60% · further down 40% · after the salt line 20%.
+  Applies to food ingredients only (`FOOD_TERMS`: fats, meals, digest, sugars, fillers) plus the
+  by-products and corn rules. **Additives are NOT scaled** (preservatives, dyes, chemicals, minerals,
+  gums) — they sit at the bottom of every label because they're dosed tiny on purpose.
+- **Same night, Kyle's calls following Dr. Judy:** corn now costs points on its own (her #6; −5 ×
+  position, on top of the carb rule) · poultry fat rated like animal fat (`severe`, position-scaled) ·
+  feather meal → `mild` (she calls feathers "not dangerous") · sorbitol → `moderate` (her 2017 and 2018
+  posts disagree; both quoted) · **every mineral counts on its own** — the "sulfates + selenite judged
+  once at −6" floor is gone, so a typical kibble premix now costs up to −18. `KIBBLE_SCORES` regenerated
+  (146 complete-label kibbles).
 - **All by-products rated the same (2026-11-28, Kyle).** chicken / pork / beef / poultry / meat / any
   by-products → `moderate`, one shared note (4D animals and roadkill per Dr. Andrew Jones and Dr. Judy
   Morgan, the 2018 pentobarbital recall, and that they *can* be organs). v2 charges them together:
