@@ -34,7 +34,21 @@ ones) · 📚 one real study (or "No dog trial yet"). Notes live in `lib/scoring
   sources: Dr. Judy's quote; Dirksen & Fieten 2017 (copper, Labradors).
 - [ ] Not scored, so no breakdown yet: synthetic vitamin E (dl-alpha, "half the vitamin"), D3, A, B6 —
       Kyle to say if they should appear as info lines.
-- [ ] **Next, one at a time:** every ingredient — full breakdown each.
+- ✅ **Ingredients batch 1 (2026-11-30):** first ingredient not a named meat · peas/lentils in the top 5 ·
+  plant protein boosters · corn · cellulose. Each: why · 🥩 "Better swap" / "Feed the heart" · 🔎 on the
+  label · facts · 📚. Facts from Kyle's packs, newest first (heart pack Aug 20 beats myth-busters on taurine).
+- [ ] **Found while testing — Kyle to OK the fixes:**
+  1. **Ingredient splitting breaks on brackets.** "vegetables (carrots, peas)" is split into "vegetables
+     (carrots" and "peas)", so a pea INSIDE a group is counted as its own top-5 ingredient (−7). The
+     scanner paths split on every comma; the example foods already use a bracket-aware split. Fixing it
+     changes scores for foods with grouped ingredients.
+  2. **Non-English labels:** "68% bœuf" isn't recognised as named meat (French), so it takes the
+     "first ingredient isn't meat" hit. Only affects French/open-data rows today.
+  3. Cellulose: the Beagle digestion study in the old note (11% vs 29% digestibility) isn't verified yet.
+  4. Older Pinecone answer (myth-busters) says taurine "wasn't the primary cause" of DCM; the newer heart
+     pack says missing meat → taurine. The website AI holds both — pick one.
+- [ ] **Next, one at a time:** the rest of the ingredients — omega-6 oils · by-products · unnamed meat ·
+      gums · sugar · BHA/BHT · fats · dyes …
       Suggested order = how many foods each hits: first ingredient not a named meat (175 foods) ·
       sodium selenite (100) · sulfates · peas/lentils · plant protein boosters · corn · cellulose ·
       omega-6 oils · by-products · oxides · unnamed meat · gums · sugar · menadione · fats · BHA…

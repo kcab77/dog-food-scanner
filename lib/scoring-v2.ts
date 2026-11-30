@@ -63,6 +63,8 @@ export type V2Line = {
   study?: string;
   /** 🥩 natural food sources (+ amounts) and 🔎 what to look for on the label — shown above the bullets. */
   natural?: string;
+  /** Heading for `natural` — "Natural sources" (default), "Better swap", "Feed the heart"… */
+  naturalLabel?: string;
   lookFor?: string;
 };
 
@@ -917,7 +919,7 @@ export function scoreFoodV2(
     shownBlueprints.add(key);
     if (!l.facts?.length && b.facts.length) l.facts = b.facts;
     if (!l.study) l.study = b.study;
-    if (!l.natural && b.natural) l.natural = b.natural;
+    if (!l.natural && b.natural) { l.natural = b.natural; l.naturalLabel = b.naturalLabel; }
     if (!l.lookFor && b.lookFor) l.lookFor = b.lookFor;
   }
   const sections: V2Section[] = SECTION_ORDER

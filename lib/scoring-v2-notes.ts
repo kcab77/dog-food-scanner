@@ -16,7 +16,7 @@
  */
 /** natural = 🥩 where it comes from in real food (+ amounts) · lookFor = 🔎 what to check on the label
  *  (position, or "N/A" when position doesn't matter). Both shown ABOVE the bullets (Kyle, 2026-11-30). */
-export type Blueprint = { why: string; natural?: string; lookFor?: string; facts: string[]; study: string };
+export type Blueprint = { why: string; natural?: string; naturalLabel?: string; lookFor?: string; facts: string[]; study: string };
 
 // Natural sources — from the app's own NUTRIENTS table (Kyle-reviewed) + Kyle's feeding amounts.
 const ORGAN_SHARE = 'Liver about 5% of the bowl; all organs together about 10%.';
@@ -58,9 +58,18 @@ const FISH_OIL_STUDY = "📚 Roush 2010 (randomized, 127 arthritic dogs, 18 vet 
 
 /** Rules, matched on the line's label. First match wins. */
 const RULES: [RegExp, Blueprint][] = [
+  // ── INGREDIENTS, one by one (2026-11-30). Kyle's packs, newest first: qa-heart-holistic-tcvm (Aug 20)
+  // → qa-carbs-dogs-requirement (Aug 5) → qa-thickeners-aflatoxin (Aug 3) → qa-myth-busters → knowledge pack.
   [/^First ingredient isn't a named animal protein/, {
     why: "The biggest ingredient isn't real, named meat.",
-    facts: ['Labels list ingredients by weight — #1 is the biggest part.', 'Dogs are meat-first eaters. Plants up top mean less meat.'],
+    naturalLabel: 'Better swap',
+    natural: 'A named meat or meat meal first — chicken, beef, salmon, "chicken meal".',
+    lookFor: '#1 should be a named meat. A named meat meal in the top 3 adds more real protein than fresh meat listed first.',
+    facts: [
+      'Ingredients are listed by weight before cooking.',
+      'Fresh chicken is about 70% water — much of that weight is gone once it becomes kibble.',
+      'A named meat meal high up often gives more animal protein than fresh meat listed first.',
+    ],
     study: '📚 AAFCO labeling rules: ingredients are listed heaviest first.',
   }],
   [/^Unnamed meat/, {
@@ -75,7 +84,14 @@ const RULES: [RegExp, Blueprint][] = [
   }],
   [/^Plant protein booster/, {
     why: 'Plant protein pads the protein number instead of meat.',
-    facts: ["The bag's protein % looks higher than the meat in it.", 'Corn gluten and pea protein are cheap, concentrated plant protein.'],
+    naturalLabel: 'Better swap',
+    natural: 'Protein from named meat, eggs and organs.',
+    lookFor: 'In the top 10 it costs points. Watch for corn gluten meal, pea protein, potato protein and soy protein.',
+    facts: [
+      'The protein % on the bag counts plant and meat protein the same.',
+      'So a food can advertise high protein while much of it is corn gluten or pea protein.',
+      'Dr. Judy lists gluten as harmful — a common allergen.',
+    ],
     study: '📚 No dog trial — a label-reading rule. (Pea protein: see the heart note.)',
   }],
   [/^Low protein/, {
@@ -85,7 +101,14 @@ const RULES: [RegExp, Blueprint][] = [
   }],
   [/^Peas\/lentils in the top 5/, {
     why: 'Peas or lentils high up are the pattern linked to heart disease (DCM).',
-    facts: ['FDA 2019: most reported DCM diets had peas, lentils or potatoes as main ingredients.', 'Linked, not proven to cause it.', 'Feed the heart: heart meat, sardines, taurine.'],
+    naturalLabel: 'Feed the heart',
+    natural: 'Heart meat (taurine, CoQ10) and sardines — organs about 10% of the bowl. Taurine has no known toxic dose; holistic protocols give DCM-prone big breeds up to 8,000 mg a day.',
+    lookFor: 'Top 5 costs points (#1–3 −7, #4–5 −4); below #5 it is noted, not scored. Pea protein, pea fiber and lentil flour are the same peas, split up.',
+    facts: [
+      'FDA: over 90% of reported DCM diets were grain-free, and about 93% had peas or lentils.',
+      'The likely problem is missing meat — peas replace the meat that supplies taurine\'s building blocks.',
+      'Linked, not proven to cause it.',
+    ],
     study: '📚 Smith 2021 (18 diets): peas had the strongest link to DCM-diet compounds. Not a feeding trial.',
   }],
   [/^No meaningful fish or fish oil/, {
@@ -117,8 +140,16 @@ const RULES: [RegExp, Blueprint][] = [
   }],
   [/^Corn:/, {
     why: 'Dr. Judy lists corn as harmful.',
-    facts: ['A cheap filler — almost all US corn is GMO.', 'Corn often carries mold toxins (aflatoxin).', 'Higher on the list counts more.'],
-    study: '📚 FDA 2021: aflatoxin in corn-based Sportmix — 110+ dogs died (not all confirmed).',
+    naturalLabel: 'Better swap',
+    natural: 'Less starch overall. If there is a grain, oats are the least sprayed.',
+    lookFor: 'Higher = worse: the top 5 counts in full, #6–10 at 60%, after salt barely. Corn gluten, corn syrup and corn oil are rated on their own.',
+    facts: [
+      'Kibble needs 30–40% starch to hold its shape — corn is the cheapest.',
+      "Mold toxin (aflatoxin) grows on corn, especially in drought years — you can't see or smell it.",
+      'Dogs eat the same food every day, so it builds up.',
+      'Dr. Judy: almost all US corn is GMO.',
+    ],
+    study: '📚 FDA 2021 Sportmix recall: aflatoxin in corn-based food — more than 130 pets died by August 2021 (not all confirmed).',
   }],
   [/^Pesticides — Potatoes/, {
     why: 'Potatoes are the most-sprayed crop by far.',
@@ -377,9 +408,16 @@ const HARMFUL: Record<string, Blueprint> = {
     study: '📚 No dog trial.',
   },
   cellulose: {
-    why: 'Filler fiber.',
-    facts: ['Bulk without nutrition.'],
-    study: '📚 No dog trial.',
+    why: 'Wood-pulp filler fiber.',
+    naturalLabel: 'Better swap',
+    natural: 'Plain canned pumpkin, chicory root or beet pulp — fibers that feed good gut bacteria.',
+    lookFor: 'Any position, but higher means more filler. Also listed as "powdered cellulose".',
+    facts: [
+      'Powdered cellulose is wood pulp, used as cheap bulk.',
+      "It passes through mostly undigested — it doesn't feed the gut.",
+      'It makes bigger stools and lowers how much of the food gets digested.',
+    ],
+    study: '📚 Study not yet re-checked — the Beagle digestion trial in our older note is on the to-check list.',
   },
   'peanut hulls': {
     why: 'Filler fiber.',

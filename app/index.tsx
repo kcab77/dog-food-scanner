@@ -7362,7 +7362,7 @@ function V2SimpleRow({ line, tone }: { line: V2Result["lines"][number]; tone: "g
       ) : null}
       {line.natural ? (
         <Text style={{ color: t.text, fontSize: 12, lineHeight: 17, marginTop: 4, marginLeft: 20 }}>
-          <Text style={{ fontWeight: "800" }}>🥩 Natural sources: </Text>
+          <Text style={{ fontWeight: "800" }}>🥩 {line.naturalLabel ?? "Natural sources"}: </Text>
           {line.natural}
         </Text>
       ) : null}
