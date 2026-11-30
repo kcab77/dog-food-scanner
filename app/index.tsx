@@ -31,6 +31,7 @@ import { t, scoreColor, scoreLabelEmoji } from "../lib/theme";
 import { scoreFoodV2, valueFor, type V2Result, type V2Category, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER } from "../lib/scoring-v2";
 import { AMAZON_DISCLOSURE, AMAZON_BETTER_OPTIONS_URL, amazonSearchUrl, isRealProductName } from "../lib/affiliate";
 import { loadMyFoods, rememberFood, forgetFood, clearMyFoods, whenScanned, type MyFood } from "../lib/myFoods";
+import { guideFor } from "../lib/scoring-v2-notes";
 import {
     askNutritionCoach,
     lookupIngredientDetail,
@@ -18606,9 +18607,13 @@ export default function App() {
             const localHarm = HARMFUL_INGREDIENTS.find((h) =>
               selectedIngredient.toLowerCase().includes(h.term),
             );
+            // The PawGrade breakdown for whatever was tapped (2026-11-30) — same blueprint as the
+            // score lines: why · 🥩 · 🔎 · facts · 📚. Covers vitamins that never cost points.
+            const guide = guideFor(selectedIngredient);
             const isGood =
               omega3Found.includes(selectedIngredient) ||
-              fiberFound.includes(selectedIngredient);
+              fiberFound.includes(selectedIngredient) ||
+              !!guide?.why.startsWith("✅");
             const impact = localHarm
               ? localHarm.severity
               : isGood
@@ -18657,6 +18662,35 @@ export default function App() {
                     {impactLabel}
                   </Text>
                 </View>
+
+                {guide && (
+                  <View style={styles.detailSection}>
+                    <Text style={styles.detailSectionTitle}>PawGrade breakdown</Text>
+                    <Text style={[styles.detailSectionBody, { fontWeight: "700", color: t.textStrong }]}>
+                      {guide.why}
+                    </Text>
+                    {guide.natural ? (
+                      <Text style={[styles.detailSectionBody, { marginTop: 6 }]}>
+                        <Text style={{ fontWeight: "800" }}>🥩 {guide.naturalLabel ?? "Natural sources"}: </Text>
+                        {guide.natural}
+                      </Text>
+                    ) : null}
+                    {guide.lookFor ? (
+                      <Text style={[styles.detailSectionBody, { marginTop: 6 }]}>
+                        <Text style={{ fontWeight: "800" }}>🔎 On the label: </Text>
+                        {guide.lookFor}
+                      </Text>
+                    ) : null}
+                    {guide.facts.map((f) => (
+                      <Text key={f} style={[styles.detailSectionBody, { marginTop: 4 }]}>
+                        • {f}
+                      </Text>
+                    ))}
+                    <Text style={[styles.detailSectionBody, { marginTop: 6, fontStyle: "italic", color: t.textMuted }]}>
+                      {guide.study}
+                    </Text>
+                  </View>
+                )}
 
                 {localHarm && (
                   <View style={styles.detailSection}>

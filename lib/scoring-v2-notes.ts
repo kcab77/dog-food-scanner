@@ -445,6 +445,175 @@ const BY_SEVERITY: Record<string, Blueprint> = {
   toxic: { why: 'Toxic to dogs.', facts: [], study: '📚 No dog trial found yet.' },
 };
 
+/** ── EVERY VITAMIN & MINERAL ON A LABEL (2026-11-30, Kyle: "do the rest for every ingredient that would
+ * be on a list… do all the vitamins and minerals first in that same format"). Most of these don't cost
+ * points, so they show when an owner TAPS the ingredient (the ingredient screen), not as score lines.
+ * Facts: Kyle's MINERAL_FORMS_CHEATSHEET.md (newest) → his Aug 4 reference pack → June forms pack; the
+ * app's NUTRIENTS table for food sources; AAFCO limits from the app's AAFCO_PROFILES table. */
+const AAFCO_STUDY = '📚 AAFCO Dog Food Nutrient Profiles (adult) — sets the limits; no dog trial needed for this one.';
+const VIT_POS = 'Position: N/A — vitamins sit after salt.';
+const GUIDE: [RegExp, Blueprint][] = [
+  [/selenium yeast|selenomethionine/, {
+    why: '✅ Selenium in its best form.',
+    natural: SRC.selenium,
+    lookFor: 'Position: N/A. This is what you want to see instead of "sodium selenite".',
+    facts: ['Better absorbed (70–85%) and better tolerated than selenite.', "Selenium still has the tightest safe range — don't add more on top."],
+    study: '📚 No dog trial comparing selenium forms yet — the differences come from lab and livestock studies.',
+  }],
+  [/proteinate|amino acid (complex|chelate)|\bchelate|glycinate/, {
+    why: '✅ A chelated mineral — the best-absorbed form.',
+    lookFor: 'Position: N/A. "Proteinate", "amino acid complex" or "chelate" ✅ · sulfate is OK · oxide ❌.',
+    facts: ['Bound to protein, so it absorbs like food.', 'Chelated beats sulfate, and sulfate beats oxide.', 'It earns points in the score.'],
+    study: "📚 No dog trial comparing forms yet — PawGrade's mineral guide.",
+  }],
+  [/retinyl|vitamin a\b|vitamin a supplement|vitamin a acetate/, {
+    why: 'Vitamin A — a normal, safe added vitamin.',
+    natural: 'A little liver, or egg yolk. Dogs convert carrot-type beta-carotene poorly.',
+    lookFor: `${VIT_POS} Retinyl acetate or palmitate is fine.`,
+    facts: ['Dogs tolerate vitamin A far better than most species.', 'AAFCO allows 5,000–250,000 IU per kg of food — a wide range.', 'Watch the total only if the food is liver-heavy AND you add liver treats.'],
+    study: AAFCO_STUDY,
+  }],
+  [/cholecalciferol|vitamin d-?3|vitamin d supplement/, {
+    why: 'Vitamin D3 — the right form, in a vitamin with a tight range.',
+    natural: 'Sardines, salmon, mackerel and egg yolks. Dogs make very little from sunlight.',
+    lookFor: `${VIT_POS} D3 (cholecalciferol) is the right form.`,
+    facts: ['AAFCO allows only 500–3,000 IU per kg of food.', "Don't stack vitamin D supplements on a complete food."],
+    study: "📚 FDA 2018–19 recalls: foods with up to 70× the intended vitamin D caused kidney failure and deaths (Hill's and others).",
+  }],
+  [/dl-?\s?alpha[- ]tocopher/, {
+    why: 'Synthetic vitamin E — only half as usable.',
+    natural: 'Ground sunflower seeds, hemp seeds, spinach, or a natural vitamin E supplement.',
+    lookFor: `${VIT_POS} "d-alpha" or "mixed tocopherols" ✅ · "dl-alpha" is the weaker form.`,
+    facts: ['The "dl-" is a 50/50 mirror-image mix — dogs use only half.', 'One letter, half the vitamin.', 'The more fish oil, the more vitamin E is needed.'],
+    study: '📚 No dog trial needed — it comes down to the chemistry of the dl- form.',
+  }],
+  [/mixed tocopherol|d-alpha[- ]tocopher|vitamin e\b/, {
+    why: 'Vitamin E — protects fats from going rancid.',
+    natural: 'Ground sunflower seeds, hemp seeds, spinach, or a natural vitamin E supplement.',
+    lookFor: 'Position: N/A. "Mixed tocopherols" as the preservative is a good sign ✅.',
+    facts: ['Mixed tocopherols are the natural preservative — the good alternative to BHA and BHT.', 'AAFCO: at least 50 IU per kg of food.', 'The more fish oil, the more vitamin E is needed.'],
+    study: AAFCO_STUDY,
+  }],
+  [/thiamine|vitamin b-?1\b/, {
+    why: 'Thiamine (B1) — fine, and needed.',
+    natural: 'Pork, liver, sunflower seeds or salmon.',
+    lookFor: `${VIT_POS} Mononitrate or hydrochloride — both fine.`,
+    facts: ["Heat destroys thiamine — that's why kibble adds it back.", 'Running short affects the brain and nerves.', 'AAFCO: at least 2.25 mg per kg of food.'],
+    study: AAFCO_STUDY,
+  }],
+  [/riboflavin|vitamin b-?2\b/, {
+    why: 'Riboflavin (B2) — safe.',
+    natural: 'Liver, kidney, heart, eggs or kefir.',
+    lookFor: VIT_POS,
+    facts: ['The synthetic form is identical to natural.', 'Energy and healthy skin.', 'AAFCO: at least 5.2 mg per kg of food.'],
+    study: AAFCO_STUDY,
+  }],
+  [/niacin|vitamin b-?3\b/, {
+    why: 'Niacin (B3) — safe.',
+    natural: 'Chicken, turkey, fish or liver.',
+    lookFor: VIT_POS,
+    facts: ['Safe synthetic form.', 'Dogs are sensitive to running short ("black tongue").', 'AAFCO: at least 13.6 mg per kg of food.'],
+    study: AAFCO_STUDY,
+  }],
+  [/pantothen|vitamin b-?5\b/, {
+    why: 'Pantothenic acid (B5) — safe.',
+    natural: 'Liver, kidney, eggs or mushrooms.',
+    lookFor: VIT_POS,
+    facts: ['Safe synthetic form.', 'Energy and making hormones.', 'AAFCO: at least 12 mg per kg of food.'],
+    study: AAFCO_STUDY,
+  }],
+  [/pyridoxine|vitamin b-?6\b/, {
+    why: 'B6 — fine at normal levels.',
+    natural: 'Chicken, turkey, fish or sweet potato.',
+    lookFor: VIT_POS,
+    facts: ['Large excess over a long time can harm nerves — not at food levels.', 'Protein use, red blood cells and the brain.', 'AAFCO: at least 1.5 mg per kg of food.'],
+    study: AAFCO_STUDY,
+  }],
+  [/biotin|vitamin b-?7\b/, {
+    why: 'Biotin (B7) — safe.',
+    natural: 'Eggs — cooked, because raw egg whites block biotin.',
+    lookFor: VIT_POS,
+    facts: ['No known toxicity in dogs — extra is passed out.', 'Coat, paws and fat metabolism.', 'AAFCO sets no minimum for dogs.'],
+    study: AAFCO_STUDY,
+  }],
+  [/folic acid|folate|vitamin b-?9\b/, {
+    why: 'Folate (B9) — safe.',
+    natural: 'Liver, spinach, kale or broccoli.',
+    lookFor: VIT_POS,
+    facts: ['Safe synthetic form.', 'Critical for pregnant dogs.', 'AAFCO: at least 0.216 mg per kg of food.'],
+    study: AAFCO_STUDY,
+  }],
+  [/cobalamin|vitamin b-?12\b/, {
+    why: 'B12 — safe.',
+    natural: 'Liver, kidney, red meat, sardines or eggs.',
+    lookFor: `${VIT_POS} Methylcobalamin is the preferred form.`,
+    facts: ['Safe — cyanocobalamin is fine, methylcobalamin is better.', 'Nerves, blood and the gut.', 'AAFCO: at least 0.028 mg per kg of food.'],
+    study: AAFCO_STUDY,
+  }],
+  [/choline/, {
+    why: 'Choline — fine, and genuinely needed.',
+    natural: 'Eggs (the best source), liver or kidney.',
+    lookFor: VIT_POS,
+    facts: ['Feeds the liver and the brain.', 'Easy to miss in homemade bowls.', 'AAFCO: at least 1,360 mg per kg of food.'],
+    study: AAFCO_STUDY,
+  }],
+  [/ascorb|vitamin c\b/, {
+    why: 'Vitamin C — neither good nor bad.',
+    natural: 'Dogs make their own.',
+    lookFor: `${VIT_POS} Often there as a preservative.`,
+    facts: ['Usually added as a preservative, not a nutrient.', 'Big supplement doses can cause oxalate stones in prone dogs.'],
+    study: '📚 No dog trial needed — dogs make their own vitamin C.',
+  }],
+  [/taurine/, {
+    why: '✅ Taurine — good to see, especially with peas or lentils.',
+    natural: 'Heart (the best source), dark poultry meat, fish or mussels.',
+    lookFor: 'Position: N/A — a plus wherever it is. It cuts the pea/lentil penalty by a third.',
+    facts: ['Heart muscle runs on it.', 'Big dogs on low-meat or legume-heavy food can fall short.', 'No known toxic dose.'],
+    study: '📚 FDA 2019 DCM investigation — see the heart (peas/lentils) note.',
+  }],
+  [/carnitine/, {
+    why: 'L-carnitine — supports the heart and fat burning.',
+    natural: 'Red meat and heart.',
+    lookFor: 'Position: N/A.',
+    facts: ['Concentrated in heart muscle, like taurine.', 'Low-meat diets can run short.'],
+    study: '📚 No dog trial read yet.',
+  }],
+  [/calcium carbonate|eggshell/, {
+    why: 'Calcium — needed for bones and teeth.',
+    natural: 'Raw meaty bones (raw only), ground eggshell (about ½ tsp per lb of food), or sardines.',
+    lookFor: 'Position: N/A. Calcium carbonate is a normal source.',
+    facts: ['Calcium to phosphorus should be 1:1 to 2:1.', 'Large-breed puppies: too much calcium harms growing bones.', 'AAFCO: 0.5–2.5% of the food (1.8% max for large-breed puppies).'],
+    study: AAFCO_STUDY,
+  }],
+  [/(di|mono|tri)calcium phosphate/, {
+    why: 'A normal calcium and phosphorus source.',
+    lookFor: 'Position: N/A.',
+    facts: ['Balance matters: calcium to phosphorus 1:1 to 2:1.', 'Meat is high in phosphorus and low in calcium.'],
+    study: AAFCO_STUDY,
+  }],
+  [/potassium chloride/, {
+    why: 'Potassium — normal and safe.',
+    natural: 'Meat, fish, sweet potato or pumpkin.',
+    lookFor: 'Position: N/A.',
+    facts: ['Muscles, nerves and heart rhythm.', 'AAFCO: at least 0.6% of the food.'],
+    study: AAFCO_STUDY,
+  }],
+  [/^(salt|sea salt|sodium chloride|iodized salt)$/, {
+    why: 'Salt — the 1% marker.',
+    natural: 'Meat, fish and egg carry sodium naturally.',
+    lookFor: 'Salt is usually about 1% — everything after it is less than 1% of the food (the salt line).',
+    facts: ['Needed for fluid balance and nerves.', "Use it to tell a real amount from a sprinkle."],
+    study: '📚 AAFCO labeling rules: ingredients are listed heaviest first.',
+  }],
+  [/iodate|iodide|kelp|seaweed/, {
+    why: 'Iodine — needed for the thyroid, with a ceiling.',
+    natural: 'A small pinch of kelp, or fish.',
+    lookFor: 'Position: N/A. Calcium iodate or potassium iodide are normal forms.',
+    facts: ['AAFCO: 1–11 mg per kg of food — there is a maximum.', 'Kibble is already fortified — adding kelp on top can push iodine too high.', 'Homemade and raw bowls are the ones that run short.'],
+    study: AAFCO_STUDY,
+  }],
+];
+
 /** Important GOOD lines get the same treatment (fish oil now; probiotics and mushrooms next). */
 const POSITIVE_RULES: [RegExp, Blueprint][] = [
   [/oil \(#\d+, above the salt line\)$/, {
@@ -468,5 +637,26 @@ export function blueprintFor(label: string): Blueprint | undefined {
   // Harmful-list lines look like "term (severity)", "term (severity, #12 — …)" or "term — oxide form".
   const m = /^(.+?) \((mild|moderate|severe|toxic)\b/.exec(label);
   if (m) return HARMFUL[m[1].toLowerCase()] ?? BY_SEVERITY[m[2]];
+  return undefined;
+}
+
+
+/** The breakdown for ANY ingredient an owner taps (ingredient screen). Harmful-list entries first
+ * (longest matching term wins, so "copper sulfate" beats "sulfate"), then ingredient rules (corn,
+ * by-products, peas, plant protein, fish oil), then the vitamin & mineral guide. */
+export function guideFor(name: string): Blueprint | undefined {
+  const s = (name ?? '').toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').trim();
+  if (!s) return undefined;
+  const hit = Object.keys(HARMFUL).filter((k) => s.includes(k)).sort((a, b) => b.length - a.length)[0];
+  if (hit) return HARMFUL[hit];
+  if (/\bby[- ]?products?\b/.test(s)) return blueprintFor('By-products:');
+  if (/\b(corn|maize)\b/.test(s) && !/\b(gluten|syrup|oil|protein)\b/.test(s)) return blueprintFor('Corn:');
+  if (/\b(corn gluten|pea protein|potato protein|soy protein|rice protein|wheat gluten)\b/.test(s)) return blueprintFor('Plant protein booster');
+  if (/\b(peas?|lentils?|chick ?peas?|garbanzo|fava|faba)\b/.test(s)) return blueprintFor('Peas/lentils in the top 5');
+  if (/\b(fish|salmon|herring|sardine|anchovy|menhaden|pollock|krill|algal) oil\b|cod liver oil/.test(s)) {
+    const b = positiveBlueprintFor('fish oil (#1, above the salt line)');
+    return b && { ...b, why: '✅ Fish oil — EPA/DHA omega-3. Above the salt line is a real amount.' };
+  }
+  for (const [re, b] of GUIDE) if (re.test(s)) return b;
   return undefined;
 }
