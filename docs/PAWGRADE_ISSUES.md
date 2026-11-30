@@ -24,6 +24,16 @@ TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was ref
 9. **Sorbitol** — Dr. Judy's 2017 vs 2018 posts disagree; set to moderate for now.
 10. **Supabase `ingredients` table** (enrichment only) still has some pre-Dr.-Judy ratings — resync.
 11. **Label-numbers switch** (`LABEL_NUMBERS_COUNT`) — still ON; Kyle's yes/no pending.
+12. **App data conflict:** the app's INGREDIENT_NUTRIENTS table says sweet potato / spinach give "Vitamin A
+    (beta-carotene)"; Kyle's newer NUTRIENTS table says dogs make little vitamin A from plants. The new
+    breakdowns follow the newer rule — fix the old table to match.
+13. **Facts from OUTSIDE Kyle's material in the meats/produce batch** (basic nutrition — please eyeball):
+    pork (zinc), goat / shrimp / quail ("lean protein"), beets, asparagus, cucumber, zucchini, celery,
+    green beans, cabbage, banana, papaya (papain) — short "what it gives" lines. Everything else came from
+    the app's nutrient tables, Kyle's packs, USDA pesticide data and the verified studies.
+14. **Turkey is "warming"** in the TCVM list (an open decision from Nov 20 — some sources say cooling).
+15. **Grains & starches still to do:** rice, brown rice, brewers rice, oats, barley, wheat, sorghum,
+    millet, quinoa, potato, tapioca — plus anything else that comes up "missing" in the next test.
 
 ## 🔢 Wrong "safe range" numbers — found + fixed 2026-11-30
 - **Cause:** a "Safe Daily Range (Dog)" column of unknown origin, in per-kg-of-BODY-WEIGHT units, copied

@@ -720,8 +720,224 @@ const GUIDE: [RegExp, Blueprint][] = [
   }],
 ];
 
+/** ── MEATS · ORGANS · EGGS · FATS · PROBIOTICS · FRUITS & VEG (2026-11-30, Kyle: "keep going, same
+ * format — do the meats, probiotics, any fruits and veggies"). Sources, Kyle's own first: the app's
+ * INGREDIENT_NUTRIENTS + NUTRIENTS tables, the TCVM warming/cooling list in lib/scoring-v2.ts,
+ * qa-probiotics-protocol (Sep 12) → qa-gut-probiotics (Aug 23), qa-organ-treat-cheatsheet,
+ * qa-toxic-and-safe-foods, qa-gums-honey-purple-veg. Studies: Weese 2003, Raghavan 2005 / 2006
+ * (docs/SOURCES.md). Pesticide %: USDA Pesticide Data Program (read 2026-11-20). */
+const TCVM_STUDY = '📚 TCVM warming/cooling is a traditional framework — not tested in trials.';
+const TEMP: Record<string, string> = {
+  warming: 'Warming protein (TCVM) — good for a cold, low-energy dog. A hot, itchy dog may do better on a cooling one (duck, rabbit, white fish).',
+  cooling: 'Cooling protein (TCVM) — good for a dog that runs hot: pants a lot, seeks cool floors, itchy red skin.',
+  neutral: 'Neutral protein (TCVM) — suits most dogs.',
+};
+const MEAT_LOOK = 'Best at #1–2. Fresh meat is about 70% water — a named meat meal right after it adds real protein.';
+const meat = (name: string, gives: string, temp: string | null, extra: string[] = []): Blueprint => ({
+  why: `✅ Named meat — ${name}.`,
+  naturalLabel: 'What it gives',
+  natural: gives,
+  lookFor: MEAT_LOOK,
+  facts: [...(temp ? [TEMP[temp]] : []), ...extra],
+  study: temp ? TCVM_STUDY : '📚 No trial needed — a whole, named food.',
+});
+const ORGAN_LOOK = 'Above the salt line to count. Organs together about 10% of the bowl; liver 5% or less.';
+const organ = (name: string, gives: string, extra: string[]): Blueprint => ({
+  why: `✅ ${name} — an organ, where the vitamins are concentrated.`,
+  naturalLabel: 'What it gives',
+  natural: gives,
+  lookFor: ORGAN_LOOK,
+  facts: [...extra, 'Introduce organs slowly — too much at once means loose stool.', 'Organs concentrate whatever the animal was exposed to — organic or pasture-raised where you can.'],
+  study: '📚 "Like feeds like" is traditional TCVM; the organ amounts are established raw-feeding nutrition — no dog trial.',
+});
+const produce = (name: string, gives: string, pesticide: string | null, extra: string[] = []): Blueprint => ({
+  why: `✅ ${name} — a nice extra, not a must.`,
+  naturalLabel: 'What it gives',
+  natural: gives,
+  lookFor: 'Above the salt line it earns a point (up to 3). Listed BEFORE the meat it costs points — veg shouldn\'t outweigh meat.',
+  facts: [...extra, ...(pesticide ? [pesticide] : [])],
+  study: '📚 Raghavan 2005 (Purdue, 92 Scottish Terriers): vegetables 3+ times a week went with less bladder cancer. One breed, observational.',
+});
+const PROBIOTIC: Blueprint = {
+  why: "✅ Probiotics — good bacteria for the gut. I'd personally recommend one.",
+  natural: "Raw goat's milk, goat milk kefir, plain Greek yogurt (no xylitol), green tripe, fermented veg.",
+  lookFor: 'Position: N/A — they work in tiny amounts. Names: Lactobacillus, Bifidobacterium, Bacillus coagulans or subtilis, Enterococcus faecium, "fermentation product".',
+  facts: [
+    "Probiotics in kibble often aren't alive by the time you open the bag — a separate one is more reliable.",
+    'Order matters: calm inflammation, fix digestion, clear overgrowth — THEN add probiotics.',
+    'Diversity beats CFU count — choose multi-strain over one strain.',
+    'Rotate brands and strains every few months, with breaks.',
+    "Wake powders up: 30–60 minutes in goat's milk, broth or yogurt, then give it about 30 minutes before a meal.",
+    "Keep 4–6 hours away from antibiotics — except S. boulardii, a yeast that survives them.",
+    'Itchy skin: look for L. rhamnosus (LGG).',
+    'SIBO: spore-based Bacillus — and skip fermentable prebiotics (inulin, FOS).',
+    'Prebiotics feed them — pumpkin, larch, dandelion root.',
+    '70–80% of the immune system sits behind the gut wall.',
+  ],
+  study: '📚 Weese 2003 (19 pet foods claiming probiotics): none contained all the organisms on the label.',
+};
+const PREBIOTIC: Blueprint = {
+  why: '✅ Prebiotic fiber — food for the good gut bacteria.',
+  natural: 'Pumpkin, larch arabinogalactan, artichoke fiber, dandelion root, chicory root.',
+  lookFor: 'Above the salt line to count. Chicory root, inulin, FOS, MOS, beet pulp and psyllium are prebiotics.',
+  facts: [
+    'Prebiotics are what probiotics eat.',
+    "Feeding the bacteria your dog already has often works better than adding new ones.",
+    '⚠️ With SIBO, skip fermentable prebiotics (inulin, FOS, MOS) — they cause gas and bloating.',
+  ],
+  study: '📚 No dog trial read yet.',
+};
+const FERMENTED: Blueprint = {
+  why: '✅ A living, fermented food.',
+  naturalLabel: 'How much',
+  natural: "Raw goat's milk or kefir a few times a week is plenty.",
+  lookFor: 'Above the salt line to count.',
+  facts: ["Whole-food probiotics — your dog's body keeps what it needs and passes the rest, so you can't overdo them.", 'Check yogurt and kefir are 100% xylitol-free.'],
+  study: '📚 No dog trial read yet.',
+};
+const NAMED_FAT: Blueprint = {
+  why: '✅ Named animal fat — real energy, and you know the animal.',
+  naturalLabel: 'What it gives',
+  natural: 'Energy and fat-soluble vitamins. Fat is never penalized — fresh and raw diets run 30–50% fat on a dry basis.',
+  lookFor: 'In a kibble, fat or oil in the first 4 is a bloat signal for big, deep-chested dogs. In fresh food high fat is normal.',
+  facts: ['A named fat (chicken fat, beef fat) tells you the animal — "animal fat" doesn\'t.', 'Kibble gets fat sprayed on after cooking to make it taste good.'],
+  study: '📚 Raghavan 2006 (Purdue, 85 bloat cases): fat or oil in the first 4 ingredients of a dry food went with 2.4× the bloat risk. Observational.',
+};
+const NAMED_MEAL: Blueprint = {
+  why: '✅ Named meat meal — concentrated protein.',
+  naturalLabel: 'What it gives',
+  natural: 'Water and most fat removed, so more protein per pound than fresh meat.',
+  lookFor: 'Top 3 is great. "Chicken meal" names the animal; "meat meal" doesn\'t.',
+  facts: ['Fresh meat is about 70% water — a meal adds real protein once the food is cooked.', 'A named meal high up often gives more animal protein than fresh meat listed first.'],
+  study: '📚 AAFCO labeling rules: ingredients are listed by weight before cooking.',
+};
+const FOODS: [RegExp, Blueprint][] = [
+  // ── organs (before meats, so "chicken liver" is liver, not chicken)
+  [/\blivers?\b/, organ('Liver', "Vitamin A, B12, folate, iron, copper and zinc — nature's multivitamin.", ['Keep it to about 5% of the bowl — vitamin A and copper build up.', 'Copper matters most for Labs.', 'Liver feeds the liver (TCVM "like feeds like").'])],
+  [/\bhearts?\b/, organ('Heart', 'Taurine, CoQ10, B12, iron, zinc and selenium.', ['Heart is a MUSCLE, not a secreting organ — it is not capped at 10%.', 'The best natural taurine source — heart feeds the heart.'])],
+  [/\bkidneys?\b/, organ('Kidney', 'B12, selenium, iron, zinc and riboflavin.', ['Counts toward the ~10% organ share.', 'Kidney feeds the kidneys (TCVM).'])],
+  [/\bspleen\b/, organ('Spleen', 'Iron.', ['Counts toward the ~10% organ share.', 'Traditional blood and immune support (TCVM).'])],
+  [/\bpancreas\b/, organ('Pancreas', 'Natural digestive enzymes.', ['Counts toward the ~10% organ share.'])],
+  [/\btripe\b/, { ...organ('Green tripe', 'Natural probiotics, digestive enzymes, a balanced omega ratio and B12.', ['Great for digestion — not capped like secreting organs.', 'Unbleached raw green tripe is the kind that carries live enzymes.']), why: '✅ Green tripe — a gut food.' }],
+  [/\bgizzards?\b/, organ('Gizzard', 'Protein, zinc, iron and B12.', ['A muscle, so it works like lean meat.'])],
+  [/\blungs?\b/, organ('Lung', 'Lean protein.', ['Traditional respiratory support (TCVM).'])],
+  [/\bbrain\b/, organ('Brain', 'DHA for the brain.', ['Counts toward the ~10% organ share.'])],
+  [/\bbone broth\b|\bbroth\b/, {
+    why: '✅ Broth — moisture and flavor; bone broth adds joint and gut support.',
+    naturalLabel: 'What it gives',
+    natural: 'Bone broth: collagen, glycine, glucosamine and chondroitin.',
+    lookFor: 'Common near the top of wet foods — it is mostly water there.',
+    facts: ['Check for onion — a common broth seasoning that is toxic to dogs.'],
+    study: '📚 No dog trial read yet.',
+  }],
+  // ── named fats and meals
+  [/\b(chicken|beef|pork|duck|turkey|lamb) fat\b|\bbeef tallow\b/, NAMED_FAT],
+  [/\b(chicken|turkey|lamb|beef|duck|salmon|fish|herring|menhaden|whitefish|venison|bison|pork|rabbit) meal\b/, NAMED_MEAL],
+  // ── meats & fish (TCVM per lib/scoring-v2.ts ENERGETICS)
+  [/\bduck\b/, meat('duck', 'Protein, iron, B12, zinc and selenium.', 'cooling')],
+  [/\brabbit\b/, meat('rabbit', 'Lean protein, B12 and phosphorus.', 'cooling', ['The lowest-allergen protein — a common choice for sensitive dogs.'])],
+  [/\bpork\b|\bwild boar\b|\bboar\b/, meat('pork', 'Protein, B1 (thiamine) and zinc.', 'cooling')],
+  [/\b(whitefish|white fish|cod|pollock|flounder|hake)\b/, meat('white fish', 'Lean protein and some omega-3.', 'cooling')],
+  [/\bchicken\b/, meat('chicken', 'Protein, B3 (niacin), B6, selenium and phosphorus.', 'warming')],
+  [/\bturkey\b/, meat('turkey', 'Protein, B3 (niacin), B6, selenium and phosphorus.', 'warming')],
+  [/\blamb\b|\bmutton\b/, meat('lamb', 'Protein, B12, zinc, iron and selenium.', 'warming')],
+  [/\bvenison\b/, meat('venison', 'Lean protein, B12, zinc and iron.', 'warming', ['Low-allergen.'])],
+  [/\bgoat\b(?!'?s? milk)/, meat('goat', 'Lean protein.', 'warming')],
+  [/\bbeef\b/, meat('beef', 'Protein, B12, zinc, iron, selenium and creatine.', 'neutral')],
+  [/\bbison\b|\bbuffalo\b/, meat('bison', 'Protein, B12, zinc, iron and selenium.', null)],
+  [/\bsalmon\b/, meat('salmon', 'Omega-3 (EPA/DHA), B12, vitamin D, selenium and iodine.', 'neutral', ['Never feed raw Pacific Northwest salmon or trout — "salmon poisoning" can kill a dog untreated. Cooked or commercial is fine.'])],
+  [/\bsardines?\b/, meat('sardines', 'About 1,400 mg of omega-3 per can, plus protein, calcium (soft bones), vitamin D, selenium and B12.', 'neutral', ['About half a can a day for a big dog (Hershey, 75 lb).', 'Packed in water, no salt added.'])],
+  [/\bherring\b/, meat('herring', 'Omega-3 (EPA/DHA), B12 and vitamin D.', 'neutral')],
+  [/\bmackerel\b/, meat('mackerel', 'Omega-3 (EPA/DHA), B12 and vitamin D.', null)],
+  [/\banchov(y|ies)\b/, meat('anchovy', 'Omega-3 (EPA/DHA).', 'warming')],
+  [/\btrout\b/, meat('trout', 'Omega-3 (EPA/DHA) and protein.', 'warming', ['Never raw from the Pacific Northwest — salmon poisoning risk. Cooked or commercial is fine.'])],
+  [/\bshrimp\b/, meat('shrimp', 'Lean protein.', 'warming')],
+  [/\bquail\b/, meat('quail', 'Lean protein.', 'neutral')],
+  [/\beggs?\b|\begg product\b/, {
+    why: '✅ Egg — a near-perfect protein.',
+    naturalLabel: 'How much',
+    natural: 'About 1 egg a day for a big dog (Hershey, 75 lb).',
+    lookFor: 'Anywhere on the list is a plus.',
+    facts: ['Complete protein, plus biotin, choline (the best source), vitamin D, B12, selenium and lutein.', 'Cook it, or feed the yolk raw — raw egg whites block biotin.', 'Neutral protein (TCVM) — suits most dogs.'],
+    study: TCVM_STUDY,
+  }],
+  // ── gut
+  [/lactobacillus|bifidobacter|bacillus (coagulans|subtilis|licheniformis)|enterococcus faecium|pediococcus|saccharomyces|fermentation product|probiotic/, PROBIOTIC],
+  [/chicory|inulin|fructooligosaccharide|\bfos\b|mannan|\bmos\b|beet pulp|psyllium|larch|arabinogalactan/, PREBIOTIC],
+  [/kefir|goat'?s? milk|yogh?urt/, FERMENTED],
+  // ── fruits & veg (pesticide % = USDA PDP share of samples with any residue; organic skips most)
+  [/blueberr/, produce('Blueberries', 'Antioxidants (anthocyanins), vitamin C, vitamin K, manganese and fiber.', 'Often sprayed: residue on 84% of USDA samples — organic is worth it if you add them yourself.', ['One of the best treats — low in sugar; fresh or frozen.'])],
+  [/cranberr/, produce('Cranberries', 'Vitamin C, antioxidants and proanthocyanidins — urinary-tract support.', 'Lower pesticide residue (39% of USDA samples).')],
+  [/raspberr|blackberr/, produce('Berries', 'Antioxidants (anthocyanins), vitamin C and fiber.', null, ['Purple and dark berries carry anthocyanins — an anti-cancer compound in early research.'])],
+  [/strawberr/, produce('Strawberries', 'Vitamin C and antioxidants.', 'Heavily sprayed: residue on 95% of USDA samples — organic is worth it.')],
+  [/\bapples?\b/, produce('Apples', 'Fiber, vitamin C and quercetin (an antioxidant).', 'Heavily sprayed: residue on 94% of USDA samples — organic is worth it.', ['Remove the core and seeds.'])],
+  [/\bpears?\b/, produce('Pears', 'Fiber and vitamin C.', 'Often sprayed: residue on 92% of USDA samples.')],
+  [/pumpkin(?! seed)/, produce('Pumpkin', 'Soluble fiber, beta-carotene, vitamin C, potassium, zinc and magnesium — great for digestion.', 'Canned pumpkin is low in residue (23% of USDA samples).', ['Helps both diarrhea and constipation.', 'About 1 tsp to 1 Tbsp per meal, by dog size. Plain — never pie filling.'])],
+  [/pumpkin seed/, produce('Pumpkin seeds', 'Zinc, magnesium, manganese and protein.', null, ['Ground, as a sprinkle.'])],
+  [/\bcarrots?\b/, produce('Carrots', 'Beta-carotene, vitamin K, potassium and fiber.', 'Residue on 54% of USDA samples.', ['Dogs make little vitamin A from plant beta-carotene — liver and egg yolk are the real sources.', 'Crunchy and good for teeth.'])],
+  [/sweet potato/, produce('Sweet potato', 'Beta-carotene, vitamin C, B6, potassium, manganese and fiber.', 'Residue on 55% of USDA samples.', ['A starchy carb — it is also scored with the carbs.', 'Dogs make little vitamin A from plant beta-carotene.'])],
+  [/\bspinach\b/, produce('Spinach', 'Iron, vitamin K, folate and magnesium.', 'Heavily sprayed: residue on 95% of USDA samples — organic is worth it.')],
+  [/\bkale\b/, produce('Kale', 'Vitamins K and C, and antioxidants.', 'Heavily sprayed: residue on 94% of USDA samples — organic is worth it.')],
+  [/\bcollard/, produce('Collard greens', 'Vitamins K and C, and fiber.', 'Often sprayed: residue on 84% of USDA samples.')],
+  [/\bbroccoli\b/, produce('Broccoli', 'Vitamins C and K, fiber and sulforaphane — a cancer-protective compound.', 'Residue on 79% of USDA samples.')],
+  [/green beans?/, produce('Green beans', 'Fiber and vitamins.', 'Often sprayed: residue on 83% of USDA samples.')],
+  [/\bcelery\b/, produce('Celery', 'Fiber and water.', 'Often sprayed: residue on 85% of USDA samples.')],
+  [/\b(winter |butternut )?squash\b/, produce('Squash', 'Fiber and beta-carotene.', 'Often sprayed: residue on 82% of USDA samples (winter squash).')],
+  [/\bzucchini\b/, produce('Zucchini', 'Fiber and water.', 'Residue on 73% of USDA samples.')],
+  [/\bcabbage\b/, produce('Cabbage', 'Fiber and vitamin C; purple cabbage adds anthocyanins.', 'Lower residue (25% of USDA samples).', ['Small amounts — raw or lightly cooked.'])],
+  [/\bbananas?\b/, produce('Banana', 'Potassium and fiber.', 'Residue on 74% of USDA samples (peeled).', ['Small amounts — higher in sugar.'])],
+  [/\bpapaya\b/, produce('Papaya', 'Digestive enzyme (papain) and vitamin C.', 'Low residue (18% of USDA samples).')],
+  [/\bcucumber\b/, produce('Cucumber', 'Water and a little fiber.', null)],
+  [/\bparsley\b/, produce('Parsley', 'Vitamins C and K, folate and antioxidants — fresh breath, kidney support.', null)],
+  [/\bdandelion\b/, produce('Dandelion', 'Vitamins A, C and K, iron, calcium and potassium — liver support.', null)],
+  [/\bbeets?\b(?! pulp)/, produce('Beets', 'Fiber, folate and antioxidants.', null)],
+  [/\basparagus\b/, produce('Asparagus', 'Fiber, folate and vitamin K.', null)],
+  [/\bflax/, {
+    why: 'Flaxseed — fiber and plant omega-3 (ALA).',
+    naturalLabel: 'What it gives',
+    natural: 'Fiber, lignans, magnesium and ALA omega-3.',
+    lookFor: "It doesn't count as fish — dogs turn under 10% of ALA into the EPA/DHA they use.",
+    facts: ['A decent ingredient for fiber — just not a fish oil replacement.', 'A flax-based "great omega ratio" can hide very little real omega-3.'],
+    study: '📚 No dog trial read yet.',
+  }],
+  [/\bchia\b/, {
+    why: 'Chia — fiber and plant omega-3 (ALA).',
+    naturalLabel: 'What it gives',
+    natural: 'Fiber, calcium, phosphorus, magnesium and ALA omega-3.',
+    lookFor: "It doesn't count as fish — dogs turn under 10% of ALA into EPA/DHA.",
+    facts: ['Fine for fiber — not a fish oil replacement.'],
+    study: '📚 No dog trial read yet.',
+  }],
+  [/\bturmeric\b/, {
+    why: '✅ Turmeric — anti-inflammatory.',
+    naturalLabel: 'What it gives',
+    natural: 'Curcumin — anti-inflammatory, antioxidant, joint support.',
+    lookFor: 'Usually low on the list — a functional amount.',
+    facts: ['Absorbs better with fat and black pepper ("golden paste").', 'Warming (TCVM) — go easy in a dog that runs hot.'],
+    study: '📚 No dog trial read yet.',
+  }],
+  [/coconut oil/, {
+    why: 'Coconut oil — MCT fat.',
+    naturalLabel: 'What it gives',
+    natural: 'MCTs and lauric acid — antimicrobial, brain fuel.',
+    lookFor: 'Fine as a fat; it is not an omega-3 source.',
+    facts: ['Start small — rich fats too fast cause loose stool.'],
+    study: '📚 No dog trial read yet.',
+  }],
+  [/natural flavou?r/, {
+    why: 'Natural flavor — vague, not harmful.',
+    lookFor: 'Position: N/A. The label doesn\'t say what it is.',
+    facts: ['It can be many things — often from animal parts, for taste.', 'Dr. Judy: MSG can hide under "natural flavors".'],
+    study: NO_TRIAL_JUDY,
+  }],
+];
+
 /** Important GOOD lines get the same treatment (fish oil now; probiotics and mushrooms next). */
 const POSITIVE_RULES: [RegExp, Blueprint][] = [
+  [/^Probiotics listed/, PROBIOTIC],
+  [/^Prebiotic fibre/, PREBIOTIC],
+  [/^Fermented \/ living food/, FERMENTED],
+  [/^Whole fruit & veg/, produce('Whole fruit and veg', 'Fiber, antioxidants and vitamins.', null, ["Dogs don't need produce — it is a nice extra, not a must."])],
   [/oil \(#\d+, above the salt line\)$/, {
     why: 'Real fish oil, in a real amount — EPA/DHA omega-3.',
     natural: FISH_OIL_NATURAL,
@@ -732,6 +948,10 @@ const POSITIVE_RULES: [RegExp, Blueprint][] = [
 ];
 export function positiveBlueprintFor(label: string): Blueprint | undefined {
   for (const [re, b] of POSITIVE_RULES) if (re.test(label)) return b;
+  // Green lines that name an ingredient — "Liver (chicken liver)", "Named animal protein first
+  // (chicken)", "Fish high on the list (salmon, #1)" — use that ingredient's own breakdown.
+  const m = /^(?:Named animal protein first|Fish (?:high on the list|in the first 10|further down)|Heart|Liver|Kidney|Spleen|Pancreas|Tripe|Gizzard|Lung|Brain) \(([^,)]+)/.exec(label);
+  if (m) return guideFor(m[1]);
   return undefined;
 }
 
@@ -764,5 +984,6 @@ export function guideFor(name: string): Blueprint | undefined {
     return b && { ...b, why: '✅ Fish oil — EPA/DHA omega-3. Above the salt line is a real amount.' };
   }
   for (const [re, b] of GUIDE) if (re.test(s)) return b;
+  for (const [re, b] of FOODS) if (re.test(s)) return b;
   return undefined;
 }
