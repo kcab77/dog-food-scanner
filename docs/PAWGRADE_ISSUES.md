@@ -13,7 +13,14 @@ ones) · 📚 one real study (or "No dog trial yet"). Notes live in `lib/scoring
   breaks it down, few side effects, **heal the gut first — it backfired for Hershey**, dose incl. Dr.
   Andrew Jones, start low, sardines) + Roush 2010 (127 dogs). On both the "+5 fish oil" line and the
   "−3 no fish" line. −3 points kept (Kyle didn't change it).
-- [ ] **Next, one at a time:** every vitamin and mineral, then every ingredient — full breakdown each.
+- ✅ **Vitamins & minerals — done 2026-11-30 (11):** sodium selenite · copper / ferrous / zinc / manganese
+  sulfate · manganese, zinc, magnesium, iron (ferric) and copper oxide · menadione. Facts from Kyle's own
+  material, newest first (mineral cheat sheet Aug 23 → Vitamin & Mineral Reference pack Aug 4 → Forms pack
+  June). Contradictions → newest wins (menadione "mechanism only"; sulfates "acceptable"). Outside
+  sources: Dr. Judy's quote; Dirksen & Fieten 2017 (copper, Labradors).
+- [ ] Not scored, so no breakdown yet: synthetic vitamin E (dl-alpha, "half the vitamin"), D3, A, B6 —
+      Kyle to say if they should appear as info lines.
+- [ ] **Next, one at a time:** every ingredient — full breakdown each.
       Suggested order = how many foods each hits: first ingredient not a named meat (175 foods) ·
       sodium selenite (100) · sulfates · peas/lentils · plant protein boosters · corn · cellulose ·
       omega-6 oils · by-products · oxides · unnamed meat · gums · sugar · menadione · fats · BHA…

@@ -159,11 +159,6 @@ const GUM: Blueprint = {
   facts: ['Dr. Judy: may contribute to inflammatory bowel disease.'],
   study: NO_TRIAL_JUDY,
 };
-const SULFATE: Blueprint = {
-  why: 'A middle-grade mineral form.',
-  facts: ['Best: chelated ("proteinate"). Worst: oxide.', 'Each mineral counts on its own.'],
-  study: '📚 No dog trial comparing forms — PawGrade\'s mineral guide.',
-};
 const UNNAMED_FAT: Blueprint = {
   why: 'Fat from an unnamed source.',
   facts: ['Dr. Judy: likely rendered from 4D animals, and often rancid.', 'A named fat (chicken fat) is fine.', 'Lower on the list counts less.'],
@@ -189,12 +184,69 @@ const HARMFUL: Record<string, Blueprint> = {
     ],
     study: '📚 No dog trial comparing selenium forms yet — the differences come from lab and livestock studies.',
   },
-  'copper sulfate': { ...SULFATE, facts: [...SULFATE.facts, 'Copper builds up in the liver — Labs especially.'] },
-  'zinc sulfate': SULFATE, 'ferrous sulfate': SULFATE, 'manganese sulfate': SULFATE,
+  // ── VITAMINS & MINERALS, one by one (2026-11-30). Facts from Kyle's own material, newest first:
+  // docs/MINERAL_FORMS_CHEATSHEET.md (Aug 23) → qa-vitamin-mineral-reference-2026-08-04.json →
+  // qa-vitamins-minerals-forms.json (June). Where they disagree the newest wins (menadione; sulfates
+  // = "acceptable"). Outside sources: Dr. Judy's article quote, Dirksen & Fieten 2017 (copper).
+  'copper sulfate': {
+    why: 'Copper in a middle-grade form — the real worry is how much copper.',
+    facts: [
+      'Sulfate is the middle grade: chelated (proteinate) is best, oxide worst.',
+      'Copper can build up in the liver — Labs, Bedlingtons and Dalmatians are prone.',
+      "There's no AAFCO maximum for copper, so the total amount matters.",
+      'Often no signs until the liver is already damaged.',
+    ],
+    study: '📚 Dirksen & Fieten 2017 (Utrecht review): in Labradors, dietary copper "contributes strongly" to copper liver disease; low-copper diets help.',
+  },
+  'ferrous sulfate': {
+    why: 'Iron in a middle-grade form.',
+    facts: ['Acceptable — iron proteinate is better.', 'Real iron shortage is rare from food — usually fleas, worms or blood loss.', 'Too much iron stresses the liver.'],
+    study: '📚 No dog trial comparing iron forms yet.',
+  },
+  'zinc sulfate': {
+    why: 'Zinc in a middle-grade form.',
+    facts: ['Acceptable — zinc proteinate (chelated) absorbs better.', 'Zinc keeps skin, coat and immunity healthy.', 'Huskies and Malamutes absorb zinc poorly — form matters more for them.'],
+    study: '📚 No dog trial comparing zinc forms yet.',
+  },
+  'manganese sulfate': {
+    why: 'Manganese in a middle-grade form.',
+    facts: ['Acceptable — manganese proteinate is better.', 'Manganese builds bone and powers enzymes.', 'Low risk from food.'],
+    study: '📚 No dog trial comparing manganese forms yet.',
+  },
+  'manganese oxide': {
+    why: "Manganese in its cheapest, least-absorbed form.",
+    facts: ['Oxide is the worst grade — proteinate is best.', '"Manganous oxide" is the same thing.', 'Dogs absorb very little of it.'],
+    study: '📚 No dog trial comparing manganese forms yet.',
+  },
+  'zinc oxide': {
+    why: 'Zinc in its cheapest, least-absorbed form.',
+    facts: ["Your dog may not get the zinc it needs from it.", 'Low zinc shows as crusty skin around the mouth, eyes and paws.', 'Better: zinc proteinate.'],
+    study: '📚 No dog trial comparing zinc forms yet.',
+  },
+  'magnesium oxide': {
+    why: 'Magnesium in its least-absorbed form.',
+    facts: ['Poorly absorbed, and it can upset the stomach.', 'Magnesium runs muscles, nerves and the heart.', 'Better: magnesium proteinate.'],
+    study: '📚 No dog trial comparing magnesium forms yet.',
+  },
+  'iron oxide': {
+    why: 'Iron used as a coloring — not nutrition.',
+    facts: ['Essentially unabsorbable.', 'It makes food look meatier — for you, not your dog.', 'A sign the food was designed for the shelf.'],
+    study: '📚 No dog trial — it is a colorant, not a nutrient.',
+  },
+  'copper oxide': {
+    why: 'Copper in a form dogs barely absorb.',
+    facts: ["AAFCO won't let copper oxide count toward a food's copper minimum.", 'Oxide is the worst grade — copper proteinate is better (watch the total).'],
+    study: '📚 AAFCO feed rules: copper oxide does not count toward the copper requirement.',
+  },
   menadione: {
     why: 'Synthetic vitamin K3.',
-    facts: ['Dr. Judy: "highly toxic in high doses."', 'Natural vitamin K comes from greens and organs.'],
-    study: NO_TRIAL_JUDY,
+    facts: [
+      'Dr. Judy: "highly toxic in high doses."',
+      'Banned from human over-the-counter supplements — still allowed in pet food.',
+      'It depletes glutathione, a key antioxidant. The concern is how it works in the body.',
+      'Dogs get natural vitamin K from greens (K1) and animal foods (K2).',
+    ],
+    study: "📚 No dog study has shown harm at pet-food levels in 50+ years — rated on Dr. Judy's view.",
   },
   'sodium nitrite': {
     why: 'A preservative used for color.',
@@ -295,6 +347,9 @@ const HARMFUL: Record<string, Blueprint> = {
   },
 };
 HARMFUL['onion powder'] = HARMFUL.onion;
+HARMFUL['manganous oxide'] = HARMFUL['manganese oxide'];
+HARMFUL['ferric oxide'] = HARMFUL['iron oxide'];
+HARMFUL['cupric oxide'] = HARMFUL['copper oxide'];
 HARMFUL['garlic powder'] = HARMFUL.garlic;
 HARMFUL['sodium selenate'] = HARMFUL['sodium selenite'];
 HARMFUL['artificial flavour'] = HARMFUL['artificial flavor'];
@@ -321,6 +376,8 @@ export function positiveBlueprintFor(label: string): Blueprint | undefined {
 
 /** The blueprint for one deduction line, or undefined if none fits. */
 export function blueprintFor(label: string): Blueprint | undefined {
+  const ox = /^(.+?) — oxide form$/.exec(label);
+  if (ox && HARMFUL[ox[1].toLowerCase()]) return HARMFUL[ox[1].toLowerCase()];
   for (const [re, b] of RULES) if (re.test(label)) return b;
   // Harmful-list lines look like "term (severity)", "term (severity, #12 — …)" or "term — oxide form".
   const m = /^(.+?) \((mild|moderate|severe|toxic)\b/.exec(label);
