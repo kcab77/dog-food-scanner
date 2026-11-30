@@ -776,6 +776,14 @@ const PROBIOTIC: Blueprint = {
   ],
   study: '📚 Weese 2003 (19 pet foods claiming probiotics): none contained all the organisms on the label.',
 };
+// Kyle, 2026-11-30: a food with no probiotics loses a little. Dose from his blog + the app's card.
+RULES.push([/^No probiotics listed/, {
+  why: 'No probiotics on the label — add your own.',
+  natural: PROBIOTIC.natural,
+  lookFor: 'Look for a multi-strain probiotic: 1–10 billion CFU a day, depending on size and health (at least 1 billion).',
+  facts: PROBIOTIC.facts,
+  study: PROBIOTIC.study,
+}]);
 const PREBIOTIC: Blueprint = {
   why: '✅ Prebiotic fiber — food for the good gut bacteria.',
   natural: 'Pumpkin, larch arabinogalactan, artichoke fiber, dandelion root, chicory root.',

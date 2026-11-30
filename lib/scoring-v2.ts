@@ -125,7 +125,7 @@ const isPulse = (ing: string) => (PULSE.test(ing) || PULSE_FRACTION_RE().test(in
 const PULSE_FRACTION_RE = () => PULSE_FRACTION;
 const PULSE_FRACTION = /\b(pea|lentil|chickpea|bean|fava|faba)s? (protein|fiber|fibre|starch|flour|hulls?)\b/;
 const POTATO = /\b(sweet )?potato(es)?\b/;
-const MARINE_PROTEIN = /\b(salmon|whitefish|herring|sardines?|anchov(y|ies)|mackerel|trout|cod|pollock|tuna|menhaden|catfish|flounder|hake|ocean fish|fish)\b(?!.*\boil\b)/;
+const MARINE_PROTEIN = /\b(salmon|whitefish|whiting|haddock|halibut|pilchards?|sprats?|smelts?|perch|rockfish|redfish|herring|sardines?|anchov(y|ies)|mackerel|trout|cod|pollock|tuna|menhaden|catfish|flounder|hake|ocean fish|fish)\b(?!.*\boil\b)/;
 const MARINE_OIL = /\b(fish|salmon|herring|sardine|anchovy|menhaden|pollock|cod liver|krill|algal|algae|mussel) ?oil\b|\bdha\b|\bgreen[- ]lipped mussel\b|\bkrill\b/;
 const OMEGA6_OIL = /\b(sunflower|safflower|corn|soybean|soy|vegetable|canola|grapeseed|cottonseed) oil\b/;
 const FAT_OR_OIL = /\b(fat|oil|tallow|lard)\b/;
@@ -224,7 +224,7 @@ const ENERGETICS: { re: RegExp; name: string; temp: 'Warming' | 'Neutral' | 'Coo
 
 const CAPS: Record<V2Category, [number, number]> = {
   base: [50, 50], protein: [-15, 15], heart: [-18, 0], omega: [-5, 14], organs: [0, 10],
-  carbs: [-30, 0], gut: [0, 4], produce: [-4, 3],
+  carbs: [-30, 0], gut: [-2, 4], produce: [-4, 3],
   // minerals: standard premix (sulfates + selenite) floored at -6 together; oxides charged on top, hard.
   minerals: [-22, 3],
   additives: [-45, 0], processing: [0, 15],
@@ -295,10 +295,10 @@ export const PROCESSING_LADDER: { method: string; icon: string; heat: string; en
   { method: 'Kibble', icon: '🔥', heat: '250–300°F + pressure', enzymes: 'Virtually none', points: 0, ceiling: 70, note: 'Extruded under high heat and pressure. Vitamins are added back afterwards.' },
 ];
 
-/** v2 scores (before the kibble ceiling) of the 146 kibbles in the products database with a full, complete English label (15+ ingredients, a vitamin/mineral premix) — regenerated 2026-11-28 after the holistic-vet rating pass. Lets a kibble be
+/** v2 scores (before the kibble ceiling) of the 146 kibbles in the products database with a full, complete English label (15+ ingredients, a vitamin/mineral premix) — regenerated 2026-11-30 (probiotic penalty + more fish names). Lets a kibble be
  * judged against other kibble — Kyle: "tell the customer which kibble is better,
  * rather than just knocking kibble." Regenerate when the scorer changes. */
-export const KIBBLE_SCORES = [5,5,5,5,5,5,5,5,5,5,6,7,7,8,12,15,15,16,19,25,26,28,28,29,30,31,31,33,33,33,34,34,34,35,35,36,36,37,37,38,38,38,38,38,39,41,41,42,42,42,42,42,42,42,42,42,42,42,42,42,43,43,43,43,43,43,43,43,43,43,43,43,43,43,44,44,44,44,44,44,45,45,46,46,47,47,47,47,48,48,48,49,50,50,50,50,51,51,51,51,52,52,52,53,54,54,54,55,56,56,56,56,57,57,58,59,59,60,60,61,62,62,63,64,64,64,65,65,65,68,69,69,69,70,72,72,72,73,77,77,79,80,81,86,87,88];
+export const KIBBLE_SCORES = [5,5,5,5,5,5,5,5,5,5,5,5,5,6,10,13,13,14,17,23,24,26,26,27,28,29,29,31,31,31,32,32,32,33,33,34,34,35,36,36,36,36,37,37,38,39,40,40,40,40,40,40,40,40,40,40,40,40,40,41,41,41,41,41,41,41,41,41,41,41,41,41,41,42,42,42,42,42,42,43,43,44,45,45,46,46,46,47,47,47,47,48,48,48,48,49,49,49,50,50,51,52,52,52,53,54,54,54,54,55,55,56,56,56,57,57,57,58,59,60,61,62,62,62,63,64,64,65,65,68,69,69,69,70,70,71,72,72,77,77,78,79,79,86,86,87];
 
 /** % of scored kibbles this one beats, or null if it isn't kibble. */
 /** KIBBLE GRADE (Kyle, 2026-11-29: "we can't give them all a D — do a normal grade and a kibble
@@ -314,9 +314,9 @@ export function kibbleGrade(rank: number | null): { letter: string; label: strin
   return { letter: 'F', label: 'One of the weakest kibbles' };
 }
 
-/** Final scores of every food with a full, readable label in the products database (2026-11-29) —
+/** Final scores of every food with a full, readable label in the products database (regenerated 2026-11-30) —
  * the "overall rank" list. Regenerate when the scorer changes. */
-export const ALL_FOOD_SCORES = [5,5,5,5,5,5,5,5,5,5,5,5,5,6,7,7,8,8,12,14,15,15,15,16,16,16,16,18,19,20,23,23,23,25,25,26,26,26,27,28,28,29,30,31,31,31,32,33,33,33,33,34,34,34,34,35,35,36,36,36,36,36,37,37,38,38,38,38,38,38,39,39,40,41,41,41,41,41,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,45,45,45,45,45,45,46,46,46,47,47,47,47,47,47,48,48,48,48,48,49,49,49,50,50,50,50,50,50,50,50,50,50,51,51,51,51,51,51,52,52,52,52,52,52,52,52,52,52,53,53,53,53,53,54,54,54,54,54,54,54,54,55,55,55,55,55,55,56,56,56,56,56,56,56,56,57,58,58,58,58,58,58,58,59,59,59,59,59,59,59,60,61,61,61,62,62,62,63,63,63,63,63,63,64,64,64,65,65,67,71,73,74,75,76,77,80,81,83,83,85,93,95,97,100];
+export const ALL_FOOD_SCORES = [5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,6,8,10,12,13,13,14,14,14,14,15,17,18,18,21,21,21,23,23,24,24,24,25,26,26,27,28,29,29,29,30,31,31,31,31,32,32,32,32,33,33,34,34,34,34,34,35,36,36,36,36,36,37,37,37,38,38,39,39,39,39,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,43,43,43,44,44,45,45,45,45,45,45,46,46,46,46,46,47,47,47,47,47,47,48,48,48,48,48,49,49,49,49,49,49,50,50,50,50,51,51,51,51,51,51,52,52,52,52,52,52,52,52,52,52,52,52,53,53,53,53,53,53,54,54,54,54,54,54,55,55,55,55,56,56,56,56,56,56,56,57,57,58,58,58,58,58,58,58,58,58,58,59,59,59,60,61,61,61,61,61,61,62,62,62,62,63,63,64,64,64,65,66,71,71,73,74,75,78,79,81,83,84,85,91,93,95,100];
 
 /** POWER RANKING (Kyle, 2026-11-29: "a legit rank system… like the NFL power rankings").
  * "#12 of 146" — 1 + how many scored foods beat it (ties share a rank). */
@@ -722,6 +722,9 @@ export function scoreFoodV2(
   // 6. GUT ────────────────────────────────────────────────────
   if (list.some((i) => PROBIOTIC.test(i))) add('gut', '🦠', 'Probiotics listed', 2,
     "I'd personally recommend a probiotic. Long-term benefits in dogs aren't proven, and lab tests have found pet foods often don't contain what the label claims (Weese 2003) — a separate, activated probiotic is more reliable.", 'Gut');
+  // Kyle, 2026-11-30: "each food should have … probiotics or it should get a little penalty."
+  // Kefir, goat's milk, yogurt and green tripe are natural probiotic sources — no penalty.
+  else if (!list.some((i) => FERMENTED.test(i))) add('gut', '🦠', 'No probiotics listed', -2, 'No probiotics on the label. Easy fix: add your own multi-strain probiotic.', 'Gut');
   if (list.some((i, idx) => counts(idx) && PREBIOTIC.test(i))) add('gut', '🦠', 'Prebiotic fibre', 1, 'Feeds the good gut bacteria.', 'Gut');
   if (list.some((i, idx) => counts(idx) && FERMENTED.test(i))) add('gut', '🦠', 'Fermented / living food', 1, undefined, 'Gut');
 
