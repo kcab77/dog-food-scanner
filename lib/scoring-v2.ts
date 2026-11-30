@@ -38,7 +38,7 @@
  *    site 2026-11-20) — kept as her attributed view.
  */
 
-import { blueprintFor } from './scoring-v2-notes';
+import { blueprintFor, positiveBlueprintFor } from './scoring-v2-notes';
 
 export type Harmful = { term: string; reason: string; severity: string };
 
@@ -905,8 +905,8 @@ export function scoreFoodV2(
   // The same note on several lines (four sulfates, two gums) shows its bullets + study once.
   const shownBlueprints = new Set<string>();
   for (const l of [...lines].sort((a, b) => a.value - b.value)) {
-    if (l.value >= 0) continue;
-    const b = blueprintFor(l.label);
+    if (l.value === 0) continue;
+    const b = l.value < 0 ? blueprintFor(l.label) : positiveBlueprintFor(l.label);
     if (!b) continue;
     if (!l.why) l.why = b.why;
     const key = `${b.why}|${b.facts[0] ?? b.study}`;

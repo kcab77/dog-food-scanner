@@ -19,6 +19,26 @@ export type Blueprint = { why: string; facts: string[]; study: string };
 const NO_TRIAL_JUDY = "📚 No dog trial yet — rated on Dr. Judy Morgan's view.";
 const PENTOBARBITAL = "📚 FDA 2018: a euthanasia drug turned up in Gravy Train and Kibbles 'n Bits — from rendered fat. 107 million cans recalled.";
 
+/** FISH OIL — an "important" ingredient, so up to 10 bullets (Kyle, 2026-11-29: "for important
+ * stuff like fish oil and probiotics and mushrooms I want like 10 bullet points"). Facts are Kyle's
+ * own (FISH_OIL_TOPIC in app/index.tsx, his notebook + Dr. Judy) and the dose table; the study is
+ * Roush 2010 (PMID 20043800, abstract read 2026-11-29). */
+const FISH_OIL_FACTS = [
+  'Target omega-6:3 ratio: 5:1 or lower.',
+  'Most kibble runs 15:1 to 30:1 — Dr. Judy: fish oil is especially good for kibble dogs.',
+  'EPA and DHA calm inflammation — joints, skin, brain and heart.',
+  'Flax and chia are plant omega-3 — dogs convert under 10% of it.',
+  "Omega-3 breaks down in kibble's heat and on the shelf.",
+  'Few side effects — mostly loose stools.',
+  // Kyle, 2026-11-29 (trusted — his own dog): "if the gut isn't healed properly it could do the
+  // opposite of help, like it did with Hershey. So make sure the gut is healed first."
+  "Heal the gut first. If it isn't healed, fish oil can do the opposite of helping — it did for Hershey.",
+  'Dose: about 1,000 mg per 20 lb a day. Dr. Andrew Jones uses 1,000 mg per 10 lb for joint pain.',
+  'Start low, with a meal, and build up over 2–4 weeks. It takes 6–8 weeks to build into the cells.',
+  'Sardines in water are the best-value source — low mercury.',
+];
+const FISH_OIL_STUDY = "📚 Roush 2010 (randomized, 127 arthritic dogs, 18 vet clinics): on an omega-3-heavy food (ratio cut 34-fold), dogs rose and played better by 6 weeks and walked better by 12. Some authors from Hill's.";
+
 /** Rules, matched on the line's label. First match wins. */
 const RULES: [RegExp, Blueprint][] = [
   [/^First ingredient isn't a named animal protein/, {
@@ -52,9 +72,9 @@ const RULES: [RegExp, Blueprint][] = [
     study: '📚 Smith 2021 (18 diets): peas had the strongest link to DCM-diet compounds. Not a feeding trial.',
   }],
   [/^No meaningful fish or fish oil/, {
-    why: 'No real fish or fish oil — no EPA/DHA omega-3.',
-    facts: ['EPA/DHA calm inflammation — skin, joints, heart.', 'Plant omega-3 (flax) barely converts in dogs.', 'Easy fix: sardines or fish oil.'],
-    study: '📚 Roush 2010 (randomized, 38 arthritic dogs): on fish-oil food, 82% walked better vs 38%. Some authors from Hill\'s.',
+    why: 'No real fish or fish oil — no EPA/DHA omega-3. Easy fix: sardines or fish oil.',
+    facts: FISH_OIL_FACTS,
+    study: FISH_OIL_STUDY,
   }],
   [/^Omega-6 heavy oil high up/, {
     why: 'Seed oils push omega-6 up, which drives inflammation.',
@@ -276,6 +296,19 @@ const BY_SEVERITY: Record<string, Blueprint> = {
   severe: { why: 'A real concern — avoid if you can.', facts: [], study: '📚 No dog trial found yet.' },
   toxic: { why: 'Toxic to dogs.', facts: [], study: '📚 No dog trial found yet.' },
 };
+
+/** Important GOOD lines get the same treatment (fish oil now; probiotics and mushrooms next). */
+const POSITIVE_RULES: [RegExp, Blueprint][] = [
+  [/oil \(#\d+, above the salt line\)$/, {
+    why: 'Real fish oil, in a real amount — EPA/DHA omega-3.',
+    facts: FISH_OIL_FACTS,
+    study: FISH_OIL_STUDY,
+  }],
+];
+export function positiveBlueprintFor(label: string): Blueprint | undefined {
+  for (const [re, b] of POSITIVE_RULES) if (re.test(label)) return b;
+  return undefined;
+}
 
 /** The blueprint for one deduction line, or undefined if none fits. */
 export function blueprintFor(label: string): Blueprint | undefined {

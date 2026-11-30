@@ -6,6 +6,20 @@ Kyle's running list of what's wrong with the app. Add to it as things come up; m
 **Last updated:** 2026-11-27 · **Live on the App Store: 1.9.2 (66).** 1.9.3 (67) and 1.9.4 (68–71) on
 TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was refused (see below).
 
+## 🧾 Ingredient-by-ingredient breakdown (Kyle's plan, 2026-11-29)
+Format = the deduction blueprint (CLAUDE.md): points · short why · 2–3 facts (up to 10 for important
+ones) · 📚 one real study (or "No dog trial yet"). Notes live in `lib/scoring-v2-notes.ts`.
+- ✅ **Fish oil — done 2026-11-29.** 10 bullets (5:1 target, kibble 15–30:1, EPA/DHA, flax <10%, heat
+  breaks it down, few side effects, **heal the gut first — it backfired for Hershey**, dose incl. Dr.
+  Andrew Jones, start low, sardines) + Roush 2010 (127 dogs). On both the "+5 fish oil" line and the
+  "−3 no fish" line. −3 points kept (Kyle didn't change it).
+- [ ] **Next, one at a time:** every vitamin and mineral, then every ingredient — full breakdown each.
+      Suggested order = how many foods each hits: first ingredient not a named meat (175 foods) ·
+      sodium selenite (100) · sulfates · peas/lentils · plant protein boosters · corn · cellulose ·
+      omega-6 oils · by-products · oxides · unnamed meat · gums · sugar · menadione · fats · BHA…
+- [ ] **Important ones get ~10 bullets:** fish oil ✅ · probiotics · mushrooms.
+- [ ] **Then: a "heal the gut / fix your dog" guide** (Kyle: gut first — then fish oil etc.).
+
 ## ▶️ Pick up here (left off 2026-11-27, night)
 1. **Upload build 72 to TestFlight.** Apple rejected the upload key saved in Expo twice ("rejected
    the API authentication credentials") — probably revoked in Users and Access → Integrations on

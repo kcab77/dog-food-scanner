@@ -7654,6 +7654,8 @@ const FISH_OIL_TOPIC: QuickTopicData = {
       items: [
         { title: "🐢 Start low, build slow", text: "Start with a drop, or a quarter to half the dose, and build up to the full serving over 2–4 weeks. Adding rich oils too fast can cause soft stool or bad diarrhea — that means you went too fast, not that your dog can't take fish oil." },
         { title: "🍳 Always with a fatty meal", text: "Omega-3 is fat-soluble. On an empty stomach you waste part of what you paid for." },
+        // Kyle 2026-11-29 (trusted — Hershey's own experience).
+        { title: "🩹 Heal the gut first", text: "Side effects are few — mostly loose stools. But if the gut isn't healed, fish oil can do the opposite of helping. It did for Hershey. Get the gut right first, then add fish oil." },
         { title: "🦐 Krill: half the dose", text: "Krill absorbs better, so it takes about 500 mg per 20 lb, vs 1,000 mg for fish oil." },
         { title: "🥫 Sardines: the best value", text: "Small fish, low in mercury, plus protein and calcium. Packed in water, no salt added." },
       ],
