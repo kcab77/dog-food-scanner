@@ -32,8 +32,14 @@ TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was ref
     green beans, cabbage, banana, papaya (papain) — short "what it gives" lines. Everything else came from
     the app's nutrient tables, Kyle's packs, USDA pesticide data and the verified studies.
 14. **Turkey is "warming"** in the TCVM list (an open decision from Nov 20 — some sources say cooling).
-15. **Grains & starches still to do:** rice, brown rice, brewers rice, oats, barley, wheat, sorghum,
-    millet, quinoa, potato, tapioca — plus anything else that comes up "missing" in the next test.
+15. ✅ Grains & starches done (batch 3, 2026-11-30) — plus oils, natural preservatives, glucosamine /
+    chondroitin / green-lipped mussel (Kampa 2023), enzymes, yeast, amino acids, EU category names.
+16. **More facts from OUTSIDE Kyle's material (batch 3):** tapioca "almost pure starch"; citric acid &
+    lactic acid "harmless at food levels"; L-lysine "tops up plant-heavy protein"; tomato pomace (fiber,
+    lycopene); yucca "mostly for stool odor"; rice bran, alfalfa, miscanthus grass, tryptophan basics; "in a
+    food the glucosamine amount is usually small"; EU labeling rules allow category names.
+17. **Non-English labels** (Norwegian, French, German open-data rows) make up most of what's still
+    unmatched — "mineraler", "korn", "céréales", "Bierhefe"… Only matters if non-English scans come in.
 
 ## 🔢 Wrong "safe range" numbers — found + fixed 2026-11-30
 - **Cause:** a "Safe Daily Range (Dog)" column of unknown origin, in per-kg-of-BODY-WEIGHT units, copied

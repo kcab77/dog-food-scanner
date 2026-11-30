@@ -593,7 +593,7 @@ const GUIDE: [RegExp, Blueprint][] = [
     facts: ['The "dl-" is a 50/50 mirror-image mix — dogs use only half.', 'One letter, half the vitamin.', 'The more fish oil, the more vitamin E is needed.'],
     study: '📚 No dog trial needed — it comes down to the chemistry of the dl- form.',
   }],
-  [/mixed tocopherol|d-alpha[- ]tocopher|vitamin e\b/, {
+  [/mixed tocopherol|d-alpha[- ]tocopher|\btocopherols?\b|vitamin e\b/, {
     why: 'Vitamin E — protects fats from going rancid.',
     natural: 'Ground sunflower seeds, hemp seeds, spinach, or a natural vitamin E supplement.',
     lookFor: 'Position: N/A. "Mixed tocopherols" as the preservative is a good sign ✅.',
@@ -684,7 +684,7 @@ const GUIDE: [RegExp, Blueprint][] = [
     facts: ['Concentrated in heart muscle, like taurine.', 'Low-meat diets can run short.'],
     study: '📚 No dog trial read yet.',
   }],
-  [/calcium carbonate|eggshell/, {
+  [/calcium carbonate|calcium sulfate|eggshell/, {
     why: 'Calcium — needed for bones and teeth.',
     natural: 'Raw meaty bones (raw only), ground eggshell (about ½ tsp per lb of food), or sardines.',
     lookFor: 'Position: N/A. Calcium carbonate is a normal source.',
@@ -932,6 +932,204 @@ const FOODS: [RegExp, Blueprint][] = [
   }],
 ];
 
+/** ── GRAINS · OILS · PRESERVATIVES · SUPPLEMENTS · AMINO ACIDS · YEAST · OTHERS (2026-11-30, batch 3 —
+ * the most common names still missing a breakdown across the 321 database foods). Kyle's material first:
+ * the app's harmful-list notes (brewers rice, grain fragments, yeast culture, soybean meal, dl-methionine),
+ * qa-joints-research (Kampa 2023, McCarthy 2007), qa-gut-probiotics (enzymes), qa-lipomas-holistic (green
+ * tea), qa-evidence-topics batch 2 (yucca), Dr. Judy's 2017 article (brewers rice, glycerin, oils). */
+const GRAIN_LOOK = 'Carbs belong no higher than #3–4: #1 costs 6, #2 costs 4, #3 costs 3, #4 costs 1. Whole grains count half.';
+const GRAIN_SWAP = 'Less starch overall. If there is a grain, oats are the least sprayed.';
+const ZHAO = '📚 Zhao 2018 (Cornell): glyphosate in all 18 pet foods tested, most in high-fiber ones. Not yet studied in dogs.';
+const grain = (name: string, whole: boolean, spray: string | null, extra: string[] = [], study: string = ZHAO): Blueprint => ({
+  why: `${name} — a carb${whole ? ' (whole grain — gentler, counts half)' : ''}.`,
+  naturalLabel: 'Better swap',
+  natural: GRAIN_SWAP,
+  lookFor: GRAIN_LOOK,
+  facts: ['Kibble needs 30–40% starch to hold its shape — dogs have no carb requirement.', ...extra, ...(spray ? [spray] : [])],
+  study,
+});
+const SEED_OIL: Blueprint = {
+  why: 'Seed oil — heavy in omega-6.',
+  naturalLabel: 'Better swap',
+  natural: 'A named animal fat (chicken fat) or fish oil.',
+  lookFor: 'In the top 10 it costs points (−3).',
+  facts: ['Dr. Judy: canola and vegetable oils "can cause inflammation", and many come from GMO crops.', 'Target omega-6:3 is 5:1 or lower — most kibble runs 15–30:1.'],
+  study: NO_TRIAL_JUDY,
+};
+const JOINT: Blueprint = {
+  why: 'Glucosamine / chondroitin — joint support, with mixed evidence.',
+  natural: 'Bone broth, chicken feet and cartilage. Green-lipped mussel carries both naturally.',
+  lookFor: 'In a food the amount is usually small — a separate supplement is the real dose.',
+  facts: ['Very safe — give it 60–90 days to judge.', 'On objective tests, omega-3s and green-lipped mussel look stronger.', 'UC-II collagen beat glucosamine + chondroitin in a 90-day trial.'],
+  study: '📚 Kampa 2023 (75 dogs with hip arthritis, force plate): glucosamine/chondroitin did no better than placebo; green-lipped mussel extract did about as well as carprofen.',
+};
+const ENZYMES: Blueprint = {
+  why: '✅ Digestive enzymes.',
+  natural: 'Raw and freeze-dried food keep most of their natural enzymes; sprouted seeds and green tripe carry live ones.',
+  lookFor: 'Position: N/A. Often listed as a "fermentation extract" (Trichoderma, Aspergillus) or protease, amylase, lipase, papain, bromelain.',
+  facts: ['Cooking destroys the natural enzymes in food — added enzymes replace some of them.', 'On a cooked diet, daily enzymes help — needing them is about the food format, not a sick gut.', 'Warm dogs: bromelain can aggravate them — canine herbalist Rita Hogan.'],
+  study: '📚 No dog trial read yet.',
+};
+const UNNAMED_CATEGORY: Blueprint = {
+  why: "An unnamed category — the label doesn't say what's in it.",
+  naturalLabel: 'Better swap',
+  natural: 'A food that names each ingredient — "chicken", "rice", "chicken fat".',
+  lookFor: 'Named ingredients are what you want; category names hide the details.',
+  facts: ['European labels may group ingredients into categories like "cereals" or "meat and animal derivatives".', 'The recipe can change between batches without the label changing.'],
+  study: '📚 EU labeling rules allow category names — no dog trial.',
+};
+const NATURAL_PRESERVATIVE = (name: string, extra: string[]): Blueprint => ({
+  why: `✅ ${name} — a natural preservative.`,
+  lookFor: 'Position: N/A — preservatives are always low. Natural ones instead of BHA, BHT or ethoxyquin are a good sign.',
+  facts: extra,
+  study: '📚 No dog trial read yet.',
+});
+const BATCH3: [RegExp, Blueprint][] = [
+  [/\bbrewers?'? (dried )?yeast\b/, {
+    why: "✅ Brewer's yeast — a whole-food source of B vitamins.",
+    lookFor: 'Any position.',
+    facts: ['Not the same as "yeast culture" or "hydrolyzed yeast", which are flavorings.', "Dr. Andrew Jones uses brewer's yeast with garlic for fleas."],
+    study: '📚 No dog trial read yet.',
+  }],
+  [/\b(dried |autolyzed |hydrolyzed )?yeast( culture| extract)?\b/, {
+    why: 'Yeast used as flavoring.',
+    naturalLabel: 'Better swap',
+    natural: 'Real meat for flavor.',
+    lookFor: 'Position: N/A.',
+    facts: ['Yeast culture and hydrolyzed yeast are cheap flavor enhancers — the same job as animal digest.', 'Dr. Judy: MSG can hide as autolyzed yeast.'],
+    study: NO_TRIAL_JUDY,
+  }],
+  [/brewers? rice/, grain('Brewers rice', false, 'Rice: weed killer on 96% of US fields; residue in 58% of samples.', ["Broken rice pieces too small to sell for people — calories with little fiber or nutrients.", 'Dr. Judy: "a poor quality ingredient" next to whole or brown rice.'])],
+  [/brown rice/, grain('Brown rice', true, 'Rice: weed killer on 96% of US fields; residue in 58% of samples.')],
+  [/\brice\b(?! bran)/, grain('Rice', false, 'Rice: weed killer on 96% of US fields; residue in 58% of samples.')],
+  [/\boat(s|meal| groats| flour)?\b/, grain('Oats', true, 'Oats are the least-sprayed grain: weed killer on about a third of US fields.')],
+  [/\bbarley\b/, grain('Barley', true, 'Barley: weed killer on 84% of US fields.', ['"Pearled" barley has its outer bran removed — less whole than plain barley.'])],
+  [/\bwheat\b/, grain('Wheat', false, 'Wheat: weed killer on 60–92% of US fields; residue in 72% of flour samples.', ['Dr. Judy lists gluten as harmful — a binder and common allergen.'])],
+  [/\bmillet\b/, grain('Millet', true, null, ['No US pesticide survey for millet.'])],
+  [/\bquinoa\b/, grain('Quinoa', true, null, ['No US pesticide survey for quinoa.'])],
+  [/\bsorghum\b/, grain('Sorghum', true, 'Sorghum: weed killer on 81% of US fields.', ['Treated as neutral in the score for now — Dr. Judy\'s view is being looked into.'])],
+  [/\btapioca\b|\bcassava\b/, grain('Tapioca', false, null, ['Almost pure starch — very little protein or fiber.', 'No US pesticide survey for tapioca.'], '📚 No dog trial — a label-order rule.')],
+  [/\b(white |russet )?potato(es)?\b(?! protein)/, grain('Potato', false, 'Potatoes: the most-sprayed crop; residue in 93% of samples — organic skips most of it.', ['FDA: peas, lentils or potatoes as main ingredients were the pattern in reported DCM diets.'], '📚 USDA Pesticide Data Program; FDA 2019 DCM investigation.')],
+  [/\b(sunflower|safflower|canola|soybean|soy|corn|vegetable|grapeseed|cottonseed) oil\b/, SEED_OIL],
+  [/glucosamine|chondroitin/, JOINT],
+  [/green[- ]lipped mussel|perna canaliculus/, {
+    why: '✅ Green-lipped mussel — joint support with real evidence.',
+    natural: 'Whole powder carries glucosamine, chondroitin and trace minerals; extracts are more concentrated.',
+    lookFor: 'Any position — a functional amount.',
+    facts: ['Unique omega-3 (ETA) not found in fish oil.', 'A systematic review found a moderate amount of evidence for real benefit in arthritic dogs.'],
+    study: '📚 Kampa 2023 (75 dogs with hip arthritis): green-lipped mussel extract improved weight-bearing about as well as carprofen.',
+  }],
+  [/yucca/, {
+    why: 'Yucca extract — mostly for stool odor.',
+    lookFor: 'Position: N/A — a small functional amount.',
+    facts: ['Early evidence only — no dog clinical trials for joints yet.'],
+    study: '📚 No dog trial yet.',
+  }],
+  [/fermentation (extract|solubles)|trichoderma|aspergillus|protease|amylase|lipase|papain|bromelain/, ENZYMES],
+  [/rosemary/, NATURAL_PRESERVATIVE('Rosemary extract', ['A natural antioxidant that keeps fats from going rancid.', 'Usually paired with mixed tocopherols.'])],
+  [/citric acid/, NATURAL_PRESERVATIVE('Citric acid', ['Also used to adjust acidity. Harmless at food levels.'])],
+  [/green tea/, {
+    why: '✅ Green tea extract — a natural antioxidant.',
+    lookFor: 'Position: N/A.',
+    facts: ['Holistic lipoma protocols use 50 mg per 10 lb a day as a concentrated extract — brewed tea is not the same.'],
+    study: '📚 No dog trial read yet.',
+  }],
+  [/lactic acid/, NATURAL_PRESERVATIVE('Lactic acid', ['Used to adjust acidity and help preserve. Harmless at food levels.'])],
+  [/dl-?methionine|\bmethionine\b/, {
+    why: 'DL-methionine — an added amino acid; fine.',
+    lookFor: 'Position: N/A.',
+    facts: ['Meets the methionine requirement; some foods use it to acidify urine.', 'Dogs use the L-form and convert the D-form.'],
+    study: '📚 No evidence of harm at label levels — a standard feed additive.',
+  }],
+  [/\bl-?lysine\b|\blysine\b/, {
+    why: 'L-lysine — an added amino acid; fine.',
+    lookFor: 'Position: N/A.',
+    facts: ['Often added to top up plant-heavy protein, which runs low in lysine.'],
+    study: '📚 No dog trial needed — a standard amino acid.',
+  }],
+  [/tomato pomace/, {
+    why: 'Tomato pomace — leftover skins and seeds, used for fiber.',
+    lookFor: 'Higher on the list means more filler.',
+    facts: ['A cheap by-product fiber.', 'It carries some lycopene, an antioxidant.'],
+    study: '📚 No dog trial read yet.',
+  }],
+  [/glycerin|glycerol/, {
+    why: 'Glycerin — keeps food moist.',
+    lookFor: '"Vegetable glycerin" is the one to look for.',
+    facts: ['Dr. Judy: unless it says vegetable glycerin, it may come from biodiesel waste — always question it.'],
+    study: NO_TRIAL_JUDY,
+  }],
+  [/beta[- ]?carotene/, {
+    why: 'Beta-carotene — an antioxidant, not real vitamin A for dogs.',
+    natural: 'Liver and egg yolk are the real vitamin A sources for dogs.',
+    lookFor: 'Position: N/A.',
+    facts: ['Dogs make little vitamin A from plant beta-carotene.'],
+    study: AAFCO_STUDY,
+  }],
+  [/^water$|water sufficient for processing/, {
+    why: 'Water — normal in wet food.',
+    lookFor: 'In wet food it is often #1. The meats listed after it count for less than they look.',
+    facts: ['Wet food is closer to what dogs evolved on — prey is about 75% water.', 'Kibble is only 6–8% water.'],
+    study: '📚 No dog trial needed.',
+  }],
+  [/^(cereals?|meat and animal derivatives|derivatives of vegetable origin|oils and fats|vegetable protein extracts?|fish and fish derivatives|various sugars|grain fragments|vegetables|minerals)$/, UNNAMED_CATEGORY],
+  [/magnesium sulfate/, {
+    why: 'Magnesium in a middle-grade form.',
+    natural: SRC.magnesium,
+    lookFor: LABEL_MINERAL('"magnesium proteinate"', 'magnesium sulfate', 'magnesium oxide'),
+    facts: ['Acceptable — proteinate is better, oxide is worst.', 'Magnesium runs muscles, nerves and the heart.'],
+    study: "📚 No dog trial comparing magnesium forms yet.",
+  }],
+  [/sorbic acid|potassium sorbate|calcium propionate/, {
+    why: 'A synthetic mold inhibitor — a minor concern.',
+    naturalLabel: 'Better swap',
+    natural: 'Mixed tocopherols or rosemary extract.',
+    lookFor: 'Position: N/A. Common in soft, semi-moist foods and treats.',
+    facts: ['Keeps mold from growing in moist foods.', 'Lab (test-tube) studies raised DNA questions; no harm shown in dogs.'],
+    study: '📚 Lab studies only — no dog trial.',
+  }],
+  [/rice bran/, grain('Rice bran', true, 'Rice: weed killer on 96% of US fields; residue in 58% of samples.', ['The outer layer of rice — fiber and some fat.'])],
+  [/miscanthus|grass fib/, {
+    why: 'Grass fiber — a cheap filler.',
+    naturalLabel: 'Better swap',
+    natural: 'Plain canned pumpkin, chicory root or beet pulp — fibers that feed gut bacteria.',
+    lookFor: 'Higher on the list means more filler. Common in "healthy weight" formulas.',
+    facts: ["Bulk with almost no nutrition — it doesn't feed the gut."],
+    study: '📚 No dog trial read yet.',
+  }],
+  [/alfalfa/, {
+    why: 'Alfalfa — plant fiber with some vitamins.',
+    lookFor: 'Higher on the list means more plant filler.',
+    facts: ['A minor ingredient — fine in small amounts.'],
+    study: '📚 No dog trial read yet.',
+  }],
+  [/\btomato(es)?\b(?! pomace)/, produce('Tomatoes', 'Lycopene and vitamin C.', null, ['Ripe tomato only — the green stems and leaves are toxic to dogs.'])],
+  [/montmorillonite|bentonite|\bclay\b/, {
+    why: 'Clay — a binder.',
+    lookFor: 'Position: N/A — a small amount.',
+    facts: ['Used to hold kibble together; it can also bind mold toxins.'],
+    study: '📚 No dog trial read yet.',
+  }],
+  [/cobalt/, {
+    why: 'Cobalt — a trace mineral; fine at food levels.',
+    lookFor: 'Position: N/A — minerals sit after salt.',
+    facts: ['A small part of the mineral mix.'],
+    study: AAFCO_STUDY,
+  }],
+  [/sodium phosphate/, {
+    why: 'Sodium phosphate — a phosphorus and sodium source.',
+    lookFor: 'Position: N/A.',
+    facts: ['A normal mineral source. (Different from the phosphate additives Dr. Judy lists — hexametaphosphate and tripolyphosphate.)'],
+    study: AAFCO_STUDY,
+  }],
+  [/tryptophan/, {
+    why: 'L-tryptophan — an added amino acid.',
+    lookFor: 'Position: N/A.',
+    facts: ['A building block of serotonin — sometimes added for calm.', 'Fine at food levels.'],
+    study: '📚 No dog trial needed — a standard amino acid.',
+  }],
+];
+
 /** Important GOOD lines get the same treatment (fish oil now; probiotics and mushrooms next). */
 const POSITIVE_RULES: [RegExp, Blueprint][] = [
   [/^Probiotics listed/, PROBIOTIC],
@@ -976,8 +1174,11 @@ export function guideFor(name: string): Blueprint | undefined {
   const hit = Object.keys(HARMFUL).filter((k) => s.includes(k)).sort((a, b) => b.length - a.length)[0];
   if (hit) return HARMFUL[hit];
   if (/\bby[- ]?products?\b/.test(s)) return blueprintFor('By-products:');
+  if (/\bbha\b|butylated hydroxyanisole/.test(s)) return blueprintFor('BHA (preservative)');
+  if (/caramel colou?r/.test(s)) return blueprintFor('Caramel color');
+  if (/\b(red|yellow|blue|green) ?(no\.? ?)?\d+\b|artificial colou?rs?|titanium dioxide|fd&c/.test(s)) return blueprintFor('Artificial color');
   if (/\b(corn|maize)\b/.test(s) && !/\b(gluten|syrup|oil|protein)\b/.test(s)) return blueprintFor('Corn:');
-  if (/\b(corn gluten|pea protein|potato protein|soy protein|rice protein|wheat gluten)\b/.test(s)) return blueprintFor('Plant protein booster');
+  if (/\b(corn gluten|pea protein|potato protein|soy protein|rice protein|wheat gluten|soybean meal|canola meal|soy flour)\b/.test(s)) return blueprintFor('Plant protein booster');
   if (/\b(peas?|lentils?|chick ?peas?|garbanzo|fava|faba)\b/.test(s)) return blueprintFor('Peas/lentils in the top 5');
   if (/\b(fish|salmon|herring|sardine|anchovy|menhaden|pollock|krill|algal) oil\b|cod liver oil/.test(s)) {
     const b = positiveBlueprintFor('fish oil (#1, above the salt line)');
@@ -985,5 +1186,6 @@ export function guideFor(name: string): Blueprint | undefined {
   }
   for (const [re, b] of GUIDE) if (re.test(s)) return b;
   for (const [re, b] of FOODS) if (re.test(s)) return b;
+  for (const [re, b] of BATCH3) if (re.test(s)) return b;
   return undefined;
 }
