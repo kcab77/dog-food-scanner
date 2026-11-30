@@ -606,7 +606,10 @@ export function scoreFoodV2(
     const base = [6, 4, 3, 1, 0][idx];
     if (!base) return;
     const pts = WHOLE_GRAIN.test(ing) ? Math.ceil(base / 2) : base;
-    add('carbs', '🌾', `${ing} (#${idx + 1})`, -pts, WHOLE_GRAIN.test(ing) ? 'Whole grain — gentler than refined starch, counted at half.' : idx === 0 ? 'A starch is the biggest ingredient.' : undefined);
+    // Why, in words (Kyle, 2026-11-29: "explain why the rice and barley are bad").
+    const rankWord = ['the biggest', 'the 2nd-biggest', 'the 3rd-biggest', 'the 4th-biggest'][idx];
+    const why = `A carb is ${rankWord} ingredient by weight. Dogs have no dietary need for carbs, and a starch this high leaves less room for meat — carbs belong no higher than the 3rd–4th ingredient, and the higher they sit, the more it costs. Grains are also where pet-food pesticide residue concentrates — see the pesticide note.`;
+    add('carbs', '🌾', `${ing} (#${idx + 1})`, -pts, WHOLE_GRAIN.test(ing) ? `${why} Whole grain, so it counts half — gentler than refined starch.` : why);
   });
   for (const b of ['rice', 'corn', 'wheat', 'potato', 'oat', 'barley', 'pea']) {
     const c = top(10).filter((i) => new RegExp(`\\b${b}`).test(i)).length;
@@ -784,7 +787,9 @@ export function scoreFoodV2(
     const organic = /organic/.test(ing);
     const pts = pc.name === 'Potatoes' && !organic ? -1 : 0;
     add('carbs', '🧪', `Pesticides — ${pc.name}${organic ? ' (organic)' : ''}`, pts,
-      (organic ? 'Organic rules ban most synthetic pesticides, including glyphosate. ' : '') + pc.data + ' (USDA / FDA / CFIA data.)');
+      (organic ? 'Organic rules ban most synthetic pesticides, including glyphosate. ' : '') + pc.data + ' (USDA / FDA / CFIA data.)' +
+      // Dr. Judy Morgan, "Glyphosate: What is it and Why should I care?" (drjudymorgan.com, 15 Mar 2019), read 2026-11-29.
+      (organic ? '' : " Dr. Judy Morgan: Cornell tested 18 pet foods and found glyphosate (the most-used weed killer) in all of them, and \"pet foods higher in grains topped the list\" — \"for pets eating the same product day in and day out, chronic exposure to this chemical can have deleterious effects on kidney, liver, and reproductive function.\" She recommends fresh, organic, non-GMO food whenever possible."));
   });
 
   if (proc0 === 'Kibble' || proc0 === 'Kibble with raw pieces') {
