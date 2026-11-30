@@ -7346,9 +7346,23 @@ function V2SimpleRow({ line, tone }: { line: V2Result["lines"][number]; tone: "g
       <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
         <Text style={{ color: fg, fontSize: 13, fontWeight: "900", width: 12 }}>{mark}</Text>
         <Text style={{ color: tone === "info" ? t.text : fg, fontSize: 13, lineHeight: 18, flex: 1, fontWeight: tone === "info" ? "500" : "700" }}>
-          {line.label}{line.detail ? <Text style={{ color: t.textFaint, fontWeight: "600" }}>{open ? "  ⌄" : "  ›"}</Text> : null}
+          {line.label}{line.detail ? <Text style={{ color: t.textFaint, fontWeight: "600" }}>{open ? "  ⌄" : line.why || line.facts?.length ? "  More ›" : "  ›"}</Text> : null}
         </Text>
       </View>
+      {/* The plain "why" + fact bullets, no tap needed (2026-11-29, Kyle: "little bullets explaining
+          all those important details"). The full note still opens on tap. */}
+      {line.why ? (
+        <Text style={{ color: t.text, fontSize: 12.5, lineHeight: 18, marginTop: 3, marginLeft: 20 }}>{line.why}</Text>
+      ) : null}
+      {line.facts?.length ? (
+        <View style={{ marginTop: 2, marginLeft: 20 }}>
+          {line.facts.map((f) => (
+            <Text key={f} style={{ color: t.textMuted, fontSize: 12, lineHeight: 17, marginTop: 2 }}>
+              • {f}
+            </Text>
+          ))}
+        </View>
+      ) : null}
       {open && line.detail ? <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 17, marginTop: 4, marginLeft: 20 }}>{line.detail}</Text> : null}
     </TouchableOpacity>
   );

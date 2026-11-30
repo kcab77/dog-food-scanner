@@ -52,6 +52,11 @@ export type V2Line = {
   detail?: string;
   /** The organ this mainly concerns — Kyle's "organ method". */
   organ?: string;
+  /** One plain sentence: why this line helped or hurt. Shown under the line, no tap needed. */
+  why?: string;
+  /** 2–4 short fact bullets (numbers, who said it). Shown under `why`. Template set on the carb
+   * lines 2026-11-29 (Kyle: "let's tackle this as an example of what to do for deductions"). */
+  facts?: string[];
 };
 
 export type V2Warning = { icon: string; title: string; detail: string; organ?: string; level: 'high' | 'moderate' | 'info' };
@@ -334,16 +339,22 @@ export const HOMEMADE_DISCLAIMER =
  * % of planted acres treated, lb active ingredient per acre; USDA Pesticide Data Program —
  * % of samples with residue; FDA FY2016 and CFIA 2015–16 glyphosate testing). Read
  * 2026-11-20 — see docs/SOURCES.md → "Pesticides". Applied ≠ residue; both are shown. */
-export const PESTICIDE_CARBS: { re: RegExp; name: string; rank: number; data: string }[] = [
-  { re: /\boats?\b|\boatmeal\b/, name: 'Oats', rank: 1, data: 'Least sprayed: herbicide on 35% of acres, ~0.3 lb/acre. Residue in 6% of samples (glyphosate not tested).' },
-  { re: /\bwheat\b/, name: 'Wheat', rank: 2, data: 'Herbicide on 60–92% of acres, ~0.7 lb/acre. Residue in 72% of flour samples — mostly storage insecticides.' },
-  { re: /\bbarley\b/, name: 'Barley', rank: 3, data: 'Herbicide on 84% of acres, ~0.7 lb/acre. No recent residue testing.' },
-  { re: /\bsorghum\b/, name: 'Sorghum', rank: 4, data: 'Herbicide on 81% of acres, very little insecticide or fungicide, ~2.3 lb/acre. No recent residue testing.' },
-  { re: /\bcorn\b|\bmaize\b/, name: 'Corn', rank: 5, data: 'Herbicide on 96% of acres, ~2.8 lb/acre. Residue in 26–36% of samples; FDA found glyphosate in 63%.' },
-  { re: /\brice\b/, name: 'Rice', rank: 6, data: 'Herbicide on 96% of acres, ~2.8 lb/acre. Residue in 58% of samples (includes imports).' },
-  { re: /\bsoy(bean)?s?\b/, name: 'Soy', rank: 7, data: 'Herbicide on 96% of acres, ~2.5 lb/acre. Glyphosate found in 92% of soybean samples.' },
+/** Glyphosate in pet food, as Dr. Judy Morgan reports it ("Glyphosate: What is it and Why should I
+ * care?", drjudymorgan.com, 15 Mar 2019 — read 2026-11-29). Shown on carb lines. */
+export const GLYPHOSATE_FACTS = [
+  'Cornell tested 18 pet foods and found glyphosate (the most-used weed killer) in all of them — grain-heavy foods had the most.',
+  'Dr. Judy Morgan: eaten every day, glyphosate "can have deleterious effects on kidney, liver, and reproductive function."',
+];
+export const PESTICIDE_CARBS: { re: RegExp; name: string; rank: number; data: string; short?: string }[] = [
+  { re: /\boats?\b|\boatmeal\b/, name: 'Oats', rank: 1, short: 'Oats are the least-sprayed grain: weed killer on about a third of US oat fields (USDA).', data: 'Least sprayed: herbicide on 35% of acres, ~0.3 lb/acre. Residue in 6% of samples (glyphosate not tested).' },
+  { re: /\bwheat\b/, name: 'Wheat', rank: 2, short: 'Wheat: weed killer on 60–92% of US fields, and residue in 72% of flour samples (USDA).', data: 'Herbicide on 60–92% of acres, ~0.7 lb/acre. Residue in 72% of flour samples — mostly storage insecticides.' },
+  { re: /\bbarley\b/, name: 'Barley', rank: 3, short: 'Barley: weed killer on 84% of US barley fields (USDA).', data: 'Herbicide on 84% of acres, ~0.7 lb/acre. No recent residue testing.' },
+  { re: /\bsorghum\b/, name: 'Sorghum', rank: 4, short: 'Sorghum: weed killer on 81% of US fields (USDA).', data: 'Herbicide on 81% of acres, very little insecticide or fungicide, ~2.3 lb/acre. No recent residue testing.' },
+  { re: /\bcorn\b|\bmaize\b/, name: 'Corn', rank: 5, short: 'Corn: weed killer on 96% of US fields — the FDA found glyphosate in 63% of corn samples.', data: 'Herbicide on 96% of acres, ~2.8 lb/acre. Residue in 26–36% of samples; FDA found glyphosate in 63%.' },
+  { re: /\brice\b/, name: 'Rice', rank: 6, short: 'Rice is one of the most-sprayed crops: weed killer on 96% of US rice fields, and residue in 58% of samples (USDA).', data: 'Herbicide on 96% of acres, ~2.8 lb/acre. Residue in 58% of samples (includes imports).' },
+  { re: /\bsoy(bean)?s?\b/, name: 'Soy', rank: 7, short: 'Soy: weed killer on 96% of US fields — glyphosate in 92% of soybean samples.', data: 'Herbicide on 96% of acres, ~2.5 lb/acre. Glyphosate found in 92% of soybean samples.' },
   { re: /\bsweet potato(es)?\b/, name: 'Sweet potatoes', rank: 0, data: 'No US spray survey. Residue in 55% of samples.' },
-  { re: /\b(white |russet )?potato(es)?\b/, name: 'Potatoes', rank: 8, data: 'Most sprayed by far: herbicide on 90%, fungicide on 96%, insecticide on 92% of acres, ~37 lb/acre including soil fumigants. Residue in 93% of samples.' },
+  { re: /\b(white |russet )?potato(es)?\b/, name: 'Potatoes', rank: 8, short: 'Potatoes are the most-sprayed crop by far — residue in 93% of samples (USDA).', data: 'Most sprayed by far: herbicide on 90%, fungicide on 96%, insecticide on 92% of acres, ~37 lb/acre including soil fumigants. Residue in 93% of samples.' },
   { re: /\b(peas?|lentils?|chick ?peas?|garbanzo)\b/, name: 'Peas, lentils & chickpeas', rank: 0, data: "No US spray survey. Canada's food agency found glyphosate in about half of pea, bean and lentil products." },
 ];
 
@@ -452,8 +463,8 @@ export function scoreFoodV2(
   const list = ingredientList.map((i) => i.toLowerCase().replace(/\s+/g, ' ').trim()).filter(Boolean);
   const lines: V2Line[] = [];
   const warnings: V2Warning[] = [];
-  const add = (category: V2Category, icon: string, label: string, value: number, detail?: string, organ?: string) =>
-    lines.push({ category, icon, label, value, detail, organ });
+  const add = (category: V2Category, icon: string, label: string, value: number, detail?: string, organ?: string, extra?: { why?: string; facts?: string[] }) =>
+    lines.push({ category, icon, label, value, detail, organ, ...(extra ?? {}) });
   const saltIdx = list.findIndex((i) => SALT.test(i));
   // POSITION (Kyle, 2026-11-28: "if it's higher up it gets more point deduction compared to if it's
   // lower on the list"). Labels list ingredients by weight, so for FOOD ingredients (fats, meals,
@@ -600,16 +611,38 @@ export function scoreFoodV2(
   // see docs/PAWGRADE_ISSUES.md. Not penalised as a carb; noted instead.
   const sorghumIdx = top(10).findIndex((i) => /\bsorghum\b/.test(i));
   if (sorghumIdx >= 0) add('carbs', '🌾', `sorghum (#${sorghumIdx + 1})`, 0, 'An ancient, gluten-free grain. Treated as neutral for now — not penalised as a carb.');
+  // Crops whose pesticide facts already show on a carb-position line (not repeated as a note).
+  const pestCovered = new Set<string>();
+  let carbRuleShown = false;
+  let glyphosateShown = false;
   // Kyle (2026-11-20): carbs shouldn't sit above the 3rd–4th ingredient — steepest at the top.
   top(5).forEach((ing, idx) => {
     if (!STARCH.test(ing) || isPulse(ing) || /\b(gluten|protein)\b/.test(ing)) return;
     const base = [6, 4, 3, 1, 0][idx];
     if (!base) return;
     const pts = WHOLE_GRAIN.test(ing) ? Math.ceil(base / 2) : base;
-    // Why, in words (Kyle, 2026-11-29: "explain why the rice and barley are bad").
+    // Why, in words (Kyle, 2026-11-29: "explain why the rice and barley are bad") — the template
+    // for every deduction: one plain "why" + short fact bullets.
     const rankWord = ['the biggest', 'the 2nd-biggest', 'the 3rd-biggest', 'the 4th-biggest'][idx];
+    const whole = WHOLE_GRAIN.test(ing);
     const why = `A carb is ${rankWord} ingredient by weight. Dogs have no dietary need for carbs, and a starch this high leaves less room for meat — carbs belong no higher than the 3rd–4th ingredient, and the higher they sit, the more it costs. Grains are also where pet-food pesticide residue concentrates — see the pesticide note.`;
-    add('carbs', '🌾', `${ing} (#${idx + 1})`, -pts, WHOLE_GRAIN.test(ing) ? `${why} Whole grain, so it counts half — gentler than refined starch.` : why);
+    const pc = PESTICIDE_CARBS.find((c) => c.re.test(ing));
+    const organicCarb = /organic/.test(ing);
+    // The general bullets go on the first carb line only, so two grains don't repeat them.
+    const isGrain = !!pc && pc.name !== 'Potatoes' && pc.name !== 'Sweet potatoes';
+    const facts = [
+      ...(!carbRuleShown ? ['Carbs should sit no higher than the 3rd–4th ingredient — the higher, the bigger the deduction.'] : []),
+      ...(pc?.short && !organicCarb ? [pc.short] : []),
+      ...(isGrain && !organicCarb && !glyphosateShown ? GLYPHOSATE_FACTS : []),
+      ...(organicCarb ? ['Organic — grown without most synthetic pesticides, including glyphosate.'] : []),
+    ];
+    carbRuleShown = true;
+    if (isGrain && !organicCarb) glyphosateShown = true;
+    if (pc && !organicCarb && pc.name !== 'Potatoes') pestCovered.add(pc.name);
+    add('carbs', '🌾', `${ing} (#${idx + 1})`, -pts, whole ? `${why} Whole grain, so it counts half — gentler than refined starch.` : why, undefined, {
+      why: `${rankWord[0].toUpperCase()}${rankWord.slice(1)} ingredient is a carb${whole ? ' (whole grain, so it counts half)' : ''}. Dogs don't need carbs — this much starch means less room for meat.`,
+      facts,
+    });
   });
   for (const b of ['rice', 'corn', 'wheat', 'potato', 'oat', 'barley', 'pea']) {
     const c = top(10).filter((i) => new RegExp(`\\b${b}`).test(i)).length;
@@ -782,7 +815,7 @@ export function scoreFoodV2(
   const seenCarb = new Set<string>();
   top(10).forEach((ing) => {
     const pc = PESTICIDE_CARBS.find((c) => c.re.test(ing));
-    if (!pc || seenCarb.has(pc.name)) return;
+    if (!pc || seenCarb.has(pc.name) || pestCovered.has(pc.name)) return;
     seenCarb.add(pc.name);
     const organic = /organic/.test(ing);
     const pts = pc.name === 'Potatoes' && !organic ? -1 : 0;
