@@ -7348,6 +7348,12 @@ function V2SimpleRow({ line, tone }: { line: V2Result["lines"][number]; tone: "g
         <Text style={{ color: tone === "info" ? t.text : fg, fontSize: 13, lineHeight: 18, flex: 1, fontWeight: tone === "info" ? "500" : "700" }}>
           {line.label}{line.detail ? <Text style={{ color: t.textFaint, fontWeight: "600" }}>{open ? "  ⌄" : line.why || line.facts?.length ? "  More ›" : "  ›"}</Text> : null}
         </Text>
+        {/* The points, on the row (Kyle's blueprint: "the score, then a why…"). */}
+        {line.value !== 0 ? (
+          <Text style={{ color: fg, fontSize: 13, fontWeight: "900", marginLeft: 6 }}>
+            {line.value > 0 ? `+${line.value}` : `−${Math.abs(line.value)}`}
+          </Text>
+        ) : null}
       </View>
       {/* The plain "why" + fact bullets, no tap needed (2026-11-29, Kyle: "little bullets explaining
           all those important details"). The full note still opens on tap. */}
@@ -7362,6 +7368,11 @@ function V2SimpleRow({ line, tone }: { line: V2Result["lines"][number]; tone: "g
             </Text>
           ))}
         </View>
+      ) : null}
+      {line.study ? (
+        <Text style={{ color: t.textMuted, fontSize: 11.5, lineHeight: 16, marginTop: 4, marginLeft: 20, fontStyle: "italic" }}>
+          {line.study}
+        </Text>
       ) : null}
       {open && line.detail ? <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 17, marginTop: 4, marginLeft: 20 }}>{line.detail}</Text> : null}
     </TouchableOpacity>

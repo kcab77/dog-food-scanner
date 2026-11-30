@@ -284,6 +284,11 @@ Scoring algorithm (**do not change scoring without asking Kyle** — full detail
   posts disagree; both quoted) · **every mineral counts on its own** — the "sulfates + selenite judged
   once at −6" floor is gone, so a typical kibble premix now costs up to −18. `KIBBLE_SCORES` regenerated
   (146 complete-label kibbles).
+- **Deduction blueprint (2026-11-29, Kyle) — every deduction on the results screen:** the points on
+  the row · a short **why** (one sentence) · **2–3 short fact bullets** (more only if it really
+  matters) · **📚 one trial or study** — a real, read source (docs/SOURCES.md), or an honest "No dog
+  trial yet". Short sentences, so it doesn't overwhelm. Lives in `lib/scoring-v2-notes.ts`; carb lines
+  set their own. The same note on several lines (four sulfates) shows its bullets once.
 - **Kibble grade (2026-11-29, Kyle).** Kibble shows two grades: the overall grade (vs ALL food —
   mostly C/D on purpose) and a 🥣 kibble grade (vs other kibble: A = top 10% "Top-tier kibble" … F),
   plus a "why kibble scores lower" box (heat destroys nutrients, synthetic vitamins sprayed back on).

@@ -38,6 +38,8 @@
  *    site 2026-11-20) — kept as her attributed view.
  */
 
+import { blueprintFor } from './scoring-v2-notes';
+
 export type Harmful = { term: string; reason: string; severity: string };
 
 export type V2Category =
@@ -57,6 +59,8 @@ export type V2Line = {
   /** 2–4 short fact bullets (numbers, who said it). Shown under `why`. Template set on the carb
    * lines 2026-11-29 (Kyle: "let's tackle this as an example of what to do for deductions"). */
   facts?: string[];
+  /** ONE trial/study line, starting 📚 — or an honest "No dog trial" (lib/scoring-v2-notes.ts). */
+  study?: string;
 };
 
 export type V2Warning = { icon: string; title: string; detail: string; organ?: string; level: 'high' | 'moderate' | 'info' };
@@ -342,19 +346,19 @@ export const HOMEMADE_DISCLAIMER =
 /** Glyphosate in pet food, as Dr. Judy Morgan reports it ("Glyphosate: What is it and Why should I
  * care?", drjudymorgan.com, 15 Mar 2019 — read 2026-11-29). Shown on carb lines. */
 export const GLYPHOSATE_FACTS = [
-  'Cornell tested 18 pet foods and found glyphosate (the most-used weed killer) in all of them — grain-heavy foods had the most.',
-  'Dr. Judy Morgan: eaten every day, glyphosate "can have deleterious effects on kidney, liver, and reproductive function."',
+  'Cornell found glyphosate (a weed killer) in all 18 pet foods it tested.',
+  'Dr. Judy: eaten daily, it may harm the kidneys, liver and reproduction.',
 ];
 export const PESTICIDE_CARBS: { re: RegExp; name: string; rank: number; data: string; short?: string }[] = [
-  { re: /\boats?\b|\boatmeal\b/, name: 'Oats', rank: 1, short: 'Oats are the least-sprayed grain: weed killer on about a third of US oat fields (USDA).', data: 'Least sprayed: herbicide on 35% of acres, ~0.3 lb/acre. Residue in 6% of samples (glyphosate not tested).' },
-  { re: /\bwheat\b/, name: 'Wheat', rank: 2, short: 'Wheat: weed killer on 60–92% of US fields, and residue in 72% of flour samples (USDA).', data: 'Herbicide on 60–92% of acres, ~0.7 lb/acre. Residue in 72% of flour samples — mostly storage insecticides.' },
-  { re: /\bbarley\b/, name: 'Barley', rank: 3, short: 'Barley: weed killer on 84% of US barley fields (USDA).', data: 'Herbicide on 84% of acres, ~0.7 lb/acre. No recent residue testing.' },
+  { re: /\boats?\b|\boatmeal\b/, name: 'Oats', rank: 1, short: 'Oats are the least-sprayed grain: weed killer on about a third of US fields.', data: 'Least sprayed: herbicide on 35% of acres, ~0.3 lb/acre. Residue in 6% of samples (glyphosate not tested).' },
+  { re: /\bwheat\b/, name: 'Wheat', rank: 2, short: 'Wheat: weed killer on 60–92% of US fields; residue in 72% of flour.', data: 'Herbicide on 60–92% of acres, ~0.7 lb/acre. Residue in 72% of flour samples — mostly storage insecticides.' },
+  { re: /\bbarley\b/, name: 'Barley', rank: 3, short: 'Barley: weed killer on 84% of US fields.', data: 'Herbicide on 84% of acres, ~0.7 lb/acre. No recent residue testing.' },
   { re: /\bsorghum\b/, name: 'Sorghum', rank: 4, short: 'Sorghum: weed killer on 81% of US fields (USDA).', data: 'Herbicide on 81% of acres, very little insecticide or fungicide, ~2.3 lb/acre. No recent residue testing.' },
-  { re: /\bcorn\b|\bmaize\b/, name: 'Corn', rank: 5, short: 'Corn: weed killer on 96% of US fields — the FDA found glyphosate in 63% of corn samples.', data: 'Herbicide on 96% of acres, ~2.8 lb/acre. Residue in 26–36% of samples; FDA found glyphosate in 63%.' },
-  { re: /\brice\b/, name: 'Rice', rank: 6, short: 'Rice is one of the most-sprayed crops: weed killer on 96% of US rice fields, and residue in 58% of samples (USDA).', data: 'Herbicide on 96% of acres, ~2.8 lb/acre. Residue in 58% of samples (includes imports).' },
-  { re: /\bsoy(bean)?s?\b/, name: 'Soy', rank: 7, short: 'Soy: weed killer on 96% of US fields — glyphosate in 92% of soybean samples.', data: 'Herbicide on 96% of acres, ~2.5 lb/acre. Glyphosate found in 92% of soybean samples.' },
+  { re: /\bcorn\b|\bmaize\b/, name: 'Corn', rank: 5, short: 'Corn: weed killer on 96% of US fields; FDA found glyphosate in 63% of samples.', data: 'Herbicide on 96% of acres, ~2.8 lb/acre. Residue in 26–36% of samples; FDA found glyphosate in 63%.' },
+  { re: /\brice\b/, name: 'Rice', rank: 6, short: 'Rice: weed killer on 96% of US fields; residue in 58% of samples.', data: 'Herbicide on 96% of acres, ~2.8 lb/acre. Residue in 58% of samples (includes imports).' },
+  { re: /\bsoy(bean)?s?\b/, name: 'Soy', rank: 7, short: 'Soy: weed killer on 96% of US fields; glyphosate in 92% of samples.', data: 'Herbicide on 96% of acres, ~2.5 lb/acre. Glyphosate found in 92% of soybean samples.' },
   { re: /\bsweet potato(es)?\b/, name: 'Sweet potatoes', rank: 0, data: 'No US spray survey. Residue in 55% of samples.' },
-  { re: /\b(white |russet )?potato(es)?\b/, name: 'Potatoes', rank: 8, short: 'Potatoes are the most-sprayed crop by far — residue in 93% of samples (USDA).', data: 'Most sprayed by far: herbicide on 90%, fungicide on 96%, insecticide on 92% of acres, ~37 lb/acre including soil fumigants. Residue in 93% of samples.' },
+  { re: /\b(white |russet )?potato(es)?\b/, name: 'Potatoes', rank: 8, short: 'Potatoes: the most-sprayed crop; residue in 93% of samples.', data: 'Most sprayed by far: herbicide on 90%, fungicide on 96%, insecticide on 92% of acres, ~37 lb/acre including soil fumigants. Residue in 93% of samples.' },
   { re: /\b(peas?|lentils?|chick ?peas?|garbanzo)\b/, name: 'Peas, lentils & chickpeas', rank: 0, data: "No US spray survey. Canada's food agency found glyphosate in about half of pea, bean and lentil products." },
 ];
 
@@ -463,7 +467,7 @@ export function scoreFoodV2(
   const list = ingredientList.map((i) => i.toLowerCase().replace(/\s+/g, ' ').trim()).filter(Boolean);
   const lines: V2Line[] = [];
   const warnings: V2Warning[] = [];
-  const add = (category: V2Category, icon: string, label: string, value: number, detail?: string, organ?: string, extra?: { why?: string; facts?: string[] }) =>
+  const add = (category: V2Category, icon: string, label: string, value: number, detail?: string, organ?: string, extra?: { why?: string; facts?: string[]; study?: string }) =>
     lines.push({ category, icon, label, value, detail, organ, ...(extra ?? {}) });
   const saltIdx = list.findIndex((i) => SALT.test(i));
   // POSITION (Kyle, 2026-11-28: "if it's higher up it gets more point deduction compared to if it's
@@ -631,7 +635,7 @@ export function scoreFoodV2(
     // The general bullets go on the first carb line only, so two grains don't repeat them.
     const isGrain = !!pc && pc.name !== 'Potatoes' && pc.name !== 'Sweet potatoes';
     const facts = [
-      ...(!carbRuleShown ? ['Carbs should sit no higher than the 3rd–4th ingredient — the higher, the bigger the deduction.'] : []),
+      ...(!carbRuleShown ? ['Carbs belong no higher than #3–4 — higher costs more.'] : []),
       ...(pc?.short && !organicCarb ? [pc.short] : []),
       ...(isGrain && !organicCarb && !glyphosateShown ? GLYPHOSATE_FACTS : []),
       ...(organicCarb ? ['Organic — grown without most synthetic pesticides, including glyphosate.'] : []),
@@ -639,9 +643,13 @@ export function scoreFoodV2(
     carbRuleShown = true;
     if (isGrain && !organicCarb) glyphosateShown = true;
     if (pc && !organicCarb && pc.name !== 'Potatoes') pestCovered.add(pc.name);
+    const study = facts.some((f) => GLYPHOSATE_FACTS.includes(f))
+      ? '📚 Zhao 2018 (Cornell): glyphosate in all 18 foods, most in high-fiber ones; the worst hit 25% of the human daily limit. Not yet studied in dogs.'
+      : pc ? '📚 USDA chemical-use surveys (NASS) and residue testing (PDP).' : '📚 No trial — a label-order rule.';
     add('carbs', '🌾', `${ing} (#${idx + 1})`, -pts, whole ? `${why} Whole grain, so it counts half — gentler than refined starch.` : why, undefined, {
-      why: `${rankWord[0].toUpperCase()}${rankWord.slice(1)} ingredient is a carb${whole ? ' (whole grain, so it counts half)' : ''}. Dogs don't need carbs — this much starch means less room for meat.`,
+      why: `${rankWord[0].toUpperCase()}${rankWord.slice(1)} ingredient is a carb${whole ? ' — whole grain, so it counts half' : ''}. Dogs don't need carbs.`,
       facts,
+      study,
     });
   });
   for (const b of ['rice', 'corn', 'wheat', 'potato', 'oat', 'barley', 'pea']) {
@@ -880,6 +888,20 @@ export function scoreFoodV2(
     warnings.unshift({ icon: '☠️', level: 'high', title: 'Contains an ingredient toxic to dogs', detail: 'Score capped at 15.' });
   }
   total = Math.max(5, Math.min(100, Math.round(total)));
+  // Kyle's deduction blueprint (2026-11-29): points · why · 2–3 facts · one study.
+  // The same note on several lines (four sulfates, two gums) shows its bullets + study once.
+  const shownBlueprints = new Set<string>();
+  for (const l of [...lines].sort((a, b) => a.value - b.value)) {
+    if (l.value >= 0) continue;
+    const b = blueprintFor(l.label);
+    if (!b) continue;
+    if (!l.why) l.why = b.why;
+    const key = `${b.why}|${b.facts[0] ?? b.study}`;
+    if (shownBlueprints.has(key)) continue;
+    shownBlueprints.add(key);
+    if (!l.facts?.length && b.facts.length) l.facts = b.facts;
+    if (!l.study) l.study = b.study;
+  }
   const sections: V2Section[] = SECTION_ORDER
     .map((c) => ({ category: c, ...SECTION_INFO[c], subtotal: categories[c], lines: lines.filter((l) => l.category === c) }))
     .filter((s) => s.lines.length > 0);

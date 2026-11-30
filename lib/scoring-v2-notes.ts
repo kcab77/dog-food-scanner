@@ -1,0 +1,287 @@
+/**
+ * THE DEDUCTION BLUEPRINT (Kyle, 2026-11-29):
+ *   "the score, then a why with 2–3 facts, followed by a trial or study. That's the blueprint
+ *    for each — unless it's very important, then you can mention a few more facts. Keep it
+ *    shorter sentences to not overwhelm."
+ *
+ * Every deduction on the results screen shows:
+ *   1. its points (on the row)
+ *   2. `why`   — one short sentence
+ *   3. `facts` — 2–3 short bullets (up to 4–5 only when it really matters)
+ *   4. `study` — ONE trial/study line, starting 📚. If no dog study exists, it says so honestly.
+ *
+ * Studies cited here are only ones actually read — see docs/SOURCES.md. Dr. Judy Morgan's words
+ * come from her own articles on drjudymorgan.com (read 2026-11-27/28/29).
+ * Applied by scoreFoodV2 to every line with value < 0 that doesn't already carry its own notes.
+ */
+export type Blueprint = { why: string; facts: string[]; study: string };
+
+const NO_TRIAL_JUDY = "📚 No dog trial yet — rated on Dr. Judy Morgan's view.";
+const PENTOBARBITAL = "📚 FDA 2018: a euthanasia drug turned up in Gravy Train and Kibbles 'n Bits — from rendered fat. 107 million cans recalled.";
+
+/** Rules, matched on the line's label. First match wins. */
+const RULES: [RegExp, Blueprint][] = [
+  [/^First ingredient isn't a named animal protein/, {
+    why: "The biggest ingredient isn't real, named meat.",
+    facts: ['Labels list ingredients by weight — #1 is the biggest part.', 'Dogs are meat-first eaters. Plants up top mean less meat.'],
+    study: '📚 AAFCO labeling rules: ingredients are listed heaviest first.',
+  }],
+  [/^Unnamed meat/, {
+    why: "The label doesn't say which animal.",
+    facts: ['Dr. Judy: unnamed meat can legally come from almost any source — even roadkill.', 'A named meat ("chicken meal") tells you what you\'re feeding.'],
+    study: PENTOBARBITAL,
+  }],
+  [/is on the bag, but it's after the salt line/, {
+    why: 'The meat on the bag is less than 1% of the food.',
+    facts: ['Salt is usually about 1% — anything after it is a sprinkle.', 'Check what the first 3 ingredients really are.'],
+    study: '📚 AAFCO naming rules: "with chicken" only needs 3% chicken.',
+  }],
+  [/^Plant protein booster/, {
+    why: 'Plant protein pads the protein number instead of meat.',
+    facts: ["The bag's protein % looks higher than the meat in it.", 'Corn gluten and pea protein are cheap, concentrated plant protein.'],
+    study: '📚 No dog trial — a label-reading rule. (Pea protein: see the heart note.)',
+  }],
+  [/^Low protein/, {
+    why: 'Low protein for a dog food.',
+    facts: ['Less room for meat, more for filler.'],
+    study: "📚 No study — from the label's own numbers (dry matter).",
+  }],
+  [/^Peas\/lentils in the top 5/, {
+    why: 'Peas or lentils high up are the pattern linked to heart disease (DCM).',
+    facts: ['FDA 2019: most reported DCM diets had peas, lentils or potatoes as main ingredients.', 'Linked, not proven to cause it.', 'Feed the heart: heart meat, sardines, taurine.'],
+    study: '📚 Smith 2021 (18 diets): peas had the strongest link to DCM-diet compounds. Not a feeding trial.',
+  }],
+  [/^No meaningful fish or fish oil/, {
+    why: 'No real fish or fish oil — no EPA/DHA omega-3.',
+    facts: ['EPA/DHA calm inflammation — skin, joints, heart.', 'Plant omega-3 (flax) barely converts in dogs.', 'Easy fix: sardines or fish oil.'],
+    study: '📚 Roush 2010 (randomized, 38 arthritic dogs): on fish-oil food, 82% walked better vs 38%. Some authors from Hill\'s.',
+  }],
+  [/^Omega-6 heavy oil high up/, {
+    why: 'Seed oils push omega-6 up, which drives inflammation.',
+    facts: ['Target omega-6:3 is 5:1 or lower — most kibble runs 15–30:1.', 'Dr. Judy: canola and vegetable oils "can cause inflammation."'],
+    study: NO_TRIAL_JUDY,
+  }],
+  [/^Liver very high on the list/, {
+    why: 'A lot of liver — vitamin A and copper can build up.',
+    facts: ['Raw feeders cap liver at about 5% of the diet.', 'Copper matters most for Labs.'],
+    study: '📚 No dog trial — a raw-feeding guideline.',
+  }],
+  [/split into \d+ forms/, {
+    why: 'One ingredient split into 3+ names so each looks smaller.',
+    facts: ['Added together, it may really be the #1 ingredient.'],
+    study: '📚 AAFCO: ingredients are listed by weight — splitting is legal.',
+  }],
+  [/^Carbs ~\d+%/, {
+    why: 'Too many carbs for a dog.',
+    facts: ['Most dogs do best at 20% or less (dry matter).', 'Working dogs can use up to about 40%.'],
+    study: "📚 No trial — PawGrade's carb limits, from the label's numbers.",
+  }],
+  [/^Corn:/, {
+    why: 'Dr. Judy lists corn as harmful.',
+    facts: ['A cheap filler — almost all US corn is GMO.', 'Corn often carries mold toxins (aflatoxin).', 'Higher on the list counts more.'],
+    study: '📚 FDA 2021: aflatoxin in corn-based Sportmix — 110+ dogs died (not all confirmed).',
+  }],
+  [/^Pesticides — Potatoes/, {
+    why: 'Potatoes are the most-sprayed crop by far.',
+    facts: ['Residue in 93% of USDA samples.', 'Organic potatoes skip this.'],
+    study: '📚 USDA Pesticide Data Program.',
+  }],
+  [/^Fruit\/veg before meat or organs/, {
+    why: 'More fruit or veg than meat, by weight.',
+    facts: ["Veg is a nice extra — it shouldn't outweigh the meat."],
+    study: '📚 No trial — a label-order rule.',
+  }],
+  [/ — oxide form$/, {
+    why: 'The cheapest, least-absorbed mineral form.',
+    facts: ['Dogs absorb very little of it.', "AAFCO won't count copper oxide toward a food's copper."],
+    study: '📚 AAFCO feed rules + PawGrade\'s mineral guide (chelate > sulfate > oxide).',
+  }],
+  [/^BHA \(preservative\)/, {
+    why: 'An artificial preservative linked to cancer.',
+    facts: ["WHO's cancer agency: possibly carcinogenic (Group 2B).", 'Natural vitamin E (mixed tocopherols) does the same job.'],
+    study: '📚 IARC Vol. 40: tumors in animal feeding studies.',
+  }],
+  [/^Caramel color/, {
+    why: 'Coloring with no benefit to dogs.',
+    facts: ['Some caramel color contains 4-MEI — possibly carcinogenic (IARC 2B).', "Dogs don't care what color food is."],
+    study: '📚 IARC Vol. 101 (2012): 4-MEI possibly carcinogenic.',
+  }],
+  [/^Artificial colou?rs?/, {
+    why: 'Dye is for you, not your dog.',
+    facts: ['Zero nutrition — there for shelf appeal.', 'Dr. Judy: dyes "do not belong in pet food."'],
+    study: '📚 No dog trial. Titanium dioxide: IARC Group 2B.',
+  }],
+  [/^By-products:/, {
+    why: "Leftover parts — you can't tell what's in them.",
+    facts: ['Can include 4D animals (dead, dying, diseased, disabled) and roadkill — Dr. Andrew Jones.', 'Rated the same, whatever animal is named.', 'Lower on the list counts less.'],
+    study: PENTOBARBITAL,
+  }],
+  [/: the best possible score is \d+$/, {
+    why: 'How a food is cooked sets its top score.',
+    facts: ['Best kibble: 70 · freeze-dried: 97 · raw: 100.', 'High heat destroys enzymes and many vitamins.'],
+    study: '📚 No long-term dog trial comparing kibble with fresh food — PawGrade\'s cooking ladder.',
+  }],
+];
+
+/** Harmful-list ingredients, keyed by term. */
+const PRESERVATIVE: Blueprint = {
+  why: 'An artificial preservative.',
+  facts: ['Dr. Judy: many of these "have been shown to cause cancer."', 'Mixed tocopherols (vitamin E) do the same job naturally.'],
+  study: NO_TRIAL_JUDY,
+};
+const SUGAR: Blueprint = {
+  why: "Added sugar — dogs don't need it.",
+  facts: ['Dr. Judy: linked to obesity, diabetes and yeast.'],
+  study: NO_TRIAL_JUDY,
+};
+const GUM: Blueprint = {
+  why: 'A thickener.',
+  facts: ['Dr. Judy: may contribute to inflammatory bowel disease.'],
+  study: NO_TRIAL_JUDY,
+};
+const SULFATE: Blueprint = {
+  why: 'A middle-grade mineral form.',
+  facts: ['Best: chelated ("proteinate"). Worst: oxide.', 'Each mineral counts on its own.'],
+  study: '📚 No dog trial comparing forms — PawGrade\'s mineral guide.',
+};
+const UNNAMED_FAT: Blueprint = {
+  why: 'Fat from an unnamed source.',
+  facts: ['Dr. Judy: likely rendered from 4D animals, and often rancid.', 'A named fat (chicken fat) is fine.', 'Lower on the list counts less.'],
+  study: PENTOBARBITAL,
+};
+const PHOSPHATE: Blueprint = {
+  why: 'A chemical additive.',
+  facts: ['Dr. Judy lists it as harmful.'],
+  study: NO_TRIAL_JUDY,
+};
+const HARMFUL: Record<string, Blueprint> = {
+  'sodium selenite': {
+    why: 'Inorganic selenium — the riskiest form.',
+    facts: ['Narrowest safe range of any nutrient (AAFCO: 0.35–2 mg/kg).', 'Better form: selenium yeast.', 'Inorganic minerals can build up in organs.'],
+    study: '📚 No dog trial comparing forms — AAFCO limits + PawGrade\'s mineral guide.',
+  },
+  'copper sulfate': { ...SULFATE, facts: [...SULFATE.facts, 'Copper builds up in the liver — Labs especially.'] },
+  'zinc sulfate': SULFATE, 'ferrous sulfate': SULFATE, 'manganese sulfate': SULFATE,
+  menadione: {
+    why: 'Synthetic vitamin K3.',
+    facts: ['Dr. Judy: "highly toxic in high doses."', 'Natural vitamin K comes from greens and organs.'],
+    study: NO_TRIAL_JUDY,
+  },
+  'sodium nitrite': {
+    why: 'A preservative used for color.',
+    facts: ['Dr. Judy lists it as harmful — linked to cancer.', 'It can form nitrosamines in the stomach.'],
+    study: '📚 US NTP 2-year study: no cancer in rats, unclear in mice.',
+  },
+  tbhq: { ...PRESERVATIVE, study: '📚 US NTP 2-year study: no cancer found in rats or mice. Dr. Judy still says avoid.' },
+  bht: { ...PRESERVATIVE, study: "📚 WHO's cancer agency: not classifiable (Group 3) — evidence unclear." },
+  'propyl gallate': PRESERVATIVE,
+  ethoxyquin: {
+    why: 'A chemical preservative, often added to fish meal.',
+    facts: ['Dr. Judy: a carcinogen, linked to liver and kidney damage.', "It doesn't have to be listed if added before the maker gets the fish."],
+    study: NO_TRIAL_JUDY,
+  },
+  carrageenan: {
+    why: 'A thickener linked to gut inflammation.',
+    facts: ['Dr. Judy: linked to IBD and IBS.', 'Found mostly in canned food.'],
+    study: '📚 Lab studies on degraded carrageenan — no dog trial.',
+  },
+  'guar gum': GUM, 'xanthan gum': GUM, 'cassia gum': GUM,
+  sugar: SUGAR, sucrose: SUGAR, fructose: SUGAR, glucose: SUGAR, 'corn syrup': SUGAR, molasses: SUGAR,
+  sorbitol: {
+    why: 'A sugar-alcohol sweetener.',
+    facts: ['Dr. Judy has called it "not highly toxic" and "toxic for pets."'],
+    study: '📚 No dog trial.',
+  },
+  'animal fat': UNNAMED_FAT, 'rendered fat': UNNAMED_FAT, 'poultry fat': UNNAMED_FAT,
+  'animal digest': {
+    why: 'Unnamed animal parts broken down for flavor.',
+    facts: ['Dr. Judy: likely from 4D animals.'],
+    study: NO_TRIAL_JUDY,
+  },
+  'meat and bone meal': {
+    why: 'Unnamed meat and bone.',
+    facts: ['Dr. Judy: "the lowest quality."'],
+    study: PENTOBARBITAL,
+  },
+  'monosodium glutamate': {
+    why: 'A flavor enhancer.',
+    facts: ['Dr. Judy: a common allergen that hides under other names.'],
+    study: NO_TRIAL_JUDY,
+  },
+  'sodium hexametaphosphate': PHOSPHATE, 'sodium tripolyphosphate': PHOSPHATE,
+  'sodium metabisulfite': {
+    why: 'A chemical preservative.',
+    facts: ['Dr. Judy: can trigger severe allergic reactions.'],
+    study: NO_TRIAL_JUDY,
+  },
+  'propylene glycol': {
+    why: 'A chemical that keeps food moist.',
+    facts: ['Banned in cat food — it can damage red blood cells.', 'Dr. Judy lists it as harmful.'],
+    study: '📚 FDA bans it in cat food (Heinz body anemia).',
+  },
+  xylitol: {
+    why: 'Toxic to dogs.',
+    facts: ['Even small amounts can crash blood sugar and harm the liver.'],
+    study: '📚 Dr. Judy: "highly toxic to dogs and should never be fed."',
+  },
+  onion: {
+    why: 'Toxic to dogs — damages red blood cells.',
+    facts: ['Cooked or powdered, it is still toxic.'],
+    study: '📚 ASPCA and veterinary toxicologists: toxic to dogs.',
+  },
+  garlic: {
+    why: 'Fine in small amounts.',
+    facts: ['Holistic vets use low doses — Dr. Andrew Jones, for fleas.', 'Large amounts can harm red blood cells.'],
+    study: '📚 Lee et al. 2000: harm at about 5 g/kg a day — far above food amounts.',
+  },
+  'feather meal': {
+    why: 'Ground feathers — a poor protein.',
+    facts: ['Dr. Judy: "not dangerous."'],
+    study: '📚 No dog trial.',
+  },
+  'hydrolyzed protein': {
+    why: 'Often a cheap flavor enhancer.',
+    facts: ['Dr. Judy: it can hide MSG.'],
+    study: NO_TRIAL_JUDY,
+  },
+  'blood meal': {
+    why: 'Rendered blood — a lower-quality protein.',
+    facts: ['Less digestible than real meat.'],
+    study: '📚 No dog trial.',
+  },
+  cellulose: {
+    why: 'Filler fiber.',
+    facts: ['Bulk without nutrition.'],
+    study: '📚 No dog trial.',
+  },
+  'peanut hulls': {
+    why: 'Filler fiber.',
+    facts: ['Bulk without nutrition.'],
+    study: '📚 No dog trial.',
+  },
+  'artificial flavor': {
+    why: 'Flavor for taste, not nutrition.',
+    facts: ['There to make the food appealing, not to feed your dog.'],
+    study: '📚 No dog trial.',
+  },
+};
+HARMFUL['onion powder'] = HARMFUL.onion;
+HARMFUL['garlic powder'] = HARMFUL.garlic;
+HARMFUL['sodium selenate'] = HARMFUL['sodium selenite'];
+HARMFUL['artificial flavour'] = HARMFUL['artificial flavor'];
+
+const BY_SEVERITY: Record<string, Blueprint> = {
+  mild: { why: 'A minor concern.', facts: [], study: '📚 No dog trial found yet.' },
+  moderate: { why: 'Worth avoiding.', facts: [], study: '📚 No dog trial found yet.' },
+  severe: { why: 'A real concern — avoid if you can.', facts: [], study: '📚 No dog trial found yet.' },
+  toxic: { why: 'Toxic to dogs.', facts: [], study: '📚 No dog trial found yet.' },
+};
+
+/** The blueprint for one deduction line, or undefined if none fits. */
+export function blueprintFor(label: string): Blueprint | undefined {
+  for (const [re, b] of RULES) if (re.test(label)) return b;
+  // Harmful-list lines look like "term (severity)", "term (severity, #12 — …)" or "term — oxide form".
+  const m = /^(.+?) \((mild|moderate|severe|toxic)\b/.exec(label);
+  if (m) return HARMFUL[m[1].toLowerCase()] ?? BY_SEVERITY[m[2]];
+  return undefined;
+}
