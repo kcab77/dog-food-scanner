@@ -7447,7 +7447,7 @@ function V2KibbleExplainer() {
     ["1. Mixed into a dough", "Meat, meal and starch are ground together. Starch is required — without it the kibble can't hold its shape."],
     ["2. Extruded", "The dough is cooked at about 250–300°F under pressure and forced through a die, puffing into pieces."],
     ["3. Dried", "The pieces are dried to make them shelf-stable."],
-    ["4. Vitamins added back", "That heat destroys most enzymes and many heat-sensitive vitamins, so a vitamin and mineral mix is sprayed back on."],
+    ["4. Vitamins added back", "That heat destroys most enzymes and many heat-sensitive vitamins, so a synthetic vitamin and mineral mix is sprayed back on. Added-back vitamins aren't the same as the nutrients in fresh, whole food."],
     ["5. Coated", "Fat and flavour (often animal digest) are sprayed on the outside so dogs want to eat it."],
   ];
   return (
@@ -13094,14 +13094,64 @@ export default function App() {
                       Processing · Ingredients · Nutrition Research
                     </Text>
                     {scoreV2 ? <V2EnergeticsChip e={scoreV2.energetics} /> : null}
+                    {/* KIBBLE GRADE (2026-11-29, Kyle: "a normal grade and a kibble grade").
+                        The big letter compares with ALL food; this compares with kibble only. */}
+                    {scoreV2 && scoreV2.kibbleGrade ? (
+                      <Text style={{ color: t.textStrong, fontSize: 13, fontWeight: "800", marginTop: 6 }}>
+                        🥣 Kibble grade:{" "}
+                        <Text
+                          style={{
+                            color:
+                              scoreV2.kibbleGrade.letter === "A" || scoreV2.kibbleGrade.letter === "B"
+                                ? t.good
+                                : scoreV2.kibbleGrade.letter === "C"
+                                ? t.moderate
+                                : t.critical,
+                          }}
+                        >
+                          {scoreV2.kibbleGrade.letter} · {scoreV2.kibbleGrade.label}
+                        </Text>
+                      </Text>
+                    ) : null}
                     {scoreV2 && scoreV2.kibbleRank !== null ? (
-                      <Text style={{ color: t.textStrong, fontSize: 12.5, fontWeight: "800", marginTop: 4 }}>
+                      <Text style={{ color: t.textStrong, fontSize: 12.5, fontWeight: "700", marginTop: 2 }}>
                         📊 {scoreV2.kibbleRank >= 50 ? `Better than ${scoreV2.kibbleRank}% of kibbles we've scored` : `Lower than ${100 - scoreV2.kibbleRank}% of kibbles we've scored`}
                       </Text>
                     ) : null}
                   </View>
                 </View>
               )}
+
+              {/* WHY KIBBLE SCORES LOWER (2026-11-29, Kyle: "explain why kibble is inferior —
+                  they heat the ingredients up removing their nutrients, then add them back").
+                  Full step-by-step stays in "How it's made" below. */}
+              {score !== null && scoreV2 && scoreV2.kibbleGrade ? (
+                <View
+                  style={{
+                    marginHorizontal: 16,
+                    marginTop: 10,
+                    padding: 12,
+                    borderRadius: 12,
+                    backgroundColor: t.surfaceSunken,
+                    borderWidth: 1,
+                    borderColor: t.border,
+                  }}
+                >
+                  <Text style={{ color: t.textStrong, fontSize: 13.5, fontWeight: "800", marginBottom: 4 }}>
+                    🔥 Why kibble scores lower overall
+                  </Text>
+                  <Text style={{ color: t.text, fontSize: 13, lineHeight: 19 }}>
+                    Kibble is cooked at about 250–300°F under pressure, then dried. That heat destroys most natural
+                    enzymes and many vitamins, so a synthetic vitamin and mineral mix is sprayed back on afterwards
+                    — and added-back vitamins aren't the same as the nutrients in fresh food. That's why even the best
+                    kibble tops out at a 70 overall.
+                  </Text>
+                  <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 18, marginTop: 6 }}>
+                    The kibble grade shows how this one compares with other kibble. Adding something fresh — an egg,
+                    sardines, a little liver — makes any kibble better. More in "How it's made" below.
+                  </Text>
+                </View>
+              ) : null}
 
               {/* Scoring v2 warnings — ❤️ heart, ☣️ possible carcinogens, 🚫 dyes,
                   ⚠️ liver, 🎈 bloat… each names the organ (2026-11-20). */}

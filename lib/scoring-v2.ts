@@ -91,6 +91,8 @@ export type V2Result = {
   kibbleRank: number | null;
   /** Score before the cooking-method ceiling — what the kibble comparison list is built from. */
   preCeiling: number;
+  /** Kibble only: how it grades against other kibble (see kibbleGrade). */
+  kibbleGrade: { letter: string; label: string } | null;
 };
 
 // ── word lists ──────────────────────────────────────────────────────────────
@@ -282,6 +284,19 @@ export const PROCESSING_LADDER: { method: string; icon: string; heat: string; en
 export const KIBBLE_SCORES = [5,5,5,5,5,5,5,5,5,5,6,7,7,8,12,15,15,16,19,25,26,28,28,29,30,31,31,33,33,33,34,34,34,35,35,36,36,37,37,38,38,38,38,38,39,41,41,42,42,42,42,42,42,42,42,42,42,42,42,42,43,43,43,43,43,43,43,43,43,43,43,43,43,43,44,44,44,44,44,44,45,45,46,46,47,47,47,47,48,48,48,49,50,50,50,50,51,51,51,51,52,52,52,53,54,54,54,55,56,56,56,56,57,57,58,59,59,60,60,61,62,62,63,64,64,64,65,65,65,68,69,69,69,70,72,72,72,73,77,77,79,80,81,86,87,88];
 
 /** % of scored kibbles this one beats, or null if it isn't kibble. */
+/** KIBBLE GRADE (Kyle, 2026-11-29: "we can't give them all a D — do a normal grade and a kibble
+ * grade"). The overall grade compares a kibble with ALL food, fresh and raw included, so most kibble
+ * lands C/D there — on purpose. This second grade compares it only with other kibble, so the best
+ * of them can say so. From the share of scored kibbles it beats (kibbleRank). */
+export function kibbleGrade(rank: number | null): { letter: string; label: string } | null {
+  if (rank === null) return null;
+  if (rank >= 90) return { letter: 'A', label: 'Top-tier kibble' };
+  if (rank >= 70) return { letter: 'B', label: 'Better than most kibble' };
+  if (rank >= 40) return { letter: 'C', label: 'Average kibble' };
+  if (rank >= 15) return { letter: 'D', label: 'Below-average kibble' };
+  return { letter: 'F', label: 'One of the weakest kibbles' };
+}
+
 export function kibbleRank(score: number, processing: string): number | null {
   if (processing !== 'Kibble' && processing !== 'Kibble with raw pieces') return null;
   const below = KIBBLE_SCORES.filter((k) => k < score).length;
@@ -774,7 +789,7 @@ export function scoreFoodV2(
 
   if (proc0 === 'Kibble' || proc0 === 'Kibble with raw pieces') {
     warnings.push({ icon: '🔥', level: 'info', title: 'High-heat processed (kibble)',
-      detail: "Kibble is made by extrusion: the dough is cooked at about 250–300°F under pressure, then dried. That heat destroys most natural enzymes and many heat-sensitive vitamins — which is why a vitamin and mineral mix is sprayed back on afterwards, along with fat and flavour coatings to make it tasty again. That's normal and doesn't make a kibble bad on its own. Kibble isn't all equal — what matters is what goes in: named meat first, few fillers, real fish, no dyes. Adding something fresh (an egg, sardines) to the bowl helps any kibble." });
+      detail: "Kibble is made by extrusion: the dough is cooked at about 250–300°F under pressure, then dried. That heat destroys most natural enzymes and many heat-sensitive vitamins — which is why a vitamin and mineral mix is sprayed back on afterwards, along with fat and flavour coatings to make it tasty again. Vitamins sprayed on afterwards aren't the same as the nutrients in fresh whole food — that's why kibble sits at the bottom of the ladder, and even the best kibble tops out at 70 overall. But kibble isn't all equal — what matters is what goes in: named meat first, few fillers, real fish, no dyes. Adding something fresh (an egg, sardines) to the bowl helps any kibble." });
   }
 
   // 10. PROCESSING (Kyle's rule 8: the manual picker sets this) ─
@@ -832,5 +847,5 @@ export function scoreFoodV2(
     .filter((s) => s.lines.length > 0);
   const rank = { high: 0, moderate: 1, info: 2 } as const;
   warnings.sort((a, b) => rank[a.level] - rank[b.level]);
-  return { total, grade: gradeFor(total), lines, warnings, categories, sections, energetics, processing: proc0, saltLine: saltIdx >= 0 ? saltIdx + 1 : null, kibbleRank: kibbleRank(preCeiling, proc0), preCeiling };
+  return { total, grade: gradeFor(total), lines, warnings, categories, sections, energetics, processing: proc0, saltLine: saltIdx >= 0 ? saltIdx + 1 : null, kibbleRank: kibbleRank(preCeiling, proc0), preCeiling, kibbleGrade: kibbleGrade(kibbleRank(preCeiling, proc0)) };
 }

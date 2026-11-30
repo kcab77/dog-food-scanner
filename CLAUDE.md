@@ -284,6 +284,10 @@ Scoring algorithm (**do not change scoring without asking Kyle** — full detail
   posts disagree; both quoted) · **every mineral counts on its own** — the "sulfates + selenite judged
   once at −6" floor is gone, so a typical kibble premix now costs up to −18. `KIBBLE_SCORES` regenerated
   (146 complete-label kibbles).
+- **Kibble grade (2026-11-29, Kyle).** Kibble shows two grades: the overall grade (vs ALL food —
+  mostly C/D on purpose) and a 🥣 kibble grade (vs other kibble: A = top 10% "Top-tier kibble" … F),
+  plus a "why kibble scores lower" box (heat destroys nutrients, synthetic vitamins sprayed back on).
+  `kibbleGrade()` in `lib/scoring-v2.ts`; details in `docs/SCORING_V2.md`.
 - **All by-products rated the same (2026-11-28, Kyle).** chicken / pork / beef / poultry / meat / any
   by-products → `moderate`, one shared note (4D animals and roadkill per Dr. Andrew Jones and Dr. Judy
   Morgan, the 2018 pentobarbital recall, and that they *can* be organs). v2 charges them together:

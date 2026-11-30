@@ -125,3 +125,12 @@ at 0 points — the ingredient list alone sets the grade.
   grades changed (C 128→107, F 34→45). Pro Plan 22 → 9 F · Kyle's Classic Loaf 49 D+ → 41 D · Simple
   Food Project 97 A+ unchanged. Biggest single drop: Beneful Healthy Puppy 37 → 15.
 - `KIBBLE_SCORES` regenerated: 146 kibbles with a full English label (15+ ingredients, a premix). Median 43.
+
+## 🥣 Kibble grade (2026-11-29, Kyle: "we can't give them all a D — do a normal grade and a kibble grade")
+
+Every kibble now shows TWO grades on the results screen:
+- **Overall grade** (the big letter) — compared with all food, fresh and raw included. Most kibble stays C/D here on purpose; the 70 ceiling still applies.
+- **🥣 Kibble grade** — compared with other kibble only, from `kibbleRank` (share of the 146 scored kibbles it beats): A ≥90% "Top-tier kibble" · B ≥70% "Better than most kibble" · C ≥40% "Average kibble" · D ≥15% "Below-average kibble" · F "One of the weakest kibbles". `kibbleGrade()` in `lib/scoring-v2.ts`.
+- Plus a "🔥 Why kibble scores lower overall" box under the grade: cooked at 250–300°F, heat destroys enzymes and many vitamins, a synthetic mix is sprayed back on, and add-backs aren't the same as nutrients in fresh food.
+
+On the database (273 kibbles): kibble grades A 17 · B 38 · C 124 · D 61 · F 33. Examples: Orijen Six Fish = overall C+ / kibble **A**; Blue Buffalo Life Protection puppy = C− / **B**; Pro Plan Sensitive = D+ / **C**; Hill's Hairball Control = F / **F**.
