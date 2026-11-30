@@ -175,10 +175,19 @@ const PHOSPHATE: Blueprint = {
   study: NO_TRIAL_JUDY,
 };
 const HARMFUL: Record<string, Blueprint> = {
+  // Full breakdown 2026-11-29 (Kyle: "every vitamin and mineral, one by one"). Facts from Kyle's
+  // MINERAL_FORMS_CHEATSHEET.md (canonical) and the app's own selenite note. A Europe PMC search
+  // (2026-11-29) found no dog trial comparing selenium forms — so the study line says so.
   'sodium selenite': {
-    why: 'Inorganic selenium — the riskiest form.',
-    facts: ['Narrowest safe range of any nutrient (AAFCO: 0.35–2 mg/kg).', 'Better form: selenium yeast.', 'Inorganic minerals can build up in organs.'],
-    study: '📚 No dog trial comparing forms — AAFCO limits + PawGrade\'s mineral guide.',
+    why: 'Inorganic selenium — the form to avoid.',
+    facts: [
+      'Selenium has the narrowest safe range of any nutrient: AAFCO allows 0.35–2 mg/kg — only about 6× apart.',
+      'Selenite absorbs about 50–60%, organic forms 70–85% — so more has to be added.',
+      'Inorganic selenium can build up and stress the liver and kidneys.',
+      'Better form: selenium yeast or selenomethionine — better absorbed and better tolerated.',
+      'On a label, look for "selenium yeast" instead.',
+    ],
+    study: '📚 No dog trial comparing selenium forms yet — the differences come from lab and livestock studies.',
   },
   'copper sulfate': { ...SULFATE, facts: [...SULFATE.facts, 'Copper builds up in the liver — Labs especially.'] },
   'zinc sulfate': SULFATE, 'ferrous sulfate': SULFATE, 'manganese sulfate': SULFATE,
