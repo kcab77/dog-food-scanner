@@ -6,6 +6,20 @@ Kyle's running list of what's wrong with the app. Add to it as things come up; m
 **Last updated:** 2026-11-27 · **Live on the App Store: 1.9.2 (66).** 1.9.3 (67) and 1.9.4 (68–71) on
 TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was refused (see below).
 
+## 🔢 Wrong "safe range" numbers — found + fixed 2026-11-30
+- **Cause:** a "Safe Daily Range (Dog)" column of unknown origin, in per-kg-of-BODY-WEIGHT units, copied
+  into the Supabase "vitamins and minerals list" table → `lib/ingredientDatabase.ts` → the Aug 4 flashcard
+  pack (Pinecone) → the app's vitamin D card. Checked against AAFCO for a 75 lb dog: selenium ~5× and
+  iodine ~2× OVER the AAFCO maximum; potassium ~50× and choline ~15× too low; vitamin D below the minimum
+  but labelled "STRICT".
+- ✅ Replaced everywhere with AAFCO's own adult limits per kg of food (dry matter) — the app's
+  AAFCO_PROFILES table: the app's D3 card, `lib/ingredientDatabase.ts` (20), the Supabase table (12, done
+  and read back), the flashcard pack JSON (46 pairs).
+- [ ] **Kyle runs once** (Claude's write to live Pinecone was blocked):
+      `cd ~/Documents/Projects/dog-food-scanner/common-sense-dog-ai && node scripts/fix_pairs.mjs scripts/qa-vitamin-mineral-reference-2026-08-04.json 0,1,3,4,6,7,9,10,12,13,15,16,18,19,21,22,27,28,30,31,36,37,39,40,42,43,45,46,48,49,51,52,54,55,57,58,60,61,63,64,66,67,69,70,72,73`
+      It only overwrites answers that already exist, then reads one back. Costs a fraction of a cent.
+- Rule going forward: no per-body-weight dose numbers unless they come from a source we've read.
+
 ## 🧾 Ingredient-by-ingredient breakdown (Kyle's plan, 2026-11-29)
 Format = the deduction blueprint (CLAUDE.md): points · short why · 2–3 facts (up to 10 for important
 ones) · 📚 one real study (or "No dog trial yet"). Notes live in `lib/scoring-v2-notes.ts`.

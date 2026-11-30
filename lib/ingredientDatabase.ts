@@ -17,6 +17,8 @@ export interface VitaminEntry {
   preferredNaturalSources: string
   longTermRisk: string
   organsAffected: string
+  /** AAFCO adult min/max per kg of food (dry matter). Was per-body-weight numbers, several of them wrong
+   *  (selenium/iodine above the AAFCO max, potassium/choline far too low) — replaced 2026-11-30. */
   safeDailyRange: string
   appFlag: string                 // what to show in app
   combinationFlags?: string[]     // other ingredients that compound the risk
@@ -62,7 +64,7 @@ export const VITAMIN_DATABASE: VitaminEntry[] = [
     preferredNaturalSources: 'Liver, fish oil, egg yolk — whole food sources are preferred',
     longTermRisk: 'Accumulates in fat — excess causes bone pain, soft tissue calcification, liver damage (hypervitaminosis A)',
     organsAffected: 'Liver, bones, kidneys, skin',
-    safeDailyRange: '50–100 IU/kg body weight/day',
+    safeDailyRange: 'AAFCO: 5,000–250,000 IU per kg of food (dry matter)',
     appFlag: '⚠️ Fat-soluble — accumulates. Double-flag if product contains liver AND synthetic Vitamin A — excess risk.',
     combinationFlags: ['liver', 'chicken liver', 'beef liver'],
   },
@@ -75,7 +77,7 @@ export const VITAMIN_DATABASE: VitaminEntry[] = [
     preferredNaturalSources: 'Whole grains, meat, organ meats',
     longTermRisk: 'Deficiency more dangerous than excess. Excess excreted in urine.',
     organsAffected: 'Brain, nervous system, heart',
-    safeDailyRange: '0.02 mg/kg body weight/day',
+    safeDailyRange: 'AAFCO: at least 2.25 mg per kg of food (dry matter)',
     appFlag: 'Safe synthetic form. Deficiency causes neurological issues.',
   },
   {
@@ -87,7 +89,7 @@ export const VITAMIN_DATABASE: VitaminEntry[] = [
     preferredNaturalSources: 'Organ meats, eggs, whole foods',
     longTermRisk: 'Minimal toxicity. Excess excreted safely.',
     organsAffected: 'Eyes, skin, liver, adrenal glands',
-    safeDailyRange: '0.05 mg/kg body weight/day',
+    safeDailyRange: 'AAFCO: at least 5.2 mg per kg of food (dry matter)',
     appFlag: 'Safe. Synthetic form nearly identical to natural.',
   },
   {
@@ -99,7 +101,7 @@ export const VITAMIN_DATABASE: VitaminEntry[] = [
     preferredNaturalSources: 'Meat, fish, organ meats',
     longTermRisk: 'High doses: liver damage, GI issues. Deficiency causes black tongue disease in dogs.',
     organsAffected: 'Liver, skin, GI tract',
-    safeDailyRange: '0.45 mg/kg body weight/day',
+    safeDailyRange: 'AAFCO: at least 13.6 mg per kg of food (dry matter)',
     appFlag: 'Generally safe. Flag absence in budget foods.',
   },
   {
@@ -111,7 +113,7 @@ export const VITAMIN_DATABASE: VitaminEntry[] = [
     preferredNaturalSources: 'Meat, fish, poultry, whole grains',
     longTermRisk: 'Chronic excess causes peripheral neuropathy — nerve damage in limbs, loss of coordination.',
     organsAffected: 'Nervous system, liver, kidneys',
-    safeDailyRange: '0.04 mg/kg body weight/day',
+    safeDailyRange: 'AAFCO: at least 1.5 mg per kg of food (dry matter)',
     appFlag: '⚠️ Safe at normal levels but toxic in chronic excess. Flag very high B6.',
   },
   {
@@ -123,7 +125,7 @@ export const VITAMIN_DATABASE: VitaminEntry[] = [
     preferredNaturalSources: 'Organ meats, meat, fish, eggs',
     longTermRisk: 'Very low toxicity. Excess excreted. Cyanocobalamin contains trace cyanide — negligible but inferior.',
     organsAffected: 'Nervous system, bone marrow, liver',
-    safeDailyRange: '0.001 mg/kg body weight/day',
+    safeDailyRange: 'AAFCO: at least 0.028 mg per kg of food (dry matter)',
     appFlag: '💡 Methylcobalamin is the preferred bioavailable form. Cyanocobalamin is a lower-quality signal.',
   },
   {
@@ -135,7 +137,7 @@ export const VITAMIN_DATABASE: VitaminEntry[] = [
     preferredNaturalSources: 'Fatty fish, fish oil, egg yolk, liver — whole food sources only',
     longTermRisk: '🚨 TOXICITY RISK: Excess D3 causes hypercalcemia — calcium deposits in kidneys, heart, blood vessels. Kidney failure and death possible. Several pet food recalls involved Vitamin D3 overdose.',
     organsAffected: 'Kidneys, heart, blood vessels, bones',
-    safeDailyRange: '3.4 IU/kg body weight/day (STRICT)',
+    safeDailyRange: 'AAFCO: 500–3,000 IU per kg of food (dry matter) — a tight range (STRICT)',
     appFlag: '🚨 HIGH RISK in excess. One of the most dangerous vitamins for dogs when over-supplemented. Double-flag if product also contains fish meal.',
     combinationFlags: ['fish meal', 'salmon meal', 'herring meal', 'fish oil'],
   },
@@ -148,7 +150,7 @@ export const VITAMIN_DATABASE: VitaminEntry[] = [
     preferredNaturalSources: 'Sunflower seeds, almonds, fish oil, whole foods',
     longTermRisk: 'Synthetic dl-alpha tocopherol is less bioavailable than natural d-alpha. Very high doses may interfere with Vitamin K absorption.',
     organsAffected: 'Immune system, skin, muscles, reproductive system',
-    safeDailyRange: '2 IU/kg body weight/day',
+    safeDailyRange: 'AAFCO: at least 50 IU per kg of food (dry matter)',
     appFlag: '💡 Natural d-alpha tocopherol (no "l") is superior. Synthetic dl-alpha is acceptable but a lower quality signal. Mixed tocopherols = best form.',
   },
   {
@@ -172,7 +174,7 @@ export const VITAMIN_DATABASE: VitaminEntry[] = [
     preferredNaturalSources: 'Egg yolks, liver, organ meats',
     longTermRisk: 'No known toxicity. Excess excreted safely. Note: raw egg whites block biotin absorption.',
     organsAffected: 'Skin, coat, liver, nervous system',
-    safeDailyRange: '0.02 mg/kg body weight/day',
+    safeDailyRange: 'No AAFCO minimum for dogs',
     appFlag: 'Safe. Note if owner feeds raw eggs — whites block biotin absorption.',
   },
   {
@@ -184,7 +186,7 @@ export const VITAMIN_DATABASE: VitaminEntry[] = [
     preferredNaturalSources: 'Egg yolks, liver, meat, fish',
     longTermRisk: 'Excess: fishy odor, GI issues, low blood pressure at very high doses.',
     organsAffected: 'Liver, brain, kidneys',
-    safeDailyRange: '50–100 mg/kg food',
+    safeDailyRange: 'AAFCO: at least 1,360 mg per kg of food (dry matter)',
     appFlag: 'Essential nutrient. Standard synthetic form is acceptable.',
   },
 ]
@@ -202,7 +204,7 @@ export const MINERAL_DATABASE: MineralEntry[] = [
     syntheticFormQuality: 'acceptable',
     longTermRisk: 'Excess causes skeletal deformities in large-breed puppies, soft tissue calcification, kidney stones.',
     organsAffected: 'Bones, kidneys, heart, muscles',
-    safeDailyRange: '50 mg/kg body weight/day',
+    safeDailyRange: 'AAFCO: 0.5–2.5% of the food (dry matter)',
     appFlag: '⚠️ Large-breed puppies especially sensitive to excess. Balance with phosphorus (ideal Ca:P ratio 1.2:1).',
   },
   {
@@ -215,7 +217,7 @@ export const MINERAL_DATABASE: MineralEntry[] = [
     syntheticFormQuality: 'acceptable',
     longTermRisk: 'Excess phosphorus damages kidneys over time. Critical restriction for dogs with chronic kidney disease (CKD).',
     organsAffected: 'Kidneys, bones, liver',
-    safeDailyRange: '40 mg/kg body weight/day',
+    safeDailyRange: 'AAFCO: 0.4–1.6% of the food (dry matter); Ca:P 1:1 to 2:1',
     appFlag: '🚨 Flag for dogs with kidney disease — high phosphorus accelerates CKD progression.',
   },
   {
@@ -228,7 +230,7 @@ export const MINERAL_DATABASE: MineralEntry[] = [
     syntheticFormQuality: 'acceptable',
     longTermRisk: 'Magnesium oxide is poorly absorbed and causes GI upset. Excess from absorbable forms causes diarrhea, low blood pressure.',
     organsAffected: 'Muscles, nerves, kidneys, heart',
-    safeDailyRange: '8.8 mg/kg body weight/day',
+    safeDailyRange: 'AAFCO: at least 0.06% of the food (dry matter)',
     appFlag: '💡 Magnesium oxide = cheap and poorly bioavailable. Citrate or glycinate forms are significantly better.',
   },
   {
@@ -241,7 +243,7 @@ export const MINERAL_DATABASE: MineralEntry[] = [
     syntheticFormQuality: 'acceptable',
     longTermRisk: 'Zinc oxide is poorly bioavailable. Zinc toxicity: hemolytic anemia, liver and kidney damage. Some breeds have zinc malabsorption.',
     organsAffected: 'Liver, kidneys, immune system, skin',
-    safeDailyRange: '2 mg/kg body weight/day',
+    safeDailyRange: 'AAFCO: at least 80 mg per kg of food (dry matter)',
     appFlag: '💡 Zinc proteinate/chelate = best form. Zinc oxide = cheap and poorly absorbed — lower quality signal.',
     breedWarnings: ['Siberian Husky', 'Alaskan Malamute', 'Samoyed'],
   },
@@ -255,7 +257,7 @@ export const MINERAL_DATABASE: MineralEntry[] = [
     syntheticFormQuality: 'acceptable',
     longTermRisk: 'Iron overload damages liver. Ferric oxide is essentially unabsorbable — used as a colorant only.',
     organsAffected: 'Liver, bone marrow, spleen',
-    safeDailyRange: '1.32 mg/kg body weight/day',
+    safeDailyRange: 'AAFCO: at least 40 mg per kg of food (dry matter)',
     appFlag: '🚨 Ferric oxide = cosmetic colorant with zero nutritional value. Flag it. Ferrous sulfate is the acceptable supplemental form.',
   },
   {
@@ -268,7 +270,7 @@ export const MINERAL_DATABASE: MineralEntry[] = [
     syntheticFormQuality: 'acceptable',
     longTermRisk: 'Copper storage disease in predisposed breeds — copper accumulates in liver causing cirrhosis and liver failure.',
     organsAffected: 'Liver (primary), nervous system',
-    safeDailyRange: '0.33 mg/kg body weight/day',
+    safeDailyRange: 'AAFCO: at least 7.3 mg per kg of food (dry matter); no maximum — watch the total (Labradors)',
     appFlag: '🚨 BREED RISK: Copper toxicosis is serious for predisposed breeds. Copper proteinate is safer than copper sulfate.',
     breedWarnings: ['Bedlington Terrier', 'Labrador Retriever', 'Doberman Pinscher', 'West Highland White Terrier', 'Dalmatian', 'Skye Terrier'],
   },
@@ -282,7 +284,7 @@ export const MINERAL_DATABASE: MineralEntry[] = [
     syntheticFormQuality: 'acceptable',
     longTermRisk: '⚠️ Very narrow margin between deficiency and toxicity. Excess (selenosis): vomiting, hair loss, neurological damage, death at high doses.',
     organsAffected: 'Thyroid, liver, kidneys, immune system',
-    safeDailyRange: '0.11 mg/kg body weight/day (STRICT)',
+    safeDailyRange: 'AAFCO: 0.35–2 mg per kg of food (dry matter) — the narrowest range of any nutrient (STRICT)',
     appFlag: '🚨 Very narrow safe range. Selenium yeast is safer and more bioavailable than sodium selenite. Flag sodium selenite as lower quality.',
   },
   {
@@ -295,7 +297,7 @@ export const MINERAL_DATABASE: MineralEntry[] = [
     syntheticFormQuality: 'acceptable',
     longTermRisk: 'Excess iodine paradoxically disrupts thyroid — causes hypothyroidism or hyperthyroidism. Kelp/seaweed additives can compound this risk.',
     organsAffected: 'Thyroid gland, metabolism',
-    safeDailyRange: '0.22 mg/kg body weight/day',
+    safeDailyRange: 'AAFCO: 1–11 mg per kg of food (dry matter)',
     appFlag: '⚠️ Flag if product has both potassium iodide AND kelp/seaweed — double iodine source, thyroid disruption risk.',
     combinationFlags: ['kelp', 'seaweed', 'bladderwrack', 'ascophyllum nodosum'],
   },
@@ -323,7 +325,7 @@ export const MINERAL_DATABASE: MineralEntry[] = [
     syntheticFormQuality: 'acceptable',
     longTermRisk: 'Excess causes hypertension, kidney strain, worsens heart disease. Many pet foods use excess sodium as a flavor enhancer.',
     organsAffected: 'Kidneys, heart, blood vessels, brain',
-    safeDailyRange: '13 mg/kg body weight/day',
+    safeDailyRange: 'AAFCO: at least 0.08% of the food (dry matter)',
     appFlag: '⚠️ Flag high sodium for dogs with heart or kidney disease.',
   },
   {
@@ -336,7 +338,7 @@ export const MINERAL_DATABASE: MineralEntry[] = [
     syntheticFormQuality: 'acceptable',
     longTermRisk: 'Excess rare from food. Deficiency causes muscle weakness and heart arrhythmia.',
     organsAffected: 'Heart, kidneys, muscles',
-    safeDailyRange: '1.3 mg/kg body weight/day minimum',
+    safeDailyRange: 'AAFCO: at least 0.6% of the food (dry matter)',
     appFlag: 'Safe at normal dietary levels.',
   },
 ]

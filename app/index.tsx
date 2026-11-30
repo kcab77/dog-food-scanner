@@ -9192,7 +9192,7 @@ export default function App() {
               name: "Vitamin D3",
               rating: "🚨",
               form: "Cholecalciferol",
-              risk: "Most dangerous vitamin for dogs in excess. Multiple FDA recalls from D3 overdose causing kidney failure and death. Extremely narrow safe range — 3.4 IU/kg/day.",
+              risk: "Most dangerous vitamin for dogs in excess. Multiple FDA recalls from D3 overdose causing kidney failure and death. Tight safe range — AAFCO allows only 500–3,000 IU per kg of food.",
             },
             {
               name: "Vitamin E",
