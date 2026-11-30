@@ -45,6 +45,12 @@ TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was ref
     database foods (e.g. Nutragold, Araton maxi). The breakdown text now reads both spellings; the
     **score** fix is one line (treat sulphate = sulfate, manganous = manganese, cupric = copper) but it
     moves scores, so it waits for Kyle's OK.
+19. **🐞 Scoring question: "fruit/veg before meat or organs" docks raw foods for a normal label.** Primal
+    Freeze-Dried Duck lists duck, necks, wings, THEN kale (#4), then hearts and gizzards — and loses −4
+    because kale/carrots/squash sit above the organs. But organs should only be ~10% of the bowl, so veg
+    above organs is expected. Suggest: only dock veg listed before the FIRST meat. Moves scores → Kyle's OK.
+    (Also new: sunflower seeds breakdown — "whole seed is the same omega-6 fat as the oil" is my wording,
+    from Kyle's lipoma note that lists sunflower oil as avoid.)
 17. **Non-English labels** (Norwegian, French, German open-data rows) make up most of what's still
     unmatched — "mineraler", "korn", "céréales", "Bierhefe"… Only matters if non-English scans come in.
 
