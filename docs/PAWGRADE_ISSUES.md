@@ -6,6 +6,25 @@ Kyle's running list of what's wrong with the app. Add to it as things come up; m
 **Last updated:** 2026-11-27 · **Live on the App Store: 1.9.2 (66).** 1.9.3 (67) and 1.9.4 (68–71) on
 TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was refused (see below).
 
+## 🗂️ ISSUES TO TALK THROUGH — saved during the ingredient breakdowns (Kyle: "save all the issues and at the end we can talk about it and fix them")
+1. **Bracket splitting bug (scoring).** "vegetables (carrots, peas)" → the peas inside the group count as
+   their own top-5 ingredient (−7). Fix = split only on commas outside brackets. Changes some scores.
+2. **French / non-English labels** — "68% bœuf" not recognised as meat (open-data rows only today).
+3. **Cellulose study** — the old note's Beagle digestion numbers (11% vs 29%) aren't verified.
+4. **Website AI has two DCM answers that disagree** (June myth-busters: "taurine wasn't the cause" vs Aug
+   heart pack: "missing meat → low taurine"). Pick one and update the other.
+5. **Kyle to run the Pinecone fix** for the 46 vitamin/mineral answers (command in the 🔢 section below).
+6. **Facts that came from OUTSIDE Kyle's material** (please eyeball): xylitol is also sold as "birch
+   sugar"; ethoxyquin "ask the maker" advice; garlic "seasoning amount is fine" wording; L-carnitine's
+   food sources (red meat, heart); the copper study (Dirksen & Fieten 2017); Dr. Judy quotes (her site).
+7. **Scoring vs ratings:** gluten and canola/vegetable oil are rated "moderate" (Dr. Judy) but v2 charges
+   them through the protein-booster (−4) and seed-oil (−3) rules, not the moderate tier (−5). Fine, or
+   switch?
+8. **Selenite −10 on ~100 foods** is the single biggest common deduction — keep severe, or moderate?
+9. **Sorbitol** — Dr. Judy's 2017 vs 2018 posts disagree; set to moderate for now.
+10. **Supabase `ingredients` table** (enrichment only) still has some pre-Dr.-Judy ratings — resync.
+11. **Label-numbers switch** (`LABEL_NUMBERS_COUNT`) — still ON; Kyle's yes/no pending.
+
 ## 🔢 Wrong "safe range" numbers — found + fixed 2026-11-30
 - **Cause:** a "Safe Daily Range (Dog)" column of unknown origin, in per-kg-of-BODY-WEIGHT units, copied
   into the Supabase "vitamins and minerals list" table → `lib/ingredientDatabase.ts` → the Aug 4 flashcard
