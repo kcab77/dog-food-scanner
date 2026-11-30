@@ -38,6 +38,13 @@ TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was ref
     lactic acid "harmless at food levels"; L-lysine "tops up plant-heavy protein"; tomato pomace (fiber,
     lycopene); yucca "mostly for stool odor"; rice bran, alfalfa, miscanthus grass, tryptophan basics; "in a
     food the glucosamine amount is usually small"; EU labeling rules allow category names.
+    **Stragglers (same night):** tomato "green stems and leaves are toxic"; clay "can bind mold toxins";
+    cobalt, sodium phosphate, threonine basics; cheese "some dogs don't digest lactose well".
+18. **🐞 Scoring bug: UK spelling "sulphate" isn't caught.** The v2 scorer only matches "sulfate", so
+    EU/UK labels ("manganous sulphate", "copper (II) sulphate") skip the sulfate deductions — 14 of the 467
+    database foods (e.g. Nutragold, Araton maxi). The breakdown text now reads both spellings; the
+    **score** fix is one line (treat sulphate = sulfate, manganous = manganese, cupric = copper) but it
+    moves scores, so it waits for Kyle's OK.
 17. **Non-English labels** (Norwegian, French, German open-data rows) make up most of what's still
     unmatched — "mineraler", "korn", "céréales", "Bierhefe"… Only matters if non-English scans come in.
 

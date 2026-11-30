@@ -711,7 +711,7 @@ const GUIDE: [RegExp, Blueprint][] = [
     facts: ['Needed for fluid balance and nerves.', "Use it to tell a real amount from a sprinkle."],
     study: '📚 AAFCO labeling rules: ingredients are listed heaviest first.',
   }],
-  [/iodate|iodide|kelp|seaweed/, {
+  [/iodate|lodate|iodide|kelp|seaweed/, {
     why: 'Iodine — needed for the thyroid, with a ceiling.',
     natural: 'A small pinch of kelp, or fish.',
     lookFor: 'Position: N/A. Calcium iodate or potassium iodide are normal forms.',
@@ -892,7 +892,7 @@ const FOODS: [RegExp, Blueprint][] = [
   [/\bdandelion\b/, produce('Dandelion', 'Vitamins A, C and K, iron, calcium and potassium — liver support.', null)],
   [/\bbeets?\b(?! pulp)/, produce('Beets', 'Fiber, folate and antioxidants.', null)],
   [/\basparagus\b/, produce('Asparagus', 'Fiber, folate and vitamin K.', null)],
-  [/\bflax/, {
+  [/\bflax|linseed/, {
     why: 'Flaxseed — fiber and plant omega-3 (ALA).',
     naturalLabel: 'What it gives',
     natural: 'Fiber, lignans, magnesium and ALA omega-3.',
@@ -1041,6 +1041,24 @@ const BATCH3: [RegExp, Blueprint][] = [
     facts: ['Meets the methionine requirement; some foods use it to acidify urine.', 'Dogs use the L-form and convert the D-form.'],
     study: '📚 No evidence of harm at label levels — a standard feed additive.',
   }],
+  [/^(copper|manganese|zinc|iron)$/, {
+    why: "A mineral — but the label doesn't say which form.",
+    lookFor: 'Position: N/A — minerals sit after salt.',
+    facts: ['Form is what matters: chelated (proteinate) is best, sulfate is the middle, oxide is the worst.', 'When the form is not named, check the brand website for the full list.'],
+    study: AAFCO_STUDY,
+  }],
+  [/threonine/, {
+    why: 'L-threonine — an added amino acid; fine.',
+    lookFor: 'Position: N/A.',
+    facts: ['Often added to top up plant-heavy protein.'],
+    study: '📚 No dog trial needed — a standard amino acid.',
+  }],
+  [/\bcheese\b/, {
+    why: 'Cheese — a flavor add-in.',
+    lookFor: 'Lower on the list is better.',
+    facts: ['Fine in small amounts.', 'Some dogs do not digest lactose well — loose stool is the sign.'],
+    study: '📚 No dog trial read yet.',
+  }],
   [/\bl-?lysine\b|\blysine\b/, {
     why: 'L-lysine — an added amino acid; fine.',
     lookFor: 'Position: N/A.',
@@ -1169,7 +1187,13 @@ export function blueprintFor(label: string): Blueprint | undefined {
  * (longest matching term wins, so "copper sulfate" beats "sulfate"), then ingredient rules (corn,
  * by-products, peas, plant protein, fish oil), then the vitamin & mineral guide. */
 export function guideFor(name: string): Blueprint | undefined {
-  const s = (name ?? '').toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').trim();
+  // UK/EU spellings → the ones the notes use ("sulphate", "manganous", "cupric").
+  const uk = (x: string) => x.replace(/sulphate/g, 'sulfate').replace(/manganous/g, 'manganese').replace(/cupric/g, 'copper').replace(/\((ii|iii)\)/g, ' ');
+  const full = uk((name ?? '').toLowerCase());
+  let s = full.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  // "manganese (manganous sulphate monohydrate) 35 mg" — the form is inside the brackets.
+  const inner = full.match(/^(copper|manganese|zinc|iron|selenium|iodine)\b[^([]*[([](.+?)(?:[)\]]|$)/);
+  if (inner && /sulfate|oxide|chelate|proteinate|glycin|amino|selenite|yeast|iodate|iodide|carbonate|complex/.test(inner[2])) s = `${inner[1]} ${inner[2]}`.replace(/\s+/g, ' ').trim();
   if (!s) return undefined;
   const hit = Object.keys(HARMFUL).filter((k) => s.includes(k)).sort((a, b) => b.length - a.length)[0];
   if (hit) return HARMFUL[hit];
@@ -1178,7 +1202,7 @@ export function guideFor(name: string): Blueprint | undefined {
   if (/caramel colou?r/.test(s)) return blueprintFor('Caramel color');
   if (/\b(red|yellow|blue|green) ?(no\.? ?)?\d+\b|artificial colou?rs?|titanium dioxide|fd&c/.test(s)) return blueprintFor('Artificial color');
   if (/\b(corn|maize)\b/.test(s) && !/\b(gluten|syrup|oil|protein)\b/.test(s)) return blueprintFor('Corn:');
-  if (/\b(corn gluten|pea protein|potato protein|soy protein|rice protein|wheat gluten|soybean meal|canola meal|soy flour)\b/.test(s)) return blueprintFor('Plant protein booster');
+  if (/\b(corn gluten|corn protein|pea protein|potato protein|soy protein|rice protein|wheat gluten|soybean meal|canola meal|soy flour)\b/.test(s)) return blueprintFor('Plant protein booster');
   if (/\b(peas?|lentils?|chick ?peas?|garbanzo|fava|faba)\b/.test(s)) return blueprintFor('Peas/lentils in the top 5');
   if (/\b(fish|salmon|herring|sardine|anchovy|menhaden|pollock|krill|algal) oil\b|cod liver oil/.test(s)) {
     const b = positiveBlueprintFor('fish oil (#1, above the salt line)');
