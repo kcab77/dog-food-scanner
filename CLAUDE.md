@@ -287,7 +287,9 @@ Scoring algorithm (**do not change scoring without asking Kyle** — full detail
 - **Deduction blueprint (2026-11-29, Kyle) — every deduction on the results screen:** the points on
   the row · a short **why** (one sentence) · **2–3 short fact bullets** (more only if it really
   matters) · **📚 one trial or study** — a real, read source (docs/SOURCES.md), or an honest "No dog
-  trial yet". Short sentences, so it doesn't overwhelm. Lives in `lib/scoring-v2-notes.ts`; carb lines
+  trial yet". Short sentences, so it doesn't overwhelm. **Since 2026-11-30, two lines above the bullets:**
+  🥩 *Natural sources* (real foods + amounts) and 🔎 *On the label* (where it should sit, or "N/A" when
+  position doesn't matter — e.g. minerals, always after salt). Lives in `lib/scoring-v2-notes.ts`; carb lines
   set their own. The same note on several lines (four sulfates) shows its bullets once.
 - **Kibble grade (2026-11-29, Kyle).** Kibble shows two grades: the overall grade (vs ALL food —
   mostly C/D on purpose) and a 🥣 kibble grade (vs other kibble: A = top 10% "Top-tier kibble" … F),

@@ -7360,6 +7360,18 @@ function V2SimpleRow({ line, tone }: { line: V2Result["lines"][number]; tone: "g
       {line.why ? (
         <Text style={{ color: t.text, fontSize: 12.5, lineHeight: 18, marginTop: 3, marginLeft: 20 }}>{line.why}</Text>
       ) : null}
+      {line.natural ? (
+        <Text style={{ color: t.text, fontSize: 12, lineHeight: 17, marginTop: 4, marginLeft: 20 }}>
+          <Text style={{ fontWeight: "800" }}>🥩 Natural sources: </Text>
+          {line.natural}
+        </Text>
+      ) : null}
+      {line.lookFor ? (
+        <Text style={{ color: t.text, fontSize: 12, lineHeight: 17, marginTop: 3, marginLeft: 20 }}>
+          <Text style={{ fontWeight: "800" }}>🔎 On the label: </Text>
+          {line.lookFor}
+        </Text>
+      ) : null}
       {line.facts?.length ? (
         <View style={{ marginTop: 2, marginLeft: 20 }}>
           {line.facts.map((f) => (

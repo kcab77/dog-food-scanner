@@ -61,6 +61,9 @@ export type V2Line = {
   facts?: string[];
   /** ONE trial/study line, starting 📚 — or an honest "No dog trial" (lib/scoring-v2-notes.ts). */
   study?: string;
+  /** 🥩 natural food sources (+ amounts) and 🔎 what to look for on the label — shown above the bullets. */
+  natural?: string;
+  lookFor?: string;
 };
 
 export type V2Warning = { icon: string; title: string; detail: string; organ?: string; level: 'high' | 'moderate' | 'info' };
@@ -914,6 +917,8 @@ export function scoreFoodV2(
     shownBlueprints.add(key);
     if (!l.facts?.length && b.facts.length) l.facts = b.facts;
     if (!l.study) l.study = b.study;
+    if (!l.natural && b.natural) l.natural = b.natural;
+    if (!l.lookFor && b.lookFor) l.lookFor = b.lookFor;
   }
   const sections: V2Section[] = SECTION_ORDER
     .map((c) => ({ category: c, ...SECTION_INFO[c], subtotal: categories[c], lines: lines.filter((l) => l.category === c) }))

@@ -14,7 +14,22 @@
  * come from her own articles on drjudymorgan.com (read 2026-11-27/28/29).
  * Applied by scoreFoodV2 to every line with value < 0 that doesn't already carry its own notes.
  */
-export type Blueprint = { why: string; facts: string[]; study: string };
+/** natural = 🥩 where it comes from in real food (+ amounts) · lookFor = 🔎 what to check on the label
+ *  (position, or "N/A" when position doesn't matter). Both shown ABOVE the bullets (Kyle, 2026-11-30). */
+export type Blueprint = { why: string; natural?: string; lookFor?: string; facts: string[]; study: string };
+
+// Natural sources — from the app's own NUTRIENTS table (Kyle-reviewed) + Kyle's feeding amounts.
+const ORGAN_SHARE = 'Liver about 5% of the bowl; all organs together about 10%.';
+const SRC = {
+  selenium: `Kidney, fish, eggs and turkey. Kidney is part of the ~10% organ share; about 1 egg a day and half a can of sardines for a big dog (Hershey, 75 lb).`,
+  copper: `A little beef liver, or mussels. ${ORGAN_SHARE}`,
+  iron: `Liver, spleen, heart and red meat. ${ORGAN_SHARE}`,
+  zinc: 'Red meat, oysters, pumpkin seeds and heart.',
+  manganese: 'Mussels (blue or green-lipped), pumpkin seeds, spinach and oats.',
+  magnesium: 'Pumpkin seeds, spinach, sardines and hemp seeds.',
+};
+const LABEL_MINERAL = (good: string, ok: string, bad: string) =>
+  `Position: N/A — minerals always sit after salt. Look for ${good} ✅ · ${ok} is OK · ${bad} ❌.`;
 
 const NO_TRIAL_JUDY = "📚 No dog trial yet — rated on Dr. Judy Morgan's view.";
 const PENTOBARBITAL = "📚 FDA 2018: a euthanasia drug turned up in Gravy Train and Kibbles 'n Bits — from rendered fat. 107 million cans recalled.";
@@ -37,6 +52,8 @@ const FISH_OIL_FACTS = [
   'Start low, with a meal, and build up over 2–4 weeks. It takes 6–8 weeks to build into the cells.',
   'Sardines in water are the best-value source — low mercury.',
 ];
+const FISH_OIL_NATURAL = 'Sardines, mackerel, salmon and anchovies. A can of sardines has about 1,400 mg of omega-3.';
+const FISH_OIL_LOOKFOR = 'Above the salt line = a real amount; below it = a sprinkle. Look for fish oil or a named fish oil (salmon, pollock) ✅ — flax alone ❌.';
 const FISH_OIL_STUDY = "📚 Roush 2010 (randomized, 127 arthritic dogs, 18 vet clinics): on an omega-3-heavy food (ratio cut 34-fold), dogs rose and played better by 6 weeks and walked better by 12. Some authors from Hill's.";
 
 /** Rules, matched on the line's label. First match wins. */
@@ -73,6 +90,8 @@ const RULES: [RegExp, Blueprint][] = [
   }],
   [/^No meaningful fish or fish oil/, {
     why: 'No real fish or fish oil — no EPA/DHA omega-3. Easy fix: sardines or fish oil.',
+    natural: FISH_OIL_NATURAL,
+    lookFor: FISH_OIL_LOOKFOR,
     facts: FISH_OIL_FACTS,
     study: FISH_OIL_STUDY,
   }],
@@ -174,13 +193,20 @@ const HARMFUL: Record<string, Blueprint> = {
   // MINERAL_FORMS_CHEATSHEET.md (canonical) and the app's own selenite note. A Europe PMC search
   // (2026-11-29) found no dog trial comparing selenium forms — so the study line says so.
   'sodium selenite': {
-    why: 'Inorganic selenium — the form to avoid.',
+    why: 'Inorganic selenium — the form to avoid, in the mineral with the tightest safe range.',
+    natural: SRC.selenium,
+    lookFor: 'Position: N/A — minerals always sit after salt. Look for "selenium yeast" or "selenomethionine" ✅ · "sodium selenite" or "selenate" ❌. There is no middle grade.',
     facts: [
-      'Selenium has the narrowest safe range of any nutrient: AAFCO allows 0.35–2 mg/kg — only about 6× apart.',
+      'Narrowest safe range of any nutrient: AAFCO allows 0.35–2 mg/kg of food — only about 6× apart.',
+      'Too little: stiff, weak muscles, a weaker heart muscle, poor immunity and thyroid.',
+      'Too much (selenosis): vomiting, diarrhea, hair loss, nerve damage.',
+      "You can't tell from the label — it never says how much.",
+      "Routine bloodwork doesn't check selenium — ask your vet to test it separately.",
+      "Don't add selenium supplements on top of a complete food.",
+      'Fresh and freeze-dried count too: "complete and balanced" ones meet the same range — check which form they use.',
+      'Homemade bowls get selenium only from food — kidney, fish and eggs.',
       'Selenite absorbs about 50–60%, organic forms 70–85% — so more has to be added.',
-      'Inorganic selenium can build up and stress the liver and kidneys.',
-      'Better form: selenium yeast or selenomethionine — better absorbed and better tolerated.',
-      'On a label, look for "selenium yeast" instead.',
+      'Selenium helps turn thyroid hormone T4 into active T3.',
     ],
     study: '📚 No dog trial comparing selenium forms yet — the differences come from lab and livestock studies.',
   },
@@ -190,6 +216,8 @@ const HARMFUL: Record<string, Blueprint> = {
   // = "acceptable"). Outside sources: Dr. Judy's article quote, Dirksen & Fieten 2017 (copper).
   'copper sulfate': {
     why: 'Copper in a middle-grade form — the real worry is how much copper.',
+    natural: SRC.copper,
+    lookFor: LABEL_MINERAL('"copper proteinate"', 'copper sulfate', 'copper oxide'),
     facts: [
       'Sulfate is the middle grade: chelated (proteinate) is best, oxide worst.',
       'Copper can build up in the liver — Labs, Bedlingtons and Dalmatians are prone.',
@@ -200,46 +228,64 @@ const HARMFUL: Record<string, Blueprint> = {
   },
   'ferrous sulfate': {
     why: 'Iron in a middle-grade form.',
+    natural: SRC.iron,
+    lookFor: LABEL_MINERAL('"iron proteinate"', 'ferrous sulfate', 'iron (ferric) oxide'),
     facts: ['Acceptable — iron proteinate is better.', 'Real iron shortage is rare from food — usually fleas, worms or blood loss.', 'Too much iron stresses the liver.'],
     study: '📚 No dog trial comparing iron forms yet.',
   },
   'zinc sulfate': {
     why: 'Zinc in a middle-grade form.',
+    natural: SRC.zinc,
+    lookFor: LABEL_MINERAL('"zinc proteinate"', 'zinc sulfate', 'zinc oxide'),
     facts: ['Acceptable — zinc proteinate (chelated) absorbs better.', 'Zinc keeps skin, coat and immunity healthy.', 'Huskies and Malamutes absorb zinc poorly — form matters more for them.'],
     study: '📚 No dog trial comparing zinc forms yet.',
   },
   'manganese sulfate': {
     why: 'Manganese in a middle-grade form.',
+    natural: SRC.manganese,
+    lookFor: LABEL_MINERAL('"manganese proteinate"', 'manganese sulfate', 'manganese oxide'),
     facts: ['Acceptable — manganese proteinate is better.', 'Manganese builds bone and powers enzymes.', 'Low risk from food.'],
     study: '📚 No dog trial comparing manganese forms yet.',
   },
   'manganese oxide': {
     why: "Manganese in its cheapest, least-absorbed form.",
+    natural: SRC.manganese,
+    lookFor: LABEL_MINERAL('"manganese proteinate"', 'manganese sulfate', 'manganese (manganous) oxide'),
     facts: ['Oxide is the worst grade — proteinate is best.', '"Manganous oxide" is the same thing.', 'Dogs absorb very little of it.'],
     study: '📚 No dog trial comparing manganese forms yet.',
   },
   'zinc oxide': {
     why: 'Zinc in its cheapest, least-absorbed form.',
+    natural: SRC.zinc,
+    lookFor: LABEL_MINERAL('"zinc proteinate"', 'zinc sulfate', 'zinc oxide'),
     facts: ["Your dog may not get the zinc it needs from it.", 'Low zinc shows as crusty skin around the mouth, eyes and paws.', 'Better: zinc proteinate.'],
     study: '📚 No dog trial comparing zinc forms yet.',
   },
   'magnesium oxide': {
     why: 'Magnesium in its least-absorbed form.',
+    natural: SRC.magnesium,
+    lookFor: LABEL_MINERAL('"magnesium proteinate"', 'magnesium sulfate', 'magnesium oxide'),
     facts: ['Poorly absorbed, and it can upset the stomach.', 'Magnesium runs muscles, nerves and the heart.', 'Better: magnesium proteinate.'],
     study: '📚 No dog trial comparing magnesium forms yet.',
   },
   'iron oxide': {
     why: 'Iron used as a coloring — not nutrition.',
+    natural: SRC.iron,
+    lookFor: 'Position: N/A — it is a colorant. Skip foods that list iron or ferric oxide.',
     facts: ['Essentially unabsorbable.', 'It makes food look meatier — for you, not your dog.', 'A sign the food was designed for the shelf.'],
     study: '📚 No dog trial — it is a colorant, not a nutrient.',
   },
   'copper oxide': {
     why: 'Copper in a form dogs barely absorb.',
+    natural: SRC.copper,
+    lookFor: LABEL_MINERAL('"copper proteinate"', 'copper sulfate', 'copper (cupric) oxide'),
     facts: ["AAFCO won't let copper oxide count toward a food's copper minimum.", 'Oxide is the worst grade — copper proteinate is better (watch the total).'],
     study: '📚 AAFCO feed rules: copper oxide does not count toward the copper requirement.',
   },
   menadione: {
     why: 'Synthetic vitamin K3.',
+    natural: 'Leafy greens (vitamin K1) and animal foods (K2). Dogs also make some in the gut.',
+    lookFor: 'Position: N/A — vitamins sit after salt. Avoid "menadione sodium bisulfite complex" (vitamin K3).',
     facts: [
       'Dr. Judy: "highly toxic in high doses."',
       'Banned from human over-the-counter supplements — still allowed in pet food.',
@@ -365,6 +411,8 @@ const BY_SEVERITY: Record<string, Blueprint> = {
 const POSITIVE_RULES: [RegExp, Blueprint][] = [
   [/oil \(#\d+, above the salt line\)$/, {
     why: 'Real fish oil, in a real amount — EPA/DHA omega-3.',
+    natural: FISH_OIL_NATURAL,
+    lookFor: FISH_OIL_LOOKFOR,
     facts: FISH_OIL_FACTS,
     study: FISH_OIL_STUDY,
   }],
