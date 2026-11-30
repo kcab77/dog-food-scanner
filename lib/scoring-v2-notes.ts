@@ -845,6 +845,7 @@ const FOODS: [RegExp, Blueprint][] = [
   [/\bgoat\b(?!'?s? milk)/, meat('goat', 'Lean protein.', 'warming')],
   [/\bbeef\b/, meat('beef', 'Protein, B12, zinc, iron, selenium and creatine.', 'neutral')],
   [/\bbison\b|\bbuffalo\b/, meat('bison', 'Protein, B12, zinc, iron and selenium.', null)],
+  [/\bwhiting\b|\bhake\b/, meat('whiting (a white fish)', 'Lean fish protein, B12, selenium and phosphorus.', null, ['A lean white fish — less omega-3 than oily fish like sardines or salmon.'])],
   [/\bsalmon\b/, meat('salmon', 'Omega-3 (EPA/DHA), B12, vitamin D, selenium and iodine.', 'neutral', ['Never feed raw Pacific Northwest salmon or trout — "salmon poisoning" can kill a dog untreated. Cooked or commercial is fine.'])],
   [/\bsardines?\b/, meat('sardines', 'About 1,400 mg of omega-3 per can, plus protein, calcium (soft bones), vitamin D, selenium and B12.', 'neutral', ['About half a can a day for a big dog (Hershey, 75 lb).', 'Packed in water, no salt added.'])],
   [/\bherring\b/, meat('herring', 'Omega-3 (EPA/DHA), B12 and vitamin D.', 'neutral')],
@@ -870,7 +871,7 @@ const FOODS: [RegExp, Blueprint][] = [
   [/cranberr/, produce('Cranberries', 'Vitamin C, antioxidants and proanthocyanidins — urinary-tract support.', 'Lower pesticide residue (39% of USDA samples).')],
   [/raspberr|blackberr/, produce('Berries', 'Antioxidants (anthocyanins), vitamin C and fiber.', null, ['Purple and dark berries carry anthocyanins — an anti-cancer compound in early research.'])],
   [/strawberr/, produce('Strawberries', 'Vitamin C and antioxidants.', 'Heavily sprayed: residue on 95% of USDA samples — organic is worth it.')],
-  [/\bapples?\b/, produce('Apples', 'Fiber, vitamin C and quercetin (an antioxidant).', 'Heavily sprayed: residue on 94% of USDA samples — organic is worth it.', ['Remove the core and seeds.'])],
+  [/\bapples?\b(?! cider)/, produce('Apples', 'Fiber, vitamin C and quercetin (an antioxidant).', 'Heavily sprayed: residue on 94% of USDA samples — organic is worth it.', ['Remove the core and seeds.'])],
   [/\bpears?\b/, produce('Pears', 'Fiber and vitamin C.', 'Often sprayed: residue on 92% of USDA samples.')],
   [/pumpkin(?! seed)/, produce('Pumpkin', 'Soluble fiber, beta-carotene, vitamin C, potassium, zinc and magnesium — great for digestion.', 'Canned pumpkin is low in residue (23% of USDA samples).', ['Helps both diarrhea and constipation.', 'About 1 tsp to 1 Tbsp per meal, by dog size. Plain — never pie filling.'])],
   [/sunflower seed/, {
@@ -997,6 +998,18 @@ const BATCH3: [RegExp, Blueprint][] = [
     why: "✅ Brewer's yeast — a whole-food source of B vitamins.",
     lookFor: 'Any position.',
     facts: ['Not the same as "yeast culture" or "hydrolyzed yeast", which are flavorings.', "Dr. Andrew Jones uses brewer's yeast with garlic for fleas."],
+    study: '📚 No dog trial read yet.',
+  }],
+  [/^(organic )?dried (organic )?yeast$/, {
+    why: "Dried yeast — B vitamins and flavor; the label doesn't say which kind.",
+    lookFor: 'Position: N/A — a small amount.',
+    facts: ["Brewer's or nutritional yeast is a whole-food B-vitamin source.", 'Yeast culture and hydrolyzed yeast are flavorings.'],
+    study: '📚 No dog trial read yet.',
+  }],
+  [/apple cider vinegar/, {
+    why: 'Apple cider vinegar — a small amount; fine.',
+    lookFor: 'Position: N/A.',
+    facts: ['A little acid, used in small amounts.'],
     study: '📚 No dog trial read yet.',
   }],
   [/\b(dried |autolyzed |hydrolyzed )?yeast( culture| extract)?\b/, {
