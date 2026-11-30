@@ -13143,6 +13143,14 @@ export default function App() {
                         📊 {scoreV2.kibbleRank >= 50 ? `Better than ${scoreV2.kibbleRank}% of kibbles we've scored` : `Lower than ${100 - scoreV2.kibbleRank}% of kibbles we've scored`}
                       </Text>
                     ) : null}
+                    {/* POWER RANKING (2026-11-29, Kyle: "like the NFL power rankings"). */}
+                    {scoreV2 ? (
+                      <Text style={{ color: t.textStrong, fontSize: 12.5, fontWeight: "700", marginTop: 2 }}>
+                        🏆 {scoreV2.kibblePlace
+                          ? `Ranked #${scoreV2.kibblePlace.rank} of ${scoreV2.kibblePlace.of} kibbles · #${scoreV2.overallPlace.rank} of ${scoreV2.overallPlace.of} foods`
+                          : `Ranked #${scoreV2.overallPlace.rank} of ${scoreV2.overallPlace.of} foods we've scored`}
+                      </Text>
+                    ) : null}
                   </View>
                 </View>
               )}
