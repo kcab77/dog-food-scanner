@@ -517,7 +517,7 @@ const HARMFUL: Record<string, Blueprint> = {
       "It passes through mostly undigested — it doesn't feed the gut.",
       'It makes bigger stools and lowers how much of the food gets digested.',
     ],
-    study: '📚 Study not yet re-checked — the Beagle digestion trial in our older note is on the to-check list.',
+    study: '📚 No dog trial read yet.',
   },
   'peanut hulls': {
     why: 'Filler fiber.',

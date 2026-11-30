@@ -274,7 +274,7 @@ const HARMFUL_INGREDIENTS: {
     term: "cellulose",
     severity: "mild",
     reason:
-      "Powdered cellulose is wood pulp used as a cheap bulking fibre, and the comparative research is unflattering. In Beagle feeding trials (Journal of Animal Science), apparent total tract digestibility was 11% for cellulose against 29% for beet pulp — less than half. Cellulose is insoluble and poorly fermentable, so it passes through largely untouched: it reduces overall dry matter and organic matter digestibility, increases stool volume, and produces lower concentrations of beneficial short-chain fatty acids with a less acidic fecal pH than fermentable fibres. It adds bulk and satiety without feeding the gut. Fermentable fibres — beet pulp, pumpkin, chicory — do the job better.",
+      "Powdered cellulose is wood pulp used as a cheap bulking fibre. Cellulose is insoluble and poorly fermentable, so it passes through largely untouched: it reduces overall dry matter and organic matter digestibility, increases stool volume, and produces lower concentrations of beneficial short-chain fatty acids with a less acidic fecal pH than fermentable fibres. It adds bulk and satiety without feeding the gut. Fermentable fibres — beet pulp, pumpkin, chicory — do the job better.",
   },
   {
     term: "peanut hulls",
@@ -4018,7 +4018,7 @@ const INGREDIENT_NUTRIENTS: { terms: string[]; nutrients: string }[] = [
   {
     terms: ["sweet potato"],
     nutrients:
-      "Beta carotene (Vitamin A), Vitamin C, B6, potassium, manganese, fiber",
+      "Beta carotene (dogs turn little of it into vitamin A), Vitamin C, B6, potassium, manganese, fiber",
   },
   {
     terms: ["pumpkin", "pumpkin seed"],
@@ -4031,7 +4031,7 @@ const INGREDIENT_NUTRIENTS: { terms: string[]; nutrients: string }[] = [
   },
   {
     terms: ["spinach"],
-    nutrients: "Iron, Vitamin K, Vitamin A, folate, magnesium",
+    nutrients: "Iron, Vitamin K, beta carotene, folate, magnesium",
   },
   {
     terms: ["krill", "krill oil"],
@@ -4080,7 +4080,7 @@ const INGREDIENT_NUTRIENTS: { terms: string[]; nutrients: string }[] = [
   },
   {
     terms: ["dandelion"],
-    nutrients: "Vitamin A, C, K, iron, calcium, potassium — liver support",
+    nutrients: "Beta carotene, Vitamin C, K, iron, calcium, potassium — liver support",
   },
   {
     terms: ["parsley"],

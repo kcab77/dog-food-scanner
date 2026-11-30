@@ -10,8 +10,8 @@ TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was ref
 1. **Bracket splitting bug (scoring).** "vegetables (carrots, peas)" → the peas inside the group count as
    their own top-5 ingredient (−7). Fix = split only on commas outside brackets. Changes some scores.
 2. **French / non-English labels** — "68% bœuf" not recognised as meat (open-data rows only today).
-3. **Cellulose study** — the old note's Beagle digestion numbers (11% vs 29%) aren't verified.
-4. **Website AI has two DCM answers that disagree** (June myth-busters: "taurine wasn't the cause" vs Aug
+3. ✅ **Cellulose study** — unverified Beagle numbers (11% vs 29%) removed from the app note (2026-11-30).
+4. ✅ (2026-11-30: June answer rewritten to match the Aug pack — Kyle runs the Pinecone command below) **Website AI had two DCM answers that disagreed** (June myth-busters: "taurine wasn't the cause" vs Aug
    heart pack: "missing meat → low taurine"). Pick one and update the other.
 5. **Kyle to run the Pinecone fix** for the 46 vitamin/mineral answers (command in the 🔢 section below).
 6. **Facts that came from OUTSIDE Kyle's material** (please eyeball): xylitol is also sold as "birch
@@ -22,9 +22,9 @@ TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was ref
    switch?
 8. **Selenite −10 on ~100 foods** is the single biggest common deduction — keep severe, or moderate?
 9. **Sorbitol** — Dr. Judy's 2017 vs 2018 posts disagree; set to moderate for now.
-10. **Supabase `ingredients` table** (enrichment only) still has some pre-Dr.-Judy ratings — resync.
+10. ✅ **Supabase `ingredients` table** resynced 2026-11-30 — 22 unrated rows now match the app (supabase/migrations/20261130_resync_ingredient_ratings.sql).
 11. **Label-numbers switch** (`LABEL_NUMBERS_COUNT`) — still ON; Kyle's yes/no pending.
-12. **App data conflict:** the app's INGREDIENT_NUTRIENTS table says sweet potato / spinach give "Vitamin A
+12. ✅ (fixed 2026-11-30 — sweet potato, spinach, dandelion now say beta carotene) **App data conflict:** the app's INGREDIENT_NUTRIENTS table says sweet potato / spinach give "Vitamin A
     (beta-carotene)"; Kyle's newer NUTRIENTS table says dogs make little vitamin A from plants. The new
     breakdowns follow the newer rule — fix the old table to match.
 13. **Facts from OUTSIDE Kyle's material in the meats/produce batch** (basic nutrition — please eyeball):
