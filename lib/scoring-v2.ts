@@ -224,7 +224,7 @@ const ENERGETICS: { re: RegExp; name: string; temp: 'Warming' | 'Neutral' | 'Coo
 
 const CAPS: Record<V2Category, [number, number]> = {
   base: [50, 50], protein: [-15, 15], heart: [-18, 0], omega: [-5, 14], organs: [0, 10],
-  carbs: [-30, 0], gut: [-2, 4], produce: [-4, 3],
+  carbs: [-30, 0], gut: [-2, 6], produce: [-4, 3],
   // minerals: standard premix (sulfates + selenite) floored at -6 together; oxides charged on top, hard.
   minerals: [-22, 3],
   additives: [-45, 0], processing: [0, 15],
@@ -295,10 +295,10 @@ export const PROCESSING_LADDER: { method: string; icon: string; heat: string; en
   { method: 'Kibble', icon: '🔥', heat: '250–300°F + pressure', enzymes: 'Virtually none', points: 0, ceiling: 70, note: 'Extruded under high heat and pressure. Vitamins are added back afterwards.' },
 ];
 
-/** v2 scores (before the kibble ceiling) of the 146 kibbles in the products database with a full, complete English label (15+ ingredients, a vitamin/mineral premix) — regenerated 2026-11-30 (probiotic penalty + more fish names). Lets a kibble be
+/** v2 scores (before the kibble ceiling) of the 146 kibbles in the products database with a full, complete English label (15+ ingredients, a vitamin/mineral premix) — regenerated 2026-11-30 (probiotic penalty + better-strain boost + more fish names). Lets a kibble be
  * judged against other kibble — Kyle: "tell the customer which kibble is better,
  * rather than just knocking kibble." Regenerate when the scorer changes. */
-export const KIBBLE_SCORES = [5,5,5,5,5,5,5,5,5,5,5,5,5,6,10,13,13,14,17,23,24,26,26,27,28,29,29,31,31,31,32,32,32,33,33,34,34,35,36,36,36,36,37,37,38,39,40,40,40,40,40,40,40,40,40,40,40,40,40,41,41,41,41,41,41,41,41,41,41,41,41,41,41,42,42,42,42,42,42,43,43,44,45,45,46,46,46,47,47,47,47,48,48,48,48,49,49,49,50,50,51,52,52,52,53,54,54,54,54,55,55,56,56,56,57,57,57,58,59,60,61,62,62,62,63,64,64,65,65,68,69,69,69,70,70,71,72,72,77,77,78,79,79,86,86,87];
+export const KIBBLE_SCORES = [5,5,5,5,5,5,5,5,5,5,5,5,5,6,10,13,13,14,17,23,24,26,26,27,28,29,29,31,31,31,32,32,32,33,33,34,34,35,36,36,36,36,37,39,39,40,40,40,40,40,40,40,40,40,40,40,40,40,40,41,41,41,41,41,41,41,41,41,41,41,41,41,42,42,42,42,42,42,43,43,44,45,45,46,46,46,47,47,48,48,48,48,49,49,49,49,49,49,50,52,52,53,54,54,54,54,55,55,56,56,56,57,57,57,58,58,58,59,59,61,62,62,63,64,64,66,66,67,67,68,69,70,71,71,71,72,74,74,77,78,79,79,81,86,88,89];
 
 /** % of scored kibbles this one beats, or null if it isn't kibble. */
 /** KIBBLE GRADE (Kyle, 2026-11-29: "we can't give them all a D — do a normal grade and a kibble
@@ -316,7 +316,7 @@ export function kibbleGrade(rank: number | null): { letter: string; label: strin
 
 /** Final scores of every food with a full, readable label in the products database (regenerated 2026-11-30) —
  * the "overall rank" list. Regenerate when the scorer changes. */
-export const ALL_FOOD_SCORES = [5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,6,8,10,12,13,13,14,14,14,14,15,17,18,18,21,21,21,23,23,24,24,24,25,26,26,27,28,29,29,29,30,31,31,31,31,32,32,32,32,33,33,34,34,34,34,34,35,36,36,36,36,36,37,37,37,38,38,39,39,39,39,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,43,43,43,44,44,45,45,45,45,45,45,46,46,46,46,46,47,47,47,47,47,47,48,48,48,48,48,49,49,49,49,49,49,50,50,50,50,51,51,51,51,51,51,52,52,52,52,52,52,52,52,52,52,52,52,53,53,53,53,53,53,54,54,54,54,54,54,55,55,55,55,56,56,56,56,56,56,56,57,57,58,58,58,58,58,58,58,58,58,58,59,59,59,60,61,61,61,61,61,61,62,62,62,62,63,63,64,64,64,65,66,71,71,73,74,75,78,79,81,83,84,85,91,93,95,100];
+export const ALL_FOOD_SCORES = [5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,6,10,10,12,13,13,14,14,14,14,15,17,18,20,21,21,21,23,23,24,24,24,25,26,26,27,28,29,29,29,30,31,31,31,31,32,32,32,32,33,33,34,34,34,34,34,35,36,36,36,36,36,37,37,38,39,39,39,39,39,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,43,43,43,44,44,45,45,45,45,45,45,46,46,46,46,46,47,47,47,48,48,48,48,48,49,49,49,49,49,49,49,49,49,50,50,51,51,51,51,51,51,52,52,52,52,52,52,52,52,52,52,52,52,53,53,53,53,53,53,53,53,54,54,54,54,54,54,55,55,55,56,56,56,56,56,57,57,57,57,57,58,58,58,58,58,58,58,58,58,59,59,60,60,60,60,61,61,61,61,61,62,62,62,62,62,63,63,64,65,66,66,66,71,73,73,75,76,78,79,81,85,86,87,91,93,95,100];
 
 /** POWER RANKING (Kyle, 2026-11-29: "a legit rank system… like the NFL power rankings").
  * "#12 of 146" — 1 + how many scored foods beat it (ties share a rank). */
@@ -720,7 +720,19 @@ export function scoreFoodV2(
   }
 
   // 6. GUT ────────────────────────────────────────────────────
-  if (list.some((i) => PROBIOTIC.test(i))) add('gut', '🦠', 'Probiotics listed', 2,
+  // Kyle, 2026-11-30: "if it's a better probiotic or strain based on my sources give it a bigger
+  // boost." His gut pack: spore/soil-based Bacillus, S. boulardii, L. rhamnosus (itchy skin), and
+  // multi-strain over one strain ("diversity beats CFU count").
+  const strains = new Set(list.flatMap((i) => Array.from(i.matchAll(/\b(lactobacillus|bifidobacterium|bacillus|enterococcus|pediococcus|lactococcus|streptococcus|saccharomyces) ([a-z]+)/g)).map((m) => `${m[1]} ${m[2]}`)));
+  const better = [
+    list.some((i) => /\bbacillus (coagulans|subtilis|licheniformis)\b/.test(i)) && 'spore-based Bacillus',
+    list.some((i) => /\b(saccharomyces|s\.) boulardii\b/.test(i)) && 'S. boulardii',
+    list.some((i) => /\b(lactobacillus|l\.) rhamnosus\b/.test(i)) && 'L. rhamnosus',
+    strains.size >= 3 && `${strains.size} strains`,
+  ].filter(Boolean) as string[];
+  if (better.length) add('gut', '🦠', `Better probiotic: ${better.join(', ')}`, 4,
+    'A stronger probiotic by my sources — spore-based, S. boulardii, L. rhamnosus, or several strains.', 'Gut');
+  else if (list.some((i) => PROBIOTIC.test(i))) add('gut', '🦠', 'Probiotics listed', 2,
     "I'd personally recommend a probiotic. Long-term benefits in dogs aren't proven, and lab tests have found pet foods often don't contain what the label claims (Weese 2003) — a separate, activated probiotic is more reliable.", 'Gut');
   // Kyle, 2026-11-30: "each food should have … probiotics or it should get a little penalty."
   // Kefir, goat's milk, yogurt and green tripe are natural probiotic sources — no penalty.

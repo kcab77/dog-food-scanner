@@ -1180,6 +1180,18 @@ const BATCH3: [RegExp, Blueprint][] = [
 /** Important GOOD lines get the same treatment (fish oil now; probiotics and mushrooms next). */
 const POSITIVE_RULES: [RegExp, Blueprint][] = [
   [/^Probiotics listed/, PROBIOTIC],
+  [/^Better probiotic/, {
+    ...PROBIOTIC,
+    why: '✅ A stronger probiotic — the kinds my sources rate highest.',
+    lookFor: 'Position: N/A. Best: spore-based Bacillus (coagulans, subtilis), S. boulardii, L. rhamnosus, or 3+ strains.',
+    facts: [
+      'Spore-based Bacillus have a tough shell — the kind for SIBO.',
+      'S. boulardii is a good yeast: stomach acid and antibiotics barely touch it, and it crowds out bad yeast.',
+      'Itchy skin: L. rhamnosus (LGG).',
+      'Diversity beats CFU count — several strains beat one.',
+      ...PROBIOTIC.facts.filter((f) => !/Diversity|Itchy skin|SIBO/.test(f)),
+    ],
+  }],
   [/^Prebiotic fibre/, PREBIOTIC],
   [/^Fermented \/ living food/, FERMENTED],
   [/^Whole fruit & veg/, produce('Whole fruit and veg', 'Fiber, antioxidants and vitamins.', null, ["Dogs don't need produce — it is a nice extra, not a must."])],
