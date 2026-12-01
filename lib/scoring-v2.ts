@@ -906,10 +906,21 @@ export function scoreFoodV2(
   }
   let total = Object.values(categories).reduce((a, b) => a + b, 0);
   const preCeiling = Math.max(5, Math.min(100, Math.round(total)));
+  // FLOOR, shown as its own line (2026-12-01). Deductions can add up below zero (Dog Chow: about
+  // −39); the score stops at 5. That lift used to be folded into the kibble-ceiling line, so the
+  // breakdown read "Kibble: the best possible score is 70 … +44" — like kibble earned a bonus.
+  // Same final score; the lift now says what it is.
+  const floorLift = preCeiling - Math.round(total);
+  if (floorLift > 0) {
+    lines.push({ category: 'processing', icon: '🧱', label: 'Lowest possible score is 5', value: floorLift,
+      detail: `The deductions on this label add up to ${Math.round(total)}. Scores stop at 5, so this line just brings it back up to the floor — it isn't a bonus.` });
+    categories.processing += floorLift;
+    total = preCeiling;
+  }
   const ceiling = PROCESSING_CEILING[proc0] ?? 100;
   if (ceiling < 100) {
     const capped = applyCeiling(preCeiling, proc0);
-    // Measured against the raw sum, so the section subtotals always add up to the final score.
+    // Measured against the running sum, so the section subtotals always add up to the final score.
     const adj = capped - Math.round(total);
     lines.push({ category: 'processing', icon: '📉', label: `${proc0}: the best possible score is ${ceiling}`, value: adj,
       detail: `How a food is cooked sets how high it can score. This label's ingredients earn ${preCeiling}; on the ${proc0.toLowerCase()} scale that's ${capped}. A perfect ${proc0.toLowerCase()} would score ${ceiling}.` });
