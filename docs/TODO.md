@@ -5,7 +5,7 @@ Check items off with `[x]` when done.
 
 ---
 
-## 📅 Tomorrow — 2026-12-02 (Kyle, added 2026-12-01 late)
+## 📅 When Kyle wakes up — 2026-12-01 (added ~3 AM the same night)
 
 - [ ] **🦷 Make a "Teeth for Dogs" NotebookLM notebook.** It's the first of Kyle's own topic notebooks.
   Sources that are safe to use: his own notes (Hershey Health Protocol § Dental, the dental Q&A
