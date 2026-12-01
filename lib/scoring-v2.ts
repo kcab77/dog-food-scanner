@@ -295,10 +295,10 @@ export const PROCESSING_LADDER: { method: string; icon: string; heat: string; en
   { method: 'Kibble', icon: '🔥', heat: '250–300°F + pressure', enzymes: 'Virtually none', points: 0, ceiling: 70, note: 'Extruded under high heat and pressure. Vitamins are added back afterwards.' },
 ];
 
-/** v2 scores (before the kibble ceiling) of the 49 kibbles in the products database with a full, complete English label (15+ ingredients, a vitamin/mineral premix) — regenerated 2026-12-01 by scripts/build-rank-pools.mjs. Lets a kibble be
+/** v2 scores (before the kibble ceiling) of the 47 kibbles in the products database with a full, complete English label (15+ ingredients, a vitamin/mineral premix) — regenerated 2026-12-01 by scripts/build-rank-pools.mjs. Lets a kibble be
  * judged against other kibble — Kyle: "tell the customer which kibble is better,
  * rather than just knocking kibble." Regenerate when the scorer changes. */
-export const KIBBLE_SCORES = [5,5,5,5,6,13,13,14,16,25,25,25,26,26,29,41,41,41,42,43,44,46,46,48,48,49,49,50,52,52,54,54,54,56,56,58,59,60,62,62,63,64,65,66,70,73,76,77,86];
+export const KIBBLE_SCORES = [5,5,5,5,6,13,13,14,16,25,25,25,26,26,29,41,41,41,42,43,44,46,46,48,49,49,50,52,52,54,54,56,56,58,59,60,62,62,63,64,65,66,70,73,76,77,86];
 
 /** % of scored kibbles this one beats, or null if it isn't kibble. */
 /** KIBBLE GRADE (Kyle, 2026-11-29: "we can't give them all a D — do a normal grade and a kibble
@@ -316,7 +316,7 @@ export function kibbleGrade(rank: number | null): { letter: string; label: strin
 
 /** Final scores of every dog food with a full, readable label in the products database (regenerated 2026-12-01 by scripts/build-rank-pools.mjs) —
  * the "overall rank" list. Regenerate when the scorer changes. */
-export const ALL_FOOD_SCORES = [5,5,5,5,5,5,5,6,6,12,13,13,14,14,15,15,16,18,21,22,23,23,25,25,25,25,25,26,26,26,27,28,29,29,30,31,32,32,34,34,38,38,38,38,40,41,41,41,41,41,41,41,41,42,42,42,42,43,43,43,43,44,44,45,45,46,46,46,46,47,48,48,48,49,49,49,49,49,50,50,51,51,51,51,52,52,52,52,52,52,52,53,53,53,53,54,54,54,54,54,54,54,54,54,54,54,54,54,55,55,55,55,55,55,56,56,56,56,56,56,56,57,57,57,57,57,58,58,58,58,58,58,59,59,59,60,60,60,60,60,60,60,60,61,61,61,61,61,61,62,62,62,62,64,64,64,64,65,65,66,66,66,69,70,72,73,75,76,78,79,81,83,85,86,89,91,93,100];
+export const ALL_FOOD_SCORES = [5,5,5,5,5,5,5,6,6,12,13,13,14,14,15,15,16,18,21,22,23,23,25,25,25,25,25,26,26,26,27,28,29,29,30,32,32,34,34,36,38,38,41,41,41,41,41,41,42,42,42,43,43,43,43,43,43,44,44,45,45,45,46,46,46,46,46,46,47,47,48,48,49,49,49,49,49,50,50,51,51,51,51,52,52,52,52,53,53,53,53,54,54,54,54,54,54,54,54,54,54,54,54,54,55,55,55,55,55,55,55,55,56,56,56,56,56,56,56,57,57,57,57,57,57,58,58,58,58,58,59,59,59,59,60,60,60,60,60,60,61,61,61,61,61,61,62,62,62,64,64,64,64,65,65,66,66,66,66,69,70,72,73,75,76,78,79,80,81,83,83,85,86,88,89,91,93,100];
 
 /** POWER RANKING (Kyle, 2026-11-29: "a legit rank system… like the NFL power rankings").
  * "#12 of 146" — 1 + how many scored foods beat it (ties share a rank). */

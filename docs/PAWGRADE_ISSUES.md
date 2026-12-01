@@ -79,6 +79,11 @@ TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was ref
     (49 complete English kibbles, 178 dog foods). Still open: the Supabase rows themselves keep the wrong
     `processing_method` (Stella's Meal Mixers = "kibble"), so SCANNING one still scores it as kibble.
     Fixing those rows needs Kyle's OK.
+    ✅ **FIXED 2026-12-01 (Kyle: "do all of these")** — 55 rows re-typed by hand, by barcode:
+    `supabase/migrations/20261201_fix_processing_methods.sql` (old value noted per row). 31 canned/pâté/
+    gravy foods kibble→wet, Stella's Meal Mixers kibble→freeze-dried, Freshpet + Farmer's Dog
+    kibble→gently cooked, RawRev/RawMix/Raw Boost/Raw Infused/Raw Coated → kibble with raw pieces,
+    Primal Kibble In The Raw → freeze-dried, plus obvious unknowns set. Ranking lists rebuilt (47 kibbles).
 
 ## 🔢 Wrong "safe range" numbers — found + fixed 2026-11-30
 - **Cause:** a "Safe Daily Range (Dog)" column of unknown origin, in per-kg-of-BODY-WEIGHT units, copied
