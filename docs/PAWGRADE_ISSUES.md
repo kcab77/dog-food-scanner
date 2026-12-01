@@ -6,6 +6,18 @@ Kyle's running list of what's wrong with the app. Add to it as things come up; m
 **Last updated:** 2026-11-27 · **Live on the App Store: 1.9.2 (66).** 1.9.3 (67) and 1.9.4 (68–71) on
 TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was refused (see below).
 
+## 🚀 Launch status — 2026-12-01
+- **Build 75 (1.9.4)** queued on EAS with everything through c05a102 (search bar, one-step name lookup,
+  compare reminders, probiotic scoring, all breakdowns). Build 74 finished but lacks the search bar — don't submit it.
+- Kyle: (1) say "push it" → website gets `/api/lookup-food` (live site returns **404** today, so a barcode
+  not in our DB falls back to a label photo); (2) run `supabase/migrations/20261127_app_events_and_name_lookup.sql`
+  in the SQL editor (`app_events` doesn't exist → no feature tracking); (3) `npx eas submit -p ios --id
+  e17cf2c3-5a94-48a1-a357-41a70d2e64cc` (Apple ID sign-in, new key); (4) App Privacy → Usage Data → Product
+  Interaction; Submit for Review.
+- Barcode chain tested 2026-12-01: own DB ✅ · UPC Item DB name ✅ (free **trial** endpoint, 100/day per IP —
+  no paid key is wired in) · name → ingredients ❌ until the push.
+- `ORGAN_COVERAGE` is declared but never used (pre-existing) — one of CLAUDE.md's 29 "must be used" constants.
+
 ## 🗂️ ISSUES TO TALK THROUGH — saved during the ingredient breakdowns (Kyle: "save all the issues and at the end we can talk about it and fix them")
 1. **Bracket splitting bug (scoring).** "vegetables (carrots, peas)" → the peas inside the group count as
    their own top-5 ingredient (−7). Fix = split only on commas outside brackets. Changes some scores.
