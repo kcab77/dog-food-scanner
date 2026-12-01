@@ -65,6 +65,15 @@ TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was ref
     from Kyle's lipoma note that lists sunflower oil as avoid.)
 17. **Non-English labels** (Norwegian, French, German open-data rows) make up most of what's still
     unmatched — "mineraler", "korn", "céréales", "Bierhefe"… Only matters if non-English scans come in.
+20. **🐞 Kibble ranking pool has non-kibble in it (found 2026-12-01).** `KIBBLE_SCORES` (the "% of kibbles"
+    and "#X of 146 kibbles" lines) is built from Supabase rows marked `processing_method = kibble` — but
+    ~20% of those aren't dry dog food: cat food (Fromm "Food For Cats", Whiskas, PC Cat Food, 9Lives,
+    Temptations), Stella & Chewy's Meal Mixers (freeze-dried), The Farmer's Dog (fresh), wet/gravy foods.
+    Several sit near the TOP of the pool, so a mid-range real kibble reads ~10–15 points lower than it
+    should ("better than 73%" might really be ~84%). Scores and the overall grade are unaffected — only the
+    kibble %, kibble letter and kibble rank. Fix: fix those rows' `processing_method` in Supabase, then
+    regenerate `KIBBLE_SCORES` + `ALL_FOOD_SCORES` from dog kibble only. Careful: name-matching alone is
+    wrong (Wellness CORE RawRev IS kibble). Changes what users see → Kyle's OK; next build, not 75.
 
 ## 🔢 Wrong "safe range" numbers — found + fixed 2026-11-30
 - **Cause:** a "Safe Daily Range (Dog)" column of unknown origin, in per-kg-of-BODY-WEIGHT units, copied
