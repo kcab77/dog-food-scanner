@@ -15,7 +15,9 @@ Check items off with `[x]` when done.
 - [ ] **🐕 Figure out Hershey's gums.** The gumline has been reddish for a while; there's a small flat
   off-pink spot above an upper front tooth that turns white when pressed. Likely cause: hard wiffle
   balls daily, re-irritating the gumline (his protocol already says balls out until the gums clear).
-  Test: **no wiffle or latex balls for 2 weeks** + gauze daily + manuka nightly. Notes: vault →
+  A full ban isn't realistic (he steals the hard ones almost daily), so the test is **cutting way
+  down**: hide or toss the hard balls, leave only the softer new ones out, and trade him a treat or
+  soft ball when he steals one. Gauze daily + manuka nightly. Notes: vault →
   Hershey Health Log (2026-12-01). Follow-up email set for 2026-12-08.
 
 ## 🚨 SECURITY — do BEFORE redeploying the assistant (got abused last time)
