@@ -295,10 +295,10 @@ export const PROCESSING_LADDER: { method: string; icon: string; heat: string; en
   { method: 'Kibble', icon: '🔥', heat: '250–300°F + pressure', enzymes: 'Virtually none', points: 0, ceiling: 70, note: 'Extruded under high heat and pressure. Vitamins are added back afterwards.' },
 ];
 
-/** v2 scores (before the kibble ceiling) of the 146 kibbles in the products database with a full, complete English label (15+ ingredients, a vitamin/mineral premix) — regenerated 2026-11-30 (probiotic penalty + better-strain boost + more fish names). Lets a kibble be
+/** v2 scores (before the kibble ceiling) of the 49 kibbles in the products database with a full, complete English label (15+ ingredients, a vitamin/mineral premix) — regenerated 2026-12-01 by scripts/build-rank-pools.mjs. Lets a kibble be
  * judged against other kibble — Kyle: "tell the customer which kibble is better,
  * rather than just knocking kibble." Regenerate when the scorer changes. */
-export const KIBBLE_SCORES = [5,5,5,5,5,5,5,5,5,5,5,5,5,6,10,13,13,14,17,23,24,26,26,27,28,29,29,31,31,31,32,32,32,33,33,34,34,35,36,36,36,36,37,39,39,40,40,40,40,40,40,40,40,40,40,40,40,40,40,41,41,41,41,41,41,41,41,41,41,41,41,41,42,42,42,42,42,42,43,43,44,45,45,46,46,46,47,47,48,48,48,48,49,49,49,49,49,49,50,52,52,53,54,54,54,54,55,55,56,56,56,57,57,57,58,58,58,59,59,61,62,62,63,64,64,66,66,67,67,68,69,70,71,71,71,72,74,74,77,78,79,79,81,86,88,89];
+export const KIBBLE_SCORES = [5,5,5,5,6,13,13,14,16,25,25,25,26,26,29,41,41,41,42,43,44,46,46,48,48,49,49,50,52,52,54,54,54,56,56,58,59,60,62,62,63,64,65,66,70,73,76,77,86];
 
 /** % of scored kibbles this one beats, or null if it isn't kibble. */
 /** KIBBLE GRADE (Kyle, 2026-11-29: "we can't give them all a D — do a normal grade and a kibble
@@ -314,9 +314,9 @@ export function kibbleGrade(rank: number | null): { letter: string; label: strin
   return { letter: 'F', label: 'One of the weakest kibbles' };
 }
 
-/** Final scores of every food with a full, readable label in the products database (regenerated 2026-11-30) —
+/** Final scores of every dog food with a full, readable label in the products database (regenerated 2026-12-01 by scripts/build-rank-pools.mjs) —
  * the "overall rank" list. Regenerate when the scorer changes. */
-export const ALL_FOOD_SCORES = [5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,6,10,10,12,13,13,14,14,14,14,15,17,18,20,21,21,21,23,23,24,24,24,25,26,26,27,28,29,29,29,30,31,31,31,31,32,32,32,32,33,33,34,34,34,34,34,35,36,36,36,36,36,37,37,38,39,39,39,39,39,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,43,43,43,44,44,45,45,45,45,45,45,46,46,46,46,46,47,47,47,48,48,48,48,48,49,49,49,49,49,49,49,49,49,50,50,51,51,51,51,51,51,52,52,52,52,52,52,52,52,52,52,52,52,53,53,53,53,53,53,53,53,54,54,54,54,54,54,55,55,55,56,56,56,56,56,57,57,57,57,57,58,58,58,58,58,58,58,58,58,59,59,60,60,60,60,61,61,61,61,61,62,62,62,62,62,63,63,64,65,66,66,66,71,73,73,75,76,78,79,81,85,86,87,91,93,95,100];
+export const ALL_FOOD_SCORES = [5,5,5,5,5,5,5,6,6,12,13,13,14,14,15,15,16,18,21,22,23,23,25,25,25,25,25,26,26,26,27,28,29,29,30,31,32,32,34,34,38,38,38,38,40,41,41,41,41,41,41,41,41,42,42,42,42,43,43,43,43,44,44,45,45,46,46,46,46,47,48,48,48,49,49,49,49,49,50,50,51,51,51,51,52,52,52,52,52,52,52,53,53,53,53,54,54,54,54,54,54,54,54,54,54,54,54,54,55,55,55,55,55,55,56,56,56,56,56,56,56,57,57,57,57,57,58,58,58,58,58,58,59,59,59,60,60,60,60,60,60,60,60,61,61,61,61,61,61,62,62,62,62,64,64,64,64,65,65,66,66,66,69,70,72,73,75,76,78,79,81,83,85,86,89,91,93,100];
 
 /** POWER RANKING (Kyle, 2026-11-29: "a legit rank system… like the NFL power rankings").
  * "#12 of 146" — 1 + how many scored foods beat it (ties share a rank). */
@@ -496,6 +496,18 @@ export function scoreFoodV2(
   const posWeight = (idx: number) =>
     idx < 5 ? 1 : idx < 10 ? 0.6 : saltIdx >= 0 && idx > saltIdx ? 0.2 : 0.4;
   const scaled = (pts: number, idx: number) => Math.max(1, Math.round(pts * posWeight(idx)));
+  // ADDITIVES weighed by position too (Kyle, 2026-12-01: "I want all deductions to be weighed
+  // against how high or low they are on the list" — after Hill's lost −15 for BHA listed at #16,
+  // after the salt line). A gentler scale than food, his pick: top 10 full · above the salt line
+  // 75% · after the salt line half. Additives are dosed tiny on purpose, so the food scale (20%
+  // after salt) would all but erase BHA, selenite or menadione — he chose against that. BHA inside
+  // a fat near the top ("animal fat (preserved with BHA)", #4) still takes the full hit.
+  // Anything rated TOXIC keeps its full hit wherever it sits.
+  const addWeight = (idx: number) => (idx < 10 ? 1 : saltIdx >= 0 && idx > saltIdx ? 0.5 : 0.75);
+  const addScale = (pts: number, idx: number) => (idx < 0 ? pts : Math.max(1, Math.round(pts * addWeight(idx))));
+  const addWhere = (idx: number) =>
+    idx < 0 || addWeight(idx) === 1 ? `#${idx + 1}` : `#${idx + 1} — ${addWeight(idx) === 0.5 ? 'after the salt line, so it counts half' : 'lower on the list, so it counts less'}`;
+  const addNote = (idx: number) => (idx < 0 || addWeight(idx) === 1 ? '' : `Listed at ${addWhere(idx)}. `);
   const where = (idx: number) =>
     posWeight(idx) === 1 ? `#${idx + 1}` : `#${idx + 1} — lower on the list, so it counts less`;
   const counts = (idx: number) => saltIdx < 0 || idx < saltIdx; // above the salt line?
@@ -772,11 +784,12 @@ export function scoreFoodV2(
   for (const f of BIG_FLAGS) {
     const hits = list.filter((i) => f.re.test(i));
     if (!hits.length) continue;
+    const firstIdx = list.findIndex((i) => f.re.test(i)); // the highest one sets the weight
     if (f.kind === 'color') {
       const names = hits.map((h) => h.replace(/\s*\(.*?\)\s*/g, '').trim());
       const pts = Math.min(24, 12 + 3 * (names.length - 1));
-      add('additives', '🚫', `Artificial color${names.length > 1 ? `s (${names.length})` : ''}: ${names.join(', ')}`, -pts, f.detail);
-    } else add('additives', '☣️', f.label, -f.pts, f.detail, f.organ);
+      add('additives', '🚫', `Artificial color${names.length > 1 ? `s (${names.length})` : ''}: ${names.join(', ')}`, -addScale(pts, firstIdx), addNote(firstIdx) + f.detail);
+    } else add('additives', '☣️', f.label, -addScale(f.pts, firstIdx), addNote(firstIdx) + f.detail, f.organ);
     warnings.push({ icon: f.kind === 'color' ? '🚫' : '☣️', level: 'high', organ: f.organ,
       title: f.kind === 'color' ? 'Artificial color — no purpose for your dog' : `Possible carcinogen: ${f.label}`, detail: f.detail });
   }
@@ -815,30 +828,32 @@ export function scoreFoodV2(
     const isPremix = /sulfate|selenite|selenate/.test(term);
     if (isOxide) {
       const pts = term === 'copper oxide' ? 8 : 6;
-      add('minerals', '🪨', `${h.term} — oxide form`, -pts,
-        (term === 'copper oxide' ? "AAFCO won't even let copper oxide count toward a food's copper minimum — dogs barely absorb it. " : 'Oxides are the cheapest, least absorbable mineral form. ') + h.reason, ORGAN_OF[term]);
+      add('minerals', '🪨', `${h.term} — oxide form`, -addScale(pts, hitIdx),
+        addNote(hitIdx) + (term === 'copper oxide' ? "AAFCO won't even let copper oxide count toward a food's copper minimum — dogs barely absorb it. " : 'Oxides are the cheapest, least absorbable mineral form. ') + h.reason, ORGAN_OF[term]);
     } else if (isPremix) {
       // Each mineral counts on its own (Kyle, 2026-11-28: "every mineral and vitamin should be
       // just individual"). Was: sulfates + selenite floored at −6 together.
       const pts = SEVERITY_V2[h.severity] ?? 2;
-      add('minerals', '🪨', `${h.term} (${h.severity})`, -pts, h.reason, ORGAN_OF[term]);
+      add('minerals', '🪨', `${h.term} (${h.severity}, ${addWhere(hitIdx)})`, -addScale(pts, hitIdx), h.reason, ORGAN_OF[term]);
     } else if (FOOD_TERMS.has(term) && h.severity !== 'toxic') {
       // A food ingredient: how much is in there matters, so position scales it.
       add('additives', '⚠️', `${h.term} (${h.severity}, ${where(hitIdx)})`, -scaled(SEVERITY_V2[h.severity] ?? 2, hitIdx), h.reason, ORGAN_OF[term]);
+    } else if (h.severity === 'toxic') {
+      add('additives', '☠️', `${h.term} (${h.severity})`, -(SEVERITY_V2[h.severity] ?? 2), h.reason, ORGAN_OF[term]);
     } else {
-      add('additives', h.severity === 'toxic' ? '☠️' : '⚠️', `${h.term} (${h.severity})`, -(SEVERITY_V2[h.severity] ?? 2), h.reason, ORGAN_OF[term]);
+      add('additives', '⚠️', `${h.term} (${h.severity}, ${addWhere(hitIdx)})`, -addScale(SEVERITY_V2[h.severity] ?? 2, hitIdx), h.reason, ORGAN_OF[term]);
     }
   }
   // Oxides by any name the label uses ("manganous oxide", "cupric oxide"…), not just
   // the spellings in HARMFUL_INGREDIENTS. Titanium dioxide is a colour, handled above.
   const chargedOxides = new Set(lines.filter((l) => /oxide form/.test(l.label)).map((l) => l.label.split(' — ')[0].toLowerCase()));
-  for (const m of list.flatMap((ing) => Array.from(ing.matchAll(/\b(zinc|manganous|manganese|magnesium|copper|cupric|ferrous|iron|calcium) oxide\b/g)))) {
+  for (const { m, idx } of list.flatMap((ing, idx) => Array.from(ing.matchAll(/\b(zinc|manganous|manganese|magnesium|copper|cupric|ferrous|iron|calcium) oxide\b/g)).map((m) => ({ m, idx })))) {
     const norm = m[0].replace('manganous', 'manganese').replace('cupric', 'copper').replace('ferrous', 'iron');
     if (chargedOxides.has(norm) || chargedOxides.has(m[0])) continue;
     chargedOxides.add(norm);
     const isCopper = norm === 'copper oxide';
-    add('minerals', '🪨', `${m[0]} — oxide form`, isCopper ? -8 : -6,
-      isCopper ? "AAFCO won't even let copper oxide count toward a food's copper minimum — dogs barely absorb it." : 'Oxides are the cheapest, least absorbable mineral form.', isCopper ? 'Liver' : undefined);
+    add('minerals', '🪨', `${m[0]} — oxide form`, -addScale(isCopper ? 8 : 6, idx),
+      addNote(idx) + (isCopper ? "AAFCO won't even let copper oxide count toward a food's copper minimum — dogs barely absorb it." : 'Oxides are the cheapest, least absorbable mineral form.'), isCopper ? 'Liver' : undefined);
   }
 
   // Homemade, or a list with no vitamin/mineral mix at all — always show the disclaimer.

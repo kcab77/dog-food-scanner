@@ -13288,6 +13288,12 @@ export default function App() {
                     — and added-back vitamins aren't the same as the nutrients in fresh food. That's why even the best
                     kibble tops out at a 70 overall.
                   </Text>
+                  {/* Kyle, 2026-12-01: "say on my app that complete doesn't mean good ingredients or
+                      quality" — the big vet-recommended brands score low here and people ask why. */}
+                  <Text style={{ color: t.text, fontSize: 13, lineHeight: 19, marginTop: 6 }}>
+                    "Complete and balanced" on the bag means it meets AAFCO's minimum nutrient levels. It doesn't
+                    mean good ingredients or good quality — that's what this score grades.
+                  </Text>
                   <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 18, marginTop: 6 }}>
                     The kibble grade shows how this one compares with other kibble. Adding something fresh — an egg,
                     sardines, a little liver — makes any kibble better. More in "How it's made" below.
@@ -13514,6 +13520,14 @@ export default function App() {
               )}
               {dataSource !== "" && (
                 <Text style={styles.dataSource}>{dataSource}</Text>
+              )}
+              {/* AAFCO status (one of CLAUDE.md's must-render items — it was computed but never shown).
+                  Only when the label actually says something about AAFCO. 2026-12-01. */}
+              {aafcoStatus !== "" && !aafcoStatus.startsWith("❓") && (
+                <Text style={styles.dataSource}>
+                  {aafcoStatus}. "Complete and balanced" means it meets minimum nutrient levels — not that
+                  the ingredients are good quality.
+                </Text>
               )}
 
               {/* Same disclaimer as the home screen. A user who lands straight on a

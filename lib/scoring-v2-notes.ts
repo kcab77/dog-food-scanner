@@ -29,7 +29,7 @@ const SRC = {
   magnesium: 'Pumpkin seeds, spinach, sardines and hemp seeds.',
 };
 const LABEL_MINERAL = (good: string, ok: string, bad: string) =>
-  `Position: N/A — minerals always sit after salt. Look for ${good} ✅ · ${ok} is OK · ${bad} ❌.`;
+  `Position: minerals sit after salt, so the hit counts half. Look for ${good} ✅ · ${ok} is OK · ${bad} ❌.`;
 
 const NO_TRIAL_JUDY = "📚 No dog trial yet — rated on Dr. Judy Morgan's view.";
 const PENTOBARBITAL = "📚 FDA 2018: a euthanasia drug turned up in Gravy Train and Kibbles 'n Bits — from rendered fat. 107 million cans recalled.";
@@ -190,7 +190,7 @@ const RULES: [RegExp, Blueprint][] = [
   }],
   [/ — oxide form$/, {
     why: 'The cheapest, least-absorbed mineral form.',
-    lookFor: "Position: N/A — minerals always sit after salt. Chelated (\"proteinate\") ✅ · sulfate is OK · oxide ❌.",
+    lookFor: "Position: minerals sit after salt, so the hit counts half. Chelated (\"proteinate\") ✅ · sulfate is OK · oxide ❌.",
     facts: ['Dogs absorb very little of it.', "AAFCO won't count copper oxide toward a food's copper."],
     study: '📚 AAFCO feed rules + PawGrade\'s mineral guide (chelate > sulfate > oxide).',
   }],
@@ -198,7 +198,7 @@ const RULES: [RegExp, Blueprint][] = [
     why: 'An artificial preservative linked to cancer.',
     naturalLabel: "Better swap",
     natural: "Mixed tocopherols (natural vitamin E) do the same job.",
-    lookFor: "Position: N/A — preservatives are always low on the list; any amount counts.",
+    lookFor: "Position: listed near the end (after salt) it counts half; inside a fat near the top (\"animal fat preserved with BHA\") it counts in full.",
     facts: ["WHO's cancer agency: possibly carcinogenic (Group 2B).", 'Natural vitamin E (mixed tocopherols) does the same job.'],
     study: '📚 IARC Vol. 40: tumors in animal feeding studies.',
   }],
@@ -206,7 +206,7 @@ const RULES: [RegExp, Blueprint][] = [
     why: 'Coloring with no benefit to dogs.',
     naturalLabel: "Better swap",
     natural: "No coloring at all — dogs don't care what color their food is.",
-    lookFor: "Position: N/A — any amount counts.",
+    lookFor: "Position: full hit in the top 10, 75% above the salt line, half after it.",
     facts: ['Some caramel color contains 4-MEI — possibly carcinogenic (IARC 2B).', "Dogs don't care what color food is."],
     study: '📚 IARC Vol. 101 (2012): 4-MEI possibly carcinogenic.',
   }],
@@ -214,7 +214,7 @@ const RULES: [RegExp, Blueprint][] = [
     why: 'Dye is for you, not your dog.',
     naturalLabel: "Better swap",
     natural: "No coloring at all — dogs don't care what color their food is.",
-    lookFor: "Position: N/A. Red 40, Yellow 5 and 6, Blue 1 and 2, titanium dioxide or \"artificial color\" — any amount counts.",
+    lookFor: "Position: full hit in the top 10, 75% above the salt line, half after it. Red 40, Yellow 5 and 6, Blue 1 and 2, titanium dioxide or \"artificial color\".",
     facts: ['Zero nutrition — there for shelf appeal.', 'Dr. Judy: dyes "do not belong in pet food."'],
     study: '📚 No dog trial. Titanium dioxide: IARC Group 2B.',
   }],
@@ -241,7 +241,7 @@ const PRESERVATIVE: Blueprint = {
   why: 'An artificial preservative.',
   naturalLabel: "Better swap",
   natural: "Mixed tocopherols (natural vitamin E) do the same job.",
-  lookFor: "Position: N/A — preservatives are always low on the list; any amount counts.",
+  lookFor: "Position: listed near the end (after salt) it counts half; inside a fat near the top (\"animal fat preserved with BHA\") it counts in full.",
   facts: ['Dr. Judy: many of these "have been shown to cause cancer."', 'Mixed tocopherols (vitamin E) do the same job naturally.'],
   study: NO_TRIAL_JUDY,
 };
@@ -257,7 +257,7 @@ const GUM: Blueprint = {
   why: 'A thickener.',
   naturalLabel: "Better swap",
   natural: "Fresh or freeze-dried food, or canned food without gums.",
-  lookFor: "Position: N/A — thickeners sit low on the list. Mostly in canned foods.",
+  lookFor: "Position: thickeners sit low, so the hit is usually half. Mostly in canned foods.",
   facts: ['Dr. Judy: may contribute to inflammatory bowel disease.'],
   study: NO_TRIAL_JUDY,
 };
@@ -273,7 +273,7 @@ const PHOSPHATE: Blueprint = {
   why: 'A chemical additive.',
   naturalLabel: "Better swap",
   natural: "Foods without chemical phosphates.",
-  lookFor: "Position: N/A — any amount counts.",
+  lookFor: "Position: full hit in the top 10, 75% above the salt line, half after it.",
   facts: ['Dr. Judy lists it as harmful.'],
   study: NO_TRIAL_JUDY,
 };
@@ -284,7 +284,7 @@ const HARMFUL: Record<string, Blueprint> = {
   'sodium selenite': {
     why: 'Inorganic selenium — the form to avoid, in the mineral with the tightest safe range.',
     natural: SRC.selenium,
-    lookFor: 'Position: N/A — minerals always sit after salt. Look for "selenium yeast" or "selenomethionine" ✅ · "sodium selenite" or "selenate" ❌. There is no middle grade.',
+    lookFor: 'Position: minerals sit after salt, so the hit counts half. Look for "selenium yeast" or "selenomethionine" ✅ · "sodium selenite" or "selenate" ❌. There is no middle grade.',
     facts: [
       'Narrowest safe range of any nutrient: AAFCO allows 0.35–2 mg/kg of food — only about 6× apart.',
       'Too little: stiff, weak muscles, a weaker heart muscle, poor immunity and thyroid.',
@@ -360,7 +360,7 @@ const HARMFUL: Record<string, Blueprint> = {
   'iron oxide': {
     why: 'Iron used as a coloring — not nutrition.',
     natural: SRC.iron,
-    lookFor: 'Position: N/A — it is a colorant. Skip foods that list iron or ferric oxide.',
+    lookFor: 'Position: a colorant, usually after salt, so the hit counts half. Skip foods that list iron or ferric oxide.',
     facts: ['Essentially unabsorbable.', 'It makes food look meatier — for you, not your dog.', 'A sign the food was designed for the shelf.'],
     study: '📚 No dog trial — it is a colorant, not a nutrient.',
   },
@@ -374,7 +374,7 @@ const HARMFUL: Record<string, Blueprint> = {
   menadione: {
     why: 'Synthetic vitamin K3.',
     natural: 'Leafy greens (vitamin K1) and animal foods (K2). Dogs also make some in the gut.',
-    lookFor: 'Position: N/A — vitamins sit after salt. Avoid "menadione sodium bisulfite complex" (vitamin K3).',
+    lookFor: 'Position: vitamins sit after salt, so the hit counts half. Avoid "menadione sodium bisulfite complex" (vitamin K3).',
     facts: [
       'Dr. Judy: "highly toxic in high doses."',
       'Banned from human over-the-counter supplements — still allowed in pet food.',
@@ -403,7 +403,7 @@ const HARMFUL: Record<string, Blueprint> = {
     why: 'A thickener linked to gut inflammation.',
     naturalLabel: "Better swap",
     natural: "Canned food without thickeners, or fresh food.",
-    lookFor: "Position: N/A — thickeners sit low on the list. Mostly in canned \"loaf\" and pâté foods.",
+    lookFor: "Position: thickeners sit low, so the hit is usually half. Mostly in canned \"loaf\" and pâté foods.",
     facts: ['Dr. Judy: linked to IBD and IBS.', 'Found mostly in canned food.'],
     study: '📚 Lab studies on degraded carrageenan — no dog trial.',
   },
@@ -447,7 +447,7 @@ const HARMFUL: Record<string, Blueprint> = {
     why: 'A chemical preservative.',
     naturalLabel: "Better swap",
     natural: "Mixed tocopherols for preserving.",
-    lookFor: "Position: N/A — any amount counts.",
+    lookFor: "Position: full hit in the top 10, 75% above the salt line, half after it.",
     facts: ['Dr. Judy: can trigger severe allergic reactions.'],
     study: NO_TRIAL_JUDY,
   },
@@ -531,7 +531,7 @@ const HARMFUL: Record<string, Blueprint> = {
     why: 'Flavor for taste, not nutrition.',
     naturalLabel: "Better swap",
     natural: "Real meat for flavor.",
-    lookFor: "Position: N/A — any amount counts.",
+    lookFor: "Position: full hit in the top 10, 75% above the salt line, half after it.",
     facts: ['There to make the food appealing, not to feed your dog.'],
     study: '📚 No dog trial.',
   },

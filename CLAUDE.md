@@ -275,9 +275,17 @@ Scoring algorithm (**do not change scoring without asking Kyle** — full detail
   scores moved, 7 letters changed (mostly wet foods). Open judgment calls: `docs/PAWGRADE_ISSUES.md` 🌿.
 - **Position matters for FOOD ingredients (2026-11-28, Kyle: "if it's higher up it gets more point
   deduction").** v2 `posWeight`: top 5 full · #6–10 60% · further down 40% · after the salt line 20%.
-  Applies to food ingredients only (`FOOD_TERMS`: fats, meals, digest, sugars, fillers) plus the
-  by-products and corn rules. **Additives are NOT scaled** (preservatives, dyes, chemicals, minerals,
-  gums) — they sit at the bottom of every label because they're dosed tiny on purpose.
+  Applies to food ingredients (`FOOD_TERMS`: fats, meals, digest, sugars, fillers) plus the
+  by-products and corn rules.
+- **⚠️ CHANGED 2026-12-01 (Kyle): EVERY deduction is weighed by position, additives too** ("I want all
+  deductions weighed against how high or low they are on the list" — after Hill's lost −15 for BHA
+  listed at #16, after the salt line). Additives (BHA, dyes, preservatives, selenite, menadione,
+  sulfates, oxides, gums) use a GENTLER scale, Kyle's pick over the food scale: top 10 full · above the
+  salt line 75% · after the salt line half (`addWeight` in `lib/scoring-v2.ts`). The food scale (20%
+  after salt) would have made selenite −2. **TOXIC items keep their full hit wherever they sit.**
+  BHA inside a fat near the top ("animal fat (preserved with BHA)", #4) takes the full hit. Effect:
+  Hill's 5 → 13, Pro Plan Salmon & Rice 32 → 46, Dog Chow stays 5. After any scoring change run
+  `node scripts/build-rank-pools.mjs` (rebuilds the kibble/overall ranking lists).
 - **Same night, Kyle's calls following Dr. Judy:** corn now costs points on its own (her #6; −5 ×
   position, on top of the carb rule) · poultry fat rated like animal fat (`severe`, position-scaled) ·
   feather meal → `mild` (she calls feathers "not dangerous") · sorbitol → `moderate` (her 2017 and 2018

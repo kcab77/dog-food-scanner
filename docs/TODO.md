@@ -19,6 +19,12 @@ and burned Anthropic tokens.
 
 ## 🔥 Next update (do these soon)
 
+- [ ] **🌍 Ingredient sourcing — where each food's ingredients come from** *(added 2026-12-01, Kyle)*.
+  After a scan (or on the website's food page), show where the brand sources its ingredients: which
+  meats/fish and from what country, made in the USA or not, and where to find the brand's own sourcing
+  page. Idea stage — work out where the info lives (brand websites, the label's "made in" line) and
+  whether it goes in the app, on commonsensedog.com, or both.
+
 - [x] **SITEMAP WAS MISSING ALL 95 FOOD PAGES** — fixed 2026-10-16. `common-sense-dog-ai/app/sitemap.ts` imported blog, library and answers data but never `foods-data`, so `/foods/<slug>` pages were live and returning 200 while being completely absent from the sitemap — Google had no way to discover any of them. This is the highest-intent page type on the site (*"is <brand> good for dogs"*) and the core of `GROWTH_PLAN.md` § THE PLAY. **Needs a deploy to take effect**, then re-submit the sitemap in Search Console.
 - [ ] **Treat bags scanned in smart/manual mode are scored as FOOD** — the Treats tab works (re-enabled 2026-08-11) but nothing detects that a *food* scan is actually a treat, so it gets penalised for things treats are allowed to be. A real user hit this. Needs either auto-detection or a prompt. ⚠️ Likely explains at least one harsh score from last month's users.
 - [ ] **Bowl additions driven by the label** — spec'd in `docs/BLUEPRINT_BOWL_ADDITIONS.md`. Ship the omega rung ONLY. Replaces the hardcoded three-item `ADDITIONS` array that is currently identical for every food.

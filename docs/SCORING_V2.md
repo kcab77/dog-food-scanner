@@ -115,8 +115,12 @@ at 0 points — the ingredient list alone sets the grade.
 
 - **Position scales FOOD ingredients** (Kyle: "if it's higher up it gets more point deduction"). Top 5:
   full · #6–10: 60% · further down: 40% · after the salt line: 20%. Food ingredients only (`FOOD_TERMS`
-  in `lib/scoring-v2.ts`, plus by-products and corn). Additives are not scaled — they're at the bottom
-  of every label by design, so position says nothing about how much they matter.
+  in `lib/scoring-v2.ts`, plus by-products and corn).
+- **⚠️ Changed 2026-12-01 (Kyle): additives are weighed by position too**, on a gentler scale — top 10
+  full · above the salt line 75% · after the salt line half (`addWeight`). Toxic items keep the full
+  hit. Was: additives not scaled. The food scale (20% after salt) was offered and turned down — it
+  would have made sodium selenite −2. BHA at #16 on Hill's: −15 → −8. Ranking lists rebuilt with
+  `scripts/build-rank-pools.mjs` (49 complete English kibbles, 178 English dog foods).
 - **By-products:** all the same rating; each kind weighted by position, top two count, max −10.
 - **Corn:** −5 × position (Dr. Judy: filler, GMO, mycotoxins), on top of the carb-position rule.
 - **Minerals individually:** no more "judged once" floor. Sodium selenite (severe) −10, each sulfate −2.

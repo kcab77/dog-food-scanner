@@ -74,6 +74,11 @@ TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was ref
     kibble %, kibble letter and kibble rank. Fix: fix those rows' `processing_method` in Supabase, then
     regenerate `KIBBLE_SCORES` + `ALL_FOOD_SCORES` from dog kibble only. Careful: name-matching alone is
     wrong (Wellness CORE RawRev IS kibble). Changes what users see → Kyle's OK; next build, not 75.
+    **Update 2026-12-01 (later):** the ranking lists are now rebuilt by `scripts/build-rank-pools.mjs`,
+    which drops cat food, treats, foreign-language labels and wet/freeze-dried/fresh names from the pool
+    (49 complete English kibbles, 178 dog foods). Still open: the Supabase rows themselves keep the wrong
+    `processing_method` (Stella's Meal Mixers = "kibble"), so SCANNING one still scores it as kibble.
+    Fixing those rows needs Kyle's OK.
 
 ## 🔢 Wrong "safe range" numbers — found + fixed 2026-11-30
 - **Cause:** a "Safe Daily Range (Dog)" column of unknown origin, in per-kg-of-BODY-WEIGHT units, copied
