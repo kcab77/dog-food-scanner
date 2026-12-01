@@ -8767,6 +8767,12 @@ export default function App() {
   } | null>(null);
   // Search as you type — foods already saved, free and instant (2026-11-27).
   const [savedMatches, setSavedMatches] = useState<any[]>([]);
+  // One step from name to score (2026-12-01, Kyle: "type the food in without scanning…
+  // make it more simple"). A checked list (maker's page, or already saved) scores right
+  // away — no extra Analyze tap. An unchecked list still waits for the owner to look.
+  const [autoAnalyzeLookup, setAutoAnalyzeLookup] = useState(false);
+  // The scan screen's search bar opens the type-in screen with the name box focused.
+  const [focusNameSearch, setFocusNameSearch] = useState(false);
   // "My foods" — the last foods this phone scored, one tap to reopen (lib/myFoods.ts).
   const [myFoods, setMyFoods] = useState<MyFood[]>([]);
   // The History tab (2026-11-28) — the full list of myFoods.
@@ -10189,6 +10195,7 @@ export default function App() {
     setNameLookupBusy(false);
     if (res?.found && res.ingredients) {
       applyNameLookup(res, q);
+      if (res.verified || res.cached) setAutoAnalyzeLookup(true);
       logEvent("name_search_result", res.cached ? "saved" : res.verified ? "verified" : "unverified");
     } else {
       const opts: string[] = Array.isArray(res?.options) ? res.options.slice(0, 5) : [];
@@ -10200,6 +10207,15 @@ export default function App() {
       logEvent("name_search_result", opts.length ? "options" : "not_found");
     }
   };
+
+  // Score a checked lookup as soon as its list has landed in the type-in box.
+  useEffect(() => {
+    if (!autoAnalyzeLookup || !nameLookup) return;
+    if (manualIngredientText.trim() !== nameLookup.ingredients) return;
+    setAutoAnalyzeLookup(false);
+    handleManualAnalyze();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoAnalyzeLookup, nameLookup, manualIngredientText]);
 
   /** History → full results again (same path as the scan screen's "Recent" row). */
   const openFromHistory = (f: MyFood) => {
@@ -11744,6 +11760,36 @@ export default function App() {
               Snap the ingredient list — get a score and what to add to the bowl.
             </Text>
           )}
+          {/* ⚖️ A food is saved for comparing (2026-12-01) — say so here, where the
+              second food gets scanned or searched, not only deep in the results. */}
+          {compareFood && (
+            <View
+              style={{
+                marginHorizontal: 20,
+                marginBottom: 8,
+                padding: 10,
+                borderRadius: 12,
+                backgroundColor: t.goodTint,
+                borderWidth: 1,
+                borderColor: t.good,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 8,
+              }}
+            >
+              <Text style={{ fontSize: 16 }}>⚖️</Text>
+              <Text style={{ flex: 1, color: t.textStrong, fontSize: 13, lineHeight: 18 }}>
+                Comparing with <Text style={{ fontWeight: "800" }}>{compareFood.name}</Text>. Scan or search the second food.
+              </Text>
+              <Text
+                onPress={() => setCompareFood(null)}
+                accessibilityRole="button"
+                style={{ color: t.textMuted, fontSize: 12.5, fontWeight: "700", padding: 4 }}
+              >
+                Cancel
+              </Text>
+            </View>
+          )}
           {!SHOW_SCAN_MODE_TABS && scanMode === "manual" && (
             <TouchableOpacity
               onPress={() => { setScanMode("smart"); setScanned(false); setIsTreatScan(false); setTreatScore(null); setProductName(""); scanningRef.current = false; }}
@@ -11868,6 +11914,8 @@ export default function App() {
                       if (nameLookup) setNameLookup(null);
                     }}
                     editable={!nameLookupBusy}
+                    autoFocus={focusNameSearch}
+                    onFocus={() => setFocusNameSearch(false)}
                     returnKeyType="search"
                     onSubmitEditing={() => runNameLookup()}
                     autoCorrect={false}
@@ -11913,6 +11961,7 @@ export default function App() {
                           Keyboard.dismiss();
                           setNameQuery(m.product_name);
                           applyNameLookup(m, m.product_name);
+                          setAutoAnalyzeLookup(true); // "tap for instant results" — now it is
                           logEvent("saved_food_pick");
                         }}
                         accessibilityRole="button"
@@ -12148,16 +12197,33 @@ export default function App() {
             </TouchableOpacity>
             </>
             )}
-            {/* The smaller way in (2026-11-19): typing replaces the old tab. */}
+            {/* The way in to typing (2026-11-19: replaced the old tab). 2026-12-01, Kyle:
+                "type the food in without scanning… make it more simple" — now a real
+                search bar that opens the name search with the keyboard up. Pasting a
+                list is still on the same screen, under the search. */}
             {!SHOW_SCAN_MODE_TABS && (
               <TouchableOpacity
-                onPress={() => { setScanMode("manual"); setScanned(false); setIsTreatScan(false); setTreatScore(null); setProductName(""); scanningRef.current = false; }}
-                style={{ alignSelf: "center", paddingVertical: 8, paddingHorizontal: 14, marginTop: 2 }}
-                accessibilityRole="button"
+                onPress={() => { setFocusNameSearch(true); setScanMode("manual"); setScanned(false); setIsTreatScan(false); setTreatScore(null); setProductName(""); scanningRef.current = false; logEvent("search_bar_tap"); }}
+                style={{
+                  alignSelf: "stretch",
+                  marginHorizontal: 20,
+                  marginTop: 10,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 8,
+                  backgroundColor: t.surface,
+                  borderWidth: 1,
+                  borderColor: t.border,
+                  borderRadius: 14,
+                  paddingVertical: 12,
+                  paddingHorizontal: 14,
+                }}
+                accessibilityRole="search"
+                accessibilityLabel="Search a food by name"
               >
-                <Text style={{ color: t.textMuted, fontSize: 13 }}>
-                  No camera handy? <Text style={{ color: t.good, fontWeight: "700" }}>Search by name or type it in ›</Text>
-                </Text>
+                <Text style={{ fontSize: 15 }}>🔎</Text>
+                <Text style={{ flex: 1, color: t.textMuted, fontSize: 14.5 }}>Search a food by name</Text>
+                <Text style={{ color: t.good, fontSize: 12.5, fontWeight: "700" }}>or type the list ›</Text>
               </TouchableOpacity>
             )}
             </View>
@@ -13168,6 +13234,34 @@ export default function App() {
                     ) : null}
                   </View>
                 </View>
+              )}
+
+              {/* ⚖️ Second food is in — the side-by-side is one tap away, right under the
+                  score (2026-12-01). The full compare button further down is unchanged. */}
+              {score !== null && compareFood && compareFood.name !== productName && (
+                <TouchableOpacity
+                  onPress={() => { setCompareVerdict(null); setCompareVisible(true); }}
+                  accessibilityRole="button"
+                  style={{
+                    marginHorizontal: 16,
+                    marginTop: 10,
+                    paddingVertical: 11,
+                    paddingHorizontal: 14,
+                    borderRadius: 12,
+                    backgroundColor: t.goodTint,
+                    borderWidth: 1,
+                    borderColor: t.good,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 8,
+                  }}
+                >
+                  <Text style={{ fontSize: 16 }}>⚖️</Text>
+                  <Text style={{ flex: 1, color: t.textStrong, fontSize: 13.5, fontWeight: "700" }}>
+                    See it side by side with {compareFood.name}
+                  </Text>
+                  <Text style={{ color: t.good, fontSize: 18, fontWeight: "700" }}>›</Text>
+                </TouchableOpacity>
               )}
 
               {/* WHY KIBBLE SCORES LOWER (2026-11-29, Kyle: "explain why kibble is inferior —
