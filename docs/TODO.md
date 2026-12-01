@@ -5,6 +5,19 @@ Check items off with `[x]` when done.
 
 ---
 
+## 📅 Tomorrow — 2026-12-02 (Kyle, added 2026-12-01 late)
+
+- [ ] **🦷 Make a "Teeth for Dogs" NotebookLM notebook.** It's the first of Kyle's own topic notebooks.
+  Sources that are safe to use: his own notes (Hershey Health Protocol § Dental, the dental Q&A
+  packs), open-access "CC BY" studies (e.g. the Ascophyllum kelp trials), and VOHC's accepted-products
+  list. For vets' videos, use short quotes and links, never full transcripts. Later this becomes a topic
+  in the app's paid "Ask PawGrade AI".
+- [ ] **🐕 Figure out Hershey's gums.** The gumline has been reddish for a while; there's a small flat
+  off-pink spot above an upper front tooth that turns white when pressed. Likely cause: hard wiffle
+  balls daily, re-irritating the gumline (his protocol already says balls out until the gums clear).
+  Test: **no wiffle or latex balls for 2 weeks** + gauze daily + manuka nightly. Notes: vault →
+  Hershey Health Log (2026-12-01). Follow-up email set for 2026-12-08.
+
 ## 🚨 SECURITY — do BEFORE redeploying the assistant (got abused last time)
 
 Root cause last time: public AI endpoints with NO rate limiting + weak protection
