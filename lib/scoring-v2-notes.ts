@@ -29,7 +29,7 @@ const SRC = {
   magnesium: 'Pumpkin seeds, spinach, sardines and hemp seeds.',
 };
 const LABEL_MINERAL = (good: string, ok: string, bad: string) =>
-  `Position: minerals sit after salt, so the hit counts half. Look for ${good} ✅ · ${ok} is OK · ${bad} ❌.`;
+  `Position: minerals sit after salt, so any deduction counts half. Look for ${good} ✅ · ${ok} is OK · ${bad} ❌.`;
 
 const NO_TRIAL_JUDY = "📚 No dog trial yet — rated on Dr. Judy Morgan's view.";
 const PENTOBARBITAL = "📚 FDA 2018: a euthanasia drug turned up in Gravy Train and Kibbles 'n Bits — from rendered fat. 107 million cans recalled.";
