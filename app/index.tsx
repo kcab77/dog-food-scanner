@@ -7702,7 +7702,7 @@ const FISH_OIL_TOPIC: QuickTopicData = {
   hershey:
     // Kyle, 2026-11-17: on half a can of sardines + close to a full serving of
     // fish oil daily; hind legs and the night-time limp much better since.
-    "Hershey is a 75 lb, 8-year-old Lab mix who runs hot in TCVM — fish is cooling, so it suits him. He gets sardines and fish oil, and it's made a big difference: his hind legs and the limp he gets at night have improved a lot.",
+    "Hershey is a 75 lb, 8-year-old Lab mix who runs hot in TCVM — fish is cooling, so it suits him. He gets half a can of sardines a day plus close to a full serving of fish oil (Kyle's own routine for Hershey — not a dose for your dog), and it's made a big difference: his hind legs and the limp he gets at night have improved a lot.",
   cheap: [
     { name: "🥫 Canned sardines in water", why: "The best deal going — whole small fish, low in mercury. Pick no-salt-added. Half a can a day suits a big dog." },
     { name: "🐟 Canned pink salmon", why: "Cheap, and the soft bones that come in the can add calcium." },
@@ -7930,7 +7930,7 @@ const JOINTS_TOPIC: QuickTopicData = {
     },
   ],
   hershey:
-    "Hershey is a 75 lb, 8-year-old Lab mix. He gets sardines and fish oil, and his hind legs and the limp he gets at night have improved a lot since. In summer he swims most days — the easiest joint workout there is.",
+    "Hershey is a 75 lb, 8-year-old Lab mix. He gets half a can of sardines a day plus close to a full serving of fish oil (Kyle's own routine for Hershey — not a dose for your dog), and his hind legs and the limp he gets at night have improved a lot since. In summer he swims most days — the easiest joint workout there is.",
   cheap: [
     { name: "⚖️ Keep him lean", why: "Free, and the strongest evidence of anything. You should easily feel his ribs." },
     { name: "🥫 Sardines in water", why: "Omega-3 for joints at a fraction of a supplement's price. No salt added." },

@@ -370,14 +370,21 @@ Scoring algorithm (**do not change scoring without asking Kyle** — full detail
 > *"It could literally cause death… I don't want any numbers or dosages for the ingredients. I just
 > want the ingredients rated, and weighed against my code."*
 
-PawGrade rates ingredients. It does **not** tell anyone how much of anything to give a dog. No mg, IU,
-tsp, drops or "per 10 lb" amounts for supplements, toppers, herbs or foods: not in the app, the
-breakdown notes, the website or the daily lessons. Use **"Follow the product's label, and ask your vet
-how much"** (products) or **"Start small, and ask your vet how much"** (foods and herbs). Home-cooked
-calcium: "get the exact amount from a vet nutritionist or a balanced recipe."
-**Still OK:** diet-share guidance (organs about 10% of the bowl, liver about 5%) · AAFCO's own minimum
-tables · numbers that describe a study (what the researchers fed) or what a food contains · the
-scores themselves (computed by code, never by hand). All ~80 dose amounts were replaced on 2026-12-01.
+PawGrade rates ingredients. By default it does **not** tell anyone how much of anything to give a
+dog. Use **"Follow the product's label, and ask your vet how much"** (products) or **"Start small, and
+ask your vet how much"** (foods and herbs). Home-cooked calcium: "get the exact amount from a vet
+nutritionist or a balanced recipe." About 80 dose amounts were replaced on 2026-12-01.
+
+**Refined by Kyle, 2026-12-02. Exactly these exceptions:**
+- ✅ **Kyle's own numbers for Hershey** (his protocol, as Kyle gives them). Label them as what Hershey gets.
+- ✅ **A named holistic vet's own amount, quoted word for word, with a link.** For example, Dr. Judy
+  Morgan's "a tiny amount, like half a tablespoon" of coconut oil. Never converted or recalculated.
+- ✅ **What a food contains**, e.g. the omega-3 and other benefits in a can of sardines.
+- ✅ Diet-share guidance (organs about 10% of the bowl, liver about 5%), numbers describing what a
+  study did, and the scores themselves (computed by code, never by hand).
+- ❌ **Never** an amount Claude calculated, converted or "worked out for Hershey's weight".
+- ❌ **NO numbers for ANY vitamin or mineral** (mg, IU, mcg, mg/kg), including AAFCO's minimums.
+  Kyle: legal reasons. Say "AAFCO sets a minimum (and a maximum for some)" and point to AAFCO.
 
 ## 🚫 UI REVAMP RULES — DO NOT DELETE CONTENT (read before any UI work)
 
