@@ -2,6 +2,12 @@
 
 Pulled from the code on 2026-12-02 (commit e863a9c). Reply with numbers, e.g. "keep 7, 19, 21".
 
+## Kyle's calls so far
+
+| Date | # | Call | Note |
+|---|---|---|---|
+| 2026-12-02 | 2, 3, 4 | ✅ Keep | Kyle: "you can refer to the fish oil data." Cite Mehler 2016 (69 mg EPA+DHA/kg/day, 78 dogs) + the 23-trial synthesis (60–100 mg/kg). Open: #3 says "30-45mg per pound"; 60–100 mg/kg is 27–45 mg/lb (code). #2 (20 mg/lb wellness) has no trial in docs/SOURCES.md. |
+
 
 ### Doses still showing in the app (23)
 
