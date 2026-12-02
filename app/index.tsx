@@ -28,7 +28,7 @@ import { auditIngredientList } from "../lib/ingredientDatabase";
 import { analyzeIngredients } from "../lib/ingredientLookup";
 import { getDogProfile, getSession, logEvent, logScan, submitFeedback } from "../lib/supabase";
 import { t, scoreColor, scoreLabelEmoji } from "../lib/theme";
-import { scoreFoodV2, valueFor, type V2Result, type V2Category, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER } from "../lib/scoring-v2";
+import { scoreFoodV2, valueFor, detectProcessing, type V2Result, type V2Category, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER } from "../lib/scoring-v2";
 import { AMAZON_DISCLOSURE, AMAZON_BETTER_OPTIONS_URL, amazonSearchUrl, isRealProductName } from "../lib/affiliate";
 import { loadMyFoods, rememberFood, forgetFood, clearMyFoods, whenScanned, type MyFood } from "../lib/myFoods";
 import { guideFor } from "../lib/scoring-v2-notes";
@@ -8746,6 +8746,11 @@ export default function App() {
   const [supabaseAnalysis, setSupabaseAnalysis] = useState<any>(null);
   const [supabaseLoading, setSupabaseLoading] = useState(false);
   const scanningRef = useRef(false);
+  // The barcode of a bag we couldn't find (2026-12-01, Kyle). The app then asks for a photo
+  // of the ingredient label; when that photo is read, the bag is saved under THIS barcode so
+  // the next scan is instant. Set only on "not found", cleared on every new barcode scan, and
+  // good for 10 minutes — so a later, unrelated photo can never be saved under it.
+  const pendingSaveBarcode = useRef<{ code: string; at: number } | null>(null);
   const cameraRef = useRef<any>(null);
   const [torchEnabled, setTorchEnabled] = useState(false);
   const [scanMode, setScanMode] = useState<"smart" | "manual" | "treats">(
@@ -10141,6 +10146,25 @@ export default function App() {
           scannedGA,
         );
         applyScannedAafco();
+        // Save the bag under the barcode the owner just scanned (2026-12-01, Kyle). Before this,
+        // a label photo only scored the bag — nothing was kept, so the next scan of the same
+        // barcode started from scratch. The food type is saved too, so the next person isn't
+        // asked "what type of food is this?". Only right after a "not found" barcode (see
+        // pendingSaveBarcode), and only for a real list with a real name.
+        const pending = pendingSaveBarcode.current;
+        pendingSaveBarcode.current = null;
+        const realName = cameraProductName.trim() || result.product_name || "";
+        if (pending && Date.now() - pending.at < 10 * 60 * 1000 && realName && ingredientList.length >= 5) {
+          const foodType = detectProcessing(result.processing_method || "", realName);
+          saveProduct(pending.code, realName, result.brand || "", rawIngredients, foodType === "Unknown" ? "unknown" : foodType.toLowerCase(), "smartscan")
+            .then((ok) => {
+              if (ok === true) {
+                setDataSource("📷 Smart Scan — Ingredient Label · saved for next time");
+                logEvent("photo_scan_saved");
+              }
+            })
+            .catch(() => {});
+        }
         saveToGoogleSheet(
           "smart-scan",
           result.product_name || "Scanned Product",
@@ -10314,7 +10338,9 @@ export default function App() {
     // A food found by name is already saved (lib/productLookup.js), so skip the
     // second save and its "Saved" pop-up.
     if (!fromLookup && !reopen) {
-      const saveResult = await saveProduct(barcodeOverride, name, "", raw, "unknown");
+      // Save the food type the name points to, not a blanket "unknown" (2026-12-01, Kyle).
+      const foodType = detectProcessing("", name);
+      const saveResult = await saveProduct(barcodeOverride, name, "", raw, foodType === "Unknown" ? "unknown" : foodType.toLowerCase());
       if (saveResult === true) {
         Alert.alert("✅ Saved", `${name} has been saved to the database.`);
       } else {
@@ -10875,6 +10901,7 @@ export default function App() {
   const handleBarCodeScanned = async ({ data }: { data: string }) => {
     if (scanningRef.current) return;
     scanningRef.current = true;
+    pendingSaveBarcode.current = null;
     setScanned(true);
     setNotFound(false);
     setLoading(true);
@@ -11129,6 +11156,7 @@ export default function App() {
 
       // Step 7: Not found anywhere — auto-switch to Smart Scan after brief message
       if (!rawIngredients) {
+        pendingSaveBarcode.current = { code: data, at: Date.now() };
         setLoading(false);
         setNotFound(true);
         scanningRef.current = false;
