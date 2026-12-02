@@ -3562,7 +3562,8 @@ const SARDINE_VS_OIL = [
   },
   {
     h: "What the oil does that fish can't",
-    b: "Concentration. Reaching a therapeutic anti-inflammatory dose from sardines alone would take roughly two cans a day — around 370 kcal and 45 g of protein, which is a large share of a medium dog's diet and starts displacing his actual food. A concentrated oil delivers the same fatty acids in a teaspoon or two without rearranging the whole bowl.",
+    // Kyle, 2026-12-02 (#11): don't say "roughly two cans a day" — "i dont know if thats even safe."
+    b: "Concentration. Fish oil packs far more omega-3 into a small amount than sardines do, so it raises omega-3 without filling the bowl with fish.",
   },
   {
     h: "So the answer is both, with different jobs",
@@ -4768,7 +4769,8 @@ const GROCERY_FINDS: {
     emoji: "🐟",
     item: "Canned Sardines (in water)",
     benefit:
-      "Wild-caught omega-3s — better bioavailability than fish oil capsules, 1-2 sardines/day",
+      // Kyle, 2026-12-02 (#12): cut "1-2 sardines/day"; say what he does for Hershey.
+      "Wild-caught omega-3s from a whole food. What Hershey gets: half a can to a full can a day when he's not on fish oil. Otherwise fish oil, because it's more concentrated.",
     where: "Any grocery store · canned fish (no salt added if possible)",
   },
   {
