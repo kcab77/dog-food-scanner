@@ -385,7 +385,14 @@ nutritionist or a balanced recipe." About 80 dose amounts were replaced on 2026-
 - ❌ **Never** an amount Claude calculated, converted or "worked out for Hershey's weight".
 - ❌ **NO vitamin or mineral DOSES** (how much to give) unless Kyle approves that exact one. Legal reasons.
   Kyle, 2026-12-02: *"Keep all the scoring numbers, just no numbers about vitamin and mineral doses
-  unless I tell you."* AAFCO's own tables and what a food contains are not doses, so they stay.
+  unless I tell you."*
+- 🔗 **Vitamin & mineral minimums/maximums → a link to aafco.org, not copied numbers** (Kyle: "just post
+  a link to the website, just in case you write it wrong"). The Learn table is hidden behind
+  `SHOW_AAFCO_NUMBERS = false`, and the breakdown notes say "AAFCO sets a minimum — see aafco.org".
+- ✅ **Real data is fine:** USDA pesticide %, what a food contains, omega ratios (5:1 target, kibble
+  15:1–30:1), and what a study did.
+- ⏳ **Open question (asked 2026-12-02):** the home-cooked bowl calculator still adds up vitamins and
+  minerals against AAFCO numbers (`AAFCO_PER_1000`). Kyle to decide.
 - ✅ **All scoring numbers stay** (points, penalties, ceilings, ranks).
 - **Restoring a dose:** only one Kyle marked good in his review of the 2026-12-01 list
   (`docs/DOSE_REVIEW.md`).

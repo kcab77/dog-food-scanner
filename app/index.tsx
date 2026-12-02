@@ -165,19 +165,19 @@ const HARMFUL_INGREDIENTS: {
     term: "menadione",
     severity: "severe",
     reason:
-      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"20 Harmful Ingredients in Pet Food\" (drjudymorgan.com, 2018) lists menadione sodium bisulfite (synthetic vitamin K3) as harmful — \"highly toxic in high doses\". Rated severe on that basis (Kyle, 2026-11-28; it had been lowered to moderate on 2026-08-14).\n\nMenadione is synthetic vitamin K3. The mechanism of concern is well established: it generates reactive oxygen species and depletes glutathione, causing oxidative stress that can damage red blood cells and liver cells — the route to hemolytic anemia. The FDA has banned it from over-the-counter human supplements, and doses as low as 10 mg have been linked to hemolytic anemia in susceptible people. ⚖️ In fairness: the FDA does permit it in animal feed, and over 50+ years of use there are no published reports of nutritional toxicity in dogs at pet-food inclusion levels — the studies showing harm used doses orders of magnitude higher, often injected or force-fed. Worth knowing too that neither K1 nor K2 is approved for pet food, so a manufacturer wanting to supplement vitamin K has no alternative. AAFCO does recognise menadione sodium bisulfite complex as a vitamin K source while noting that natural forms are preferred where available — which is roughly where the evidence sits. It's also worth knowing dogs synthesise vitamin K in the gut, so supplementation is rarely necessary in the first place; its presence often says more about the formulation being cheap than about the dog needing K. Our position: the mechanism and the human ban justify preferring foods without it, especially since dogs on a whole-food diet get K1 from plants and K2 from animal sources. We don't claim it has been shown to harm dogs at label doses, because it hasn't.",
+      "🌿 HOLISTIC VET VIEW: Dr. Judy Morgan, \"20 Harmful Ingredients in Pet Food\" (drjudymorgan.com, 2018) lists menadione sodium bisulfite (synthetic vitamin K3) as harmful — \"highly toxic in high doses\". Rated severe on that basis (Kyle, 2026-11-28; it had been lowered to moderate on 2026-08-14).\n\nMenadione is synthetic vitamin K3. The mechanism of concern is well established: it generates reactive oxygen species and depletes glutathione, causing oxidative stress that can damage red blood cells and liver cells — the route to hemolytic anemia. The FDA has banned it from over-the-counter human supplements, and even small doses have been linked to hemolytic anemia in susceptible people. ⚖️ In fairness: the FDA does permit it in animal feed, and over 50+ years of use there are no published reports of nutritional toxicity in dogs at pet-food inclusion levels — the studies showing harm used doses orders of magnitude higher, often injected or force-fed. Worth knowing too that neither K1 nor K2 is approved for pet food, so a manufacturer wanting to supplement vitamin K has no alternative. AAFCO does recognise menadione sodium bisulfite complex as a vitamin K source while noting that natural forms are preferred where available — which is roughly where the evidence sits. It's also worth knowing dogs synthesise vitamin K in the gut, so supplementation is rarely necessary in the first place; its presence often says more about the formulation being cheap than about the dog needing K. Our position: the mechanism and the human ban justify preferring foods without it, especially since dogs on a whole-food diet get K1 from plants and K2 from animal sources. We don't claim it has been shown to harm dogs at label doses, because it hasn't.",
   },
   {
     term: "copper sulfate",
     severity: "mild",
     reason:
-      "⚠️ Read this one carefully, because it is flagged for the OPPOSITE reason to every other mineral here. As a form, sulfate is the acceptable middle — chelates absorb best, sulfates adequately, oxides barely at all. Copper sulfate is not a poor form. The concern is TOTAL COPPER LOAD: copper accumulates in the liver, dogs have no good way to dump the excess, and AAFCO deleted the copper maximum in 2007 and still has none. So 'meets AAFCO' tells you nothing about the ceiling. Matters most in copper-predisposed breeds — Bedlington Terrier, West Highland White, Doberman, Labrador, Dalmatian — where the target is under ~1.2mg per 1,000 kcal. Liver enzymes are NOT sensitive early, so normal bloodwork does not rule it out. Demoted from severe to mild on 2026-08-23: the form itself is fine, and scoring it as severe punished a mid-tier food for using an adequate mineral.",
+      "⚠️ Read this one carefully, because it is flagged for the OPPOSITE reason to every other mineral here. As a form, sulfate is the acceptable middle — chelates absorb best, sulfates adequately, oxides barely at all. Copper sulfate is not a poor form. The concern is TOTAL COPPER LOAD: copper accumulates in the liver, dogs have no good way to dump the excess, and AAFCO deleted the copper maximum in 2007 and still has none. So 'meets AAFCO' tells you nothing about the ceiling. Matters most in copper-predisposed breeds — Bedlington Terrier, West Highland White, Doberman, Labrador, Dalmatian — where the goal is a low-copper diet (AAFCO's limits are at aafco.org). Liver enzymes are NOT sensitive early, so normal bloodwork does not rule it out. Demoted from severe to mild on 2026-08-23: the form itself is fine, and scoring it as severe punished a mid-tier food for using an adequate mineral.",
   },
   {
     term: "sodium selenate",
     severity: "severe",
     reason:
-      "❌ Inorganic selenium, same grade as sodium selenite. Selenium has the narrowest margin of any nutrient in the AAFCO profile — 0.35 mg/kg minimum against a 2 mg/kg maximum, a ceiling only about 6x the floor. Selenium yeast (selenomethionine) is both better absorbed and better tolerated.",
+      "❌ Inorganic selenium, same grade as sodium selenite. Selenium has the narrowest margin of any nutrient in the AAFCO profile — the maximum sits only a few times above the minimum (exact numbers at aafco.org). Selenium yeast (selenomethionine) is both better absorbed and better tolerated.",
   },
   {
     term: "magnesium oxide",
@@ -189,7 +189,7 @@ const HARMFUL_INGREDIENTS: {
     term: "sodium selenite",
     severity: "severe",
     reason:
-      "Sodium selenite is inorganic selenium, and selenium has one of the narrowest safe ranges of any nutrient. AAFCO sets the adult minimum at 0.35 mg/kg dry matter and the maximum at 2.0 — a window of only about 5.7x. For comparison, most nutrients have margins in the hundreds. That narrowness is precisely why the FORM matters here and matters less elsewhere. Two measured differences separate the forms. ABSORPTION: inorganic selenite is absorbed at roughly 50-60%, against 70-85% for organic selenomethionine and selenium yeast — so more selenite must be added to deliver the same nutrition, eating into an already tight margin. TOXICITY: comparative work found sodium selenite around 2.94x more toxic than selenium yeast, and organic forms test as less toxic than inorganic selenite and selenate generally. Mechanistically, selenomethionine is incorporated into proteins and released under regulation, whereas inorganic selenite generates free radicals during metabolism and causes oxidative stress in liver and kidney tissue; work in Biological Trace Element Research links long-term inorganic accumulation to kidney tubule damage that precedes any visible signs. So the case here is stronger than for most flagged ingredients: worse absorption AND higher toxicity AND the narrowest safety window in the profile. Prefer selenium yeast or selenomethionine.",
+      "Sodium selenite is inorganic selenium, and selenium has one of the narrowest safe ranges of any nutrient. AAFCO sets both an adult minimum and a maximum, and the window between them is narrow (exact numbers at aafco.org). For comparison, most nutrients have margins in the hundreds. That narrowness is precisely why the FORM matters here and matters less elsewhere. Two measured differences separate the forms. ABSORPTION: inorganic selenite is absorbed at roughly 50-60%, against 70-85% for organic selenomethionine and selenium yeast — so more selenite must be added to deliver the same nutrition, eating into an already tight margin. TOXICITY: comparative work found sodium selenite around 2.94x more toxic than selenium yeast, and organic forms test as less toxic than inorganic selenite and selenate generally. Mechanistically, selenomethionine is incorporated into proteins and released under regulation, whereas inorganic selenite generates free radicals during metabolism and causes oxidative stress in liver and kidney tissue; work in Biological Trace Element Research links long-term inorganic accumulation to kidney tubule damage that precedes any visible signs. So the case here is stronger than for most flagged ingredients: worse absorption AND higher toxicity AND the narrowest safety window in the profile. Prefer selenium yeast or selenomethionine.",
   },
   // ── MINERAL FORMS, completed 2026-08-23 ──────────────────────────────────
   // docs/MINERAL_FORMS_CHEATSHEET.md listed these as scoring gaps and they were
@@ -594,13 +594,13 @@ const HARMFUL_INGREDIENTS: {
     term: "retinyl palmitate",
     severity: "mild",
     reason:
-      "Retinyl palmitate is synthetic preformed vitamin A, and the honest evidence here is more reassuring than its reputation. Excess preformed vitamin A causes hypervitaminosis A — early GI signs, then lethargy and weakness, with bone demineralization in chronic cases — and because it is fat-soluble it accumulates. However, dogs are unusually tolerant compared with other species: canine plasma carries vitamin A largely as retinyl esters at 10-50 times the concentration seen in other animals, and a safety evaluation feeding growing dogs 100,000 IU per 1,000 kcal for 44 weeks found no signs of hypervitaminosis A or adverse effects. So this is flagged as a form preference rather than a hazard: whole-food vitamin A from liver is preferable, and the one situation genuinely worth watching is a food containing BOTH liver and added synthetic vitamin A.",
+      "Retinyl palmitate is synthetic preformed vitamin A, and the honest evidence here is more reassuring than its reputation. Excess preformed vitamin A causes hypervitaminosis A — early GI signs, then lethargy and weakness, with bone demineralization in chronic cases — and because it is fat-soluble it accumulates. However, dogs are unusually tolerant compared with other species: canine plasma carries vitamin A largely as retinyl esters at 10-50 times the concentration seen in other animals, and a safety evaluation feeding growing dogs very high amounts for 44 weeks found no signs of hypervitaminosis A or adverse effects. So this is flagged as a form preference rather than a hazard: whole-food vitamin A from liver is preferable, and the one situation genuinely worth watching is a food containing BOTH liver and added synthetic vitamin A.",
   },
   {
     term: "retinyl acetate",
     severity: "mild",
     reason:
-      "Retinyl acetate is synthetic preformed vitamin A, the same category as retinyl palmitate. Excess preformed vitamin A accumulates in the liver and can cause hypervitaminosis A — GI upset first, then lethargy and weakness, and bone changes with chronic overdose. In fairness to the evidence, dogs tolerate vitamin A far better than most species. In a 44-week safety evaluation, 49 puppies — Labrador Retrievers and Miniature Schnauzers — were fed 5,000, 12,500, 75,000 or 100,000 IU per 1,000 kcal from weaning to one year. Even the highest intake, twenty times the lowest, produced no adverse effects, and the authors proposed 100,000 IU per 1,000 kcal as the safe upper limit for growth diets (Safety evaluation of vitamin A in growing dogs, British Journal of Nutrition, 2012). Treat this as a preference for whole-food vitamin A (liver, egg yolk, fish) rather than as a red flag, with genuine caution reserved for foods stacking liver AND synthetic vitamin A together — and note the same logic applies to fish oil: choose a body oil over a second cod liver oil.",
+      "Retinyl acetate is synthetic preformed vitamin A, the same category as retinyl palmitate. Excess preformed vitamin A accumulates in the liver and can cause hypervitaminosis A — GI upset first, then lethargy and weakness, and bone changes with chronic overdose. In fairness to the evidence, dogs tolerate vitamin A far better than most species. In a 44-week safety evaluation, 49 puppies — Labrador Retrievers and Miniature Schnauzers — were fed four levels of vitamin A, from normal to very high, from weaning to one year. Even the highest level, twenty times the lowest, produced no adverse effects, and the authors proposed it as the safe upper limit for growth diets (Safety evaluation of vitamin A in growing dogs, British Journal of Nutrition, 2012). Treat this as a preference for whole-food vitamin A (liver, egg yolk, fish) rather than as a red flag, with genuine caution reserved for foods stacking liver AND synthetic vitamin A together — and note the same logic applies to fish oil: choose a body oil over a second cod liver oil.",
   },
   {
     term: "pyridoxine hydrochloride",
@@ -612,7 +612,7 @@ const HARMFUL_INGREDIENTS: {
     term: "dl-alpha tocopherol",
     severity: "mild",
     reason:
-      "The 'dl-' prefix is the tell: this is synthetic vitamin E. Natural vitamin E (d-alpha, or RRR-alpha-tocopherol) is a single stereoisomer that matches the alpha-tocopherol transport protein in the liver. Synthetic dl-alpha-tocopherol is a mixture of eight isomers, only about 12.5% of which is that RRR form. The conversion used in nutrition — 1 mg natural equals roughly 2 mg synthetic — reflects roughly double the bioavailability and tissue retention for the natural form. Not harmful, simply a weaker version of the same nutrient. 'Mixed tocopherols' on a label indicates the better one, and is also a natural preservative.",
+      "The 'dl-' prefix is the tell: this is synthetic vitamin E. Natural vitamin E (d-alpha, or RRR-alpha-tocopherol) is a single stereoisomer that matches the alpha-tocopherol transport protein in the liver. Synthetic dl-alpha-tocopherol is a mixture of eight isomers, only about 12.5% of which is that RRR form. Natural vitamin E is absorbed and kept by the body roughly twice as well as the synthetic form. Not harmful, simply a weaker version of the same nutrient. 'Mixed tocopherols' on a label indicates the better one, and is also a natural preservative.",
   },
   {
     term: "propyl gallate",
@@ -1266,6 +1266,9 @@ const OMEGA6_FOOD_SOURCES: { source: string; level: "very high" | "high" | "mode
  * of information in dogs and cats on toxic concentrations of that nutrient," and setting a
  * maximum arbitrarily "might prove worse than no maximum at all."
  */
+// Kyle, 2026-12-02: the app links to AAFCO instead of showing copied numbers. Flip to true to
+// show the old transcribed table again.
+const SHOW_AAFCO_NUMBERS = false;
 const AAFCO_PROFILES: {
   group: string;
   rows: { nutrient: string; unit: string; growth: string; adult: string; max: string; note?: string }[];
@@ -15312,28 +15315,36 @@ export default function App() {
                 askLabel="Ask AI"
                 onAskAI={() =>
                   askAboutSection(
-                    `Using the AAFCO minimums, does this food look adequate, and is anything close to a maximum? Explain which numbers actually matter for my dog.`,
+                    `In plain words, what do AAFCO minimums and maximums mean for my dog's food? Don't quote any nutrient numbers — point me to AAFCO for the exact values.`,
                   )
                 }
               >
+                {/* Kyle, 2026-12-02: no copied AAFCO numbers in the app — "just post a link to the
+                    website, just in case you write it wrong." The table data (AAFCO_PROFILES) stays in
+                    the code; SHOW_AAFCO_NUMBERS brings the old table back if Kyle ever wants it. */}
                 <View style={{ backgroundColor: t.surface, borderRadius: 9, padding: 11, marginBottom: 10, borderLeftWidth: 3, borderLeftColor: t.info }}>
                   <Text style={{ color: t.textStrong, fontSize: 12.5, fontWeight: "700" }}>
-                    How to read this
+                    What AAFCO sets
                   </Text>
                   <Text style={{ color: t.textMuted, fontSize: 12, marginTop: 3, lineHeight: 17 }}>
-                    All values are <Text style={{ fontWeight: "700" }}>dry matter</Text>, assuming
-                    4,000 kcal/kg. To compare a label, convert first: divide the as-fed percentage by
-                    (1 − moisture). A 70%-moisture fresh food at 15.5% protein is 52% on dry matter.
+                    AAFCO sets the minimum (and for some, the maximum) amount of each nutrient a
+                    &quot;complete and balanced&quot; dog food must contain, for puppies and for adults.
+                    It covers {AAFCO_PROFILES.map((g) => g.group.toLowerCase()).join(", ")}.
                   </Text>
                   <Text style={{ color: t.textMuted, fontSize: 12, marginTop: 5, lineHeight: 17 }}>
-                    <Text style={{ fontWeight: "700" }}>A blank maximum doesn&apos;t mean unlimited.</Text>{" "}
-                    In AAFCO&apos;s own words it reflects &quot;the lack of information in dogs and cats
-                    on toxic concentrations,&quot; and setting one arbitrarily &quot;might prove worse
-                    than no maximum at all.&quot;
+                    Meeting AAFCO means the food isn&apos;t missing anything. It doesn&apos;t mean the
+                    ingredients are good quality — that&apos;s what PawGrade grades.
                   </Text>
+                  <TouchableOpacity
+                    onPress={() => Linking.openURL("https://www.aafco.org")}
+                    accessibilityRole="link"
+                    style={{ marginTop: 9, alignSelf: "flex-start", paddingVertical: 7, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: t.info }}
+                  >
+                    <Text style={{ color: t.info, fontSize: 12.5, fontWeight: "700" }}>See AAFCO&apos;s official numbers ›</Text>
+                  </TouchableOpacity>
                 </View>
 
-                {AAFCO_PROFILES.map((g, gi) => (
+                {SHOW_AAFCO_NUMBERS && AAFCO_PROFILES.map((g, gi) => (
                   <View key={gi} style={{ marginBottom: 12 }}>
                     <Text style={{ color: t.info, fontSize: 12, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 5 }}>
                       {g.group}
@@ -15365,9 +15376,8 @@ export default function App() {
                 ))}
 
                 <Text style={{ color: t.textMuted, fontSize: 11, lineHeight: 15, marginTop: 4 }}>
-                  Source: AAFCO Dog Food Nutrient Profiles, dry matter basis. Reference data only —
-                  AAFCO&apos;s Official Publication is authoritative, and this app is not affiliated
-                  with or endorsed by AAFCO.
+                  AAFCO&apos;s Official Publication is the authority on these numbers. This app is not
+                  affiliated with or endorsed by AAFCO.
                 </Text>
               </AccordionSection>
 
