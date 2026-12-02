@@ -259,7 +259,10 @@ function matchProcessing(text: string): string {
   if (/raw (coated|pieces|infused)|rawmix|raw boost|rawrev|with (freeze[- ]?dried )?raw|kibble with raw|freeze[- ]?dried (raw )?(pieces|coated|bites)/.test(s)) return 'Kibble with raw pieces';
   if (/freeze[- ]?dried/.test(s)) return 'Freeze-Dried';
   if (/\braw\b/.test(s) && !/raw (coated|pieces|bites in)|rawmix|raw boost|with raw/.test(s)) return 'Raw';
-  if (/gently cooked|fresh|lightly cooked|slow[- ]cooked/.test(s)) return 'Gently Cooked';
+  // A name that says "dry" is kibble — checked before "fresh", because "Freshwater Fish Dry Dog
+  // Food" (Acana) and "with Fresh Chicken" kibbles were read as fresh food (2026-12-01).
+  if (/\bdry\b/.test(s) && !/freeze|air[- ]?dried/.test(s)) return 'Kibble';
+  if (/gently cooked|\bfresh(?!water)|lightly cooked|slow[- ]cooked/.test(s)) return 'Gently Cooked';
   if (/air[- ]dried|dehydrated/.test(s)) return 'Air-Dried';
   if (/raw (coated|pieces)|rawmix|raw boost|with raw/.test(s)) return 'Kibble with raw pieces';
   if (/baked/.test(s)) return 'Baked';
@@ -295,10 +298,10 @@ export const PROCESSING_LADDER: { method: string; icon: string; heat: string; en
   { method: 'Kibble', icon: '🔥', heat: '250–300°F + pressure', enzymes: 'Virtually none', points: 0, ceiling: 70, note: 'Extruded under high heat and pressure. Vitamins are added back afterwards.' },
 ];
 
-/** v2 scores (before the kibble ceiling) of the 47 kibbles in the products database with a full, complete English label (15+ ingredients, a vitamin/mineral premix) — regenerated 2026-12-02 by scripts/build-rank-pools.mjs. Lets a kibble be
+/** v2 scores (before the kibble ceiling) of the 39 kibbles in the products database with a full, complete English label (15+ ingredients, a vitamin/mineral premix) — regenerated 2026-12-02 by scripts/build-rank-pools.mjs. Lets a kibble be
  * judged against other kibble — Kyle: "tell the customer which kibble is better,
  * rather than just knocking kibble." Regenerate when the scorer changes. */
-export const KIBBLE_SCORES = [5,5,5,5,6,13,13,16,16,25,25,25,26,26,28,41,41,41,42,43,44,46,46,48,49,49,50,52,52,54,56,56,56,58,59,60,62,62,63,64,66,67,70,71,76,77,86];
+export const KIBBLE_SCORES = [5,5,5,6,13,13,16,16,25,25,25,26,28,41,41,42,43,44,46,46,48,50,52,52,54,56,56,56,58,60,62,62,64,66,67,70,71,76,86];
 
 /** % of scored kibbles this one beats, or null if it isn't kibble. */
 /** KIBBLE GRADE (Kyle, 2026-11-29: "we can't give them all a D — do a normal grade and a kibble
@@ -316,7 +319,7 @@ export function kibbleGrade(rank: number | null): { letter: string; label: strin
 
 /** Final scores of every dog food with a full, readable label in the products database (regenerated 2026-12-01 by scripts/build-rank-pools.mjs) —
  * the "overall rank" list. Regenerate when the scorer changes. */
-export const ALL_FOOD_SCORES = [5,5,5,5,5,5,5,6,6,13,13,13,14,15,15,16,16,18,21,22,23,23,25,25,25,25,25,26,26,26,26,27,28,29,30,32,32,34,34,36,38,38,41,41,41,41,41,41,42,42,43,43,43,43,43,43,44,44,44,45,45,45,45,46,46,46,46,48,48,48,49,49,49,49,49,49,50,50,50,51,51,51,51,52,52,52,52,53,53,53,53,53,54,54,54,54,54,54,54,54,54,54,54,54,54,55,55,55,55,55,55,55,56,56,56,56,56,56,56,57,57,57,57,57,57,58,58,58,58,58,59,60,60,60,60,60,61,61,61,61,61,61,61,62,62,62,63,63,63,64,64,64,64,65,65,66,66,66,66,69,70,70,73,76,77,78,78,79,81,83,85,86,87,88,89,91,93,100];
+export const ALL_FOOD_SCORES = [5,5,5,5,5,6,13,13,13,14,16,16,22,23,25,25,25,25,26,26,26,27,28,29,30,32,38,38,41,41,41,41,41,42,42,43,43,43,43,43,43,44,44,45,45,46,46,46,46,48,48,48,49,49,49,49,50,50,51,51,51,52,52,52,52,53,53,53,53,53,54,54,54,54,54,54,54,54,54,54,54,54,55,55,55,55,55,56,56,56,56,56,56,57,57,57,57,57,58,58,58,58,58,59,60,60,60,60,61,61,61,61,61,61,61,62,62,63,63,63,64,64,64,64,65,65,66,66,66,69,78,78,81,83,86,87,88,89,91,93,100];
 
 /** POWER RANKING (Kyle, 2026-11-29: "a legit rank system… like the NFL power rankings").
  * "#12 of 146" — 1 + how many scored foods beat it (ties share a rank). */

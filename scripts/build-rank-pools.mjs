@@ -54,8 +54,13 @@ execFileSync('npx', ['--yes', 'esbuild@0.21.5', join(dir, 'entry.ts'), '--bundle
 const { scoreFoodV2, detectProcessing, HARMFUL_INGREDIENTS } = await import(join(dir, 'scorer.mjs'))
 
 // 3. Filter
-const NOT_DOG = /\b(cats?|kittens?|feline|chat|gatto|katze)\b/i
-const NOT_FOOD = /\b(treats?|snacks?|snackers|chews?|biscuits?|jerky|dental|dentalife|frosty paws|beggin'?|temptations|toppers?|broth)\b/i
+// Cat brands and treat brands whose product names don't say "cat" or "treat" (2026-12-01: 9Lives
+// and Canine Carry Outs had slipped into the rankings).
+const NOT_DOG = /\b(cats?|kittens?|feline|chat|gatto|katze|9 ?lives|friskies|whiskas|fancy feast|meow mix|felix|sheba|applaws)\b/i
+const NOT_FOOD = /\b(treats?|snacks?|snackers|chews?|biscuits?|jerky|dental|dentalife|frosty paws|beggin'?|temptations|toppers?|broth|canine carry outs|milk-?bone|pup-?peroni|snausages|greenies|dentastix|busy bone|sausage links)\b/i
+// Not a real product name (scraper leftovers, a brand alone, a typo'd generic) — can't be ranked publicly.
+const JUNK_NAME = (brand, name) => /^(dog food|analyzed product|scanned product|the pride|caricamento.*|.{0,4})$/i.test(name.trim()) ||
+  (!brand.trim() && name.trim().split(/\s+/).length < 4)
 const NOT_KIBBLE = /\b(gravy|pat[eé]|stew|canned|can|wet|loaf|morsels|chunks in|minced|shreds|flaked|in broth|meal mixers?|mixers?|freeze[- ]?dried|frozen|fresh|farmer'?s dog)\b/i
 const ENGLISH = /\b(chicken|beef|lamb|turkey|duck|salmon|fish|pork|venison|bison|rabbit|whitefish|herring|trout|mackerel|sardines?|meal|corn|rice|wheat|barley|oats?|oatmeal|peas?|potato(es)?|eggs?|liver|meat|poultry|by-products?|water|sorghum|tapioca)\b/i
 const split = (t) => t.split(/,(?![^()]*\))/).map((x) => x.trim()).filter(Boolean)
@@ -67,12 +72,15 @@ for (const p of rows) {
   const ing = split(p.ingredients ?? '')
   if (NOT_DOG.test(name)) { dropped.notDog++; continue }
   if (NOT_FOOD.test(name)) { dropped.notFood++; continue }
+  if (JUNK_NAME(p.brand ?? '', p.product_name ?? '')) { dropped.junkName = (dropped.junkName || 0) + 1; continue }
   if (ing.length < 10) { dropped.short++; continue }
   if (!ENGLISH.test(ing.slice(0, 3).join(' '))) { dropped.notEnglish++; continue }
   const k = `${name.toLowerCase()}|${ing.slice(0, 5).join(',').toLowerCase()}`
   if (seen.has(k)) { dropped.dupe++; continue }
   seen.add(k)
   const proc = detectProcessing(p.processing_method === 'unknown' ? '' : p.processing_method ?? '', p.product_name ?? '')
+  // No food type = no fair rank: an untyped kibble skips the kibble ceiling and ranks too high.
+  if (proc === 'Unknown') { dropped.noFoodType = (dropped.noFoodType || 0) + 1; continue }
   const r = scoreFoodV2(ing, { processingMethod: proc, productName: p.product_name ?? '', harmful: HARMFUL_INGREDIENTS })
   all.push(r.total)
   const premix = /vitamin/i.test(p.ingredients) && /(sulfate|sulphate|proteinate|chelate|selenite|oxide|amino acid)/i.test(p.ingredients)
