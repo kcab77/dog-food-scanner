@@ -3869,7 +3869,7 @@ const AA_EVIDENCE: {
 const AA_BY_PROTEIN: { protein: string; aa: string; ratio: string; note: string }[] = [
   { protein: "Rabbit", aa: "0.0", ratio: "4.9:1", note: "The lowest measurable AA in the range — and the highest vitamin E of any recipe at 226 IU." },
   { protein: "Beef (grassfed)", aa: "0.5", ratio: "1.12:1", note: "Lowest AA of the common proteins AND the best ratio. The reason it's the default recommendation for an inflammation-prone dog." },
-  { protein: "Turkey", aa: "0.7–0.8", ratio: "5.0–6.0:1", note: "Ratio is slightly WORSE than chicken — but AA is about a third of it, and AA is the metric that matters more. Cooling in TCVM terms where chicken is warming." },
+  { protein: "Turkey", aa: "0.7–0.8", ratio: "5.0–6.0:1", note: "Ratio is slightly WORSE than chicken — but AA is about a third of it, and AA is the metric that matters more. Neutral in TCVM terms where chicken is warming." },
   { protein: "Pork", aa: "0.85", ratio: "4.3:1", note: "Middling on everything. Fine, but not doing anything the others don't do better." },
   { protein: "Chicken", aa: "2.3", ratio: "4.8:1", note: "Roughly 4–5x the AA of beef. Poultry generally runs higher, and chicken is the highest here by a wide margin." },
 ];
@@ -6456,9 +6456,12 @@ function HersheyProtocolSection() {
       <Text style={{ color: t.info, fontWeight: "700", fontSize: 13, marginTop: 12, marginBottom: 8 }}>🌿 Protein Rotation (Hershey runs hot)</Text>
       <View style={{ marginBottom: 6, paddingLeft: 10, borderLeftWidth: 2, borderLeftColor: t.info }}>
         <Text style={{ color: t.infoSoft, fontSize: 12, lineHeight: 18 }}>❄️ <Text style={{ fontWeight: "600" }}>Cooling (best):</Text> Duck, rabbit, whitefish/cod, pork, wild boar</Text>
-        <Text style={{ color: t.text, fontSize: 12, lineHeight: 18 }}>⚖️ <Text style={{ fontWeight: "600" }}>Neutral (fine):</Text> Beef, beef liver, eggs, tripe, wild-caught salmon</Text>
-        <Text style={{ color: t.critical, fontSize: 12, lineHeight: 18 }}>🔥 <Text style={{ fontWeight: "600" }}>Warming (limit as staple):</Text> Chicken, turkey, lamb, venison, trout, farmed salmon</Text>
-        <Text style={{ color: t.textDim, fontSize: 11, marginTop: 4, lineHeight: 15 }}>Corrected 2026-08-05: venison and turkey are WARMING (venison is often listed as hot), and farmed salmon is warming while wild is nearer neutral — worth knowing, since venison gets recommended for allergies without anyone mentioning it heats a dog up.</Text>
+        {/* Turkey → NEUTRAL (Kyle, 2026-12-02: "go with the flashcard if I have one"). No flashcard;
+            his NotebookLM TCVM infographic and his Hershey protocol notes both say neutral. The
+            2026-08-05 "turkey is warming" change was an earlier Claude re-check with no source. */}
+        <Text style={{ color: t.text, fontSize: 12, lineHeight: 18 }}>⚖️ <Text style={{ fontWeight: "600" }}>Neutral (fine):</Text> Beef, beef liver, turkey, eggs, tripe, wild-caught salmon</Text>
+        <Text style={{ color: t.critical, fontSize: 12, lineHeight: 18 }}>🔥 <Text style={{ fontWeight: "600" }}>Warming (limit as staple):</Text> Chicken, lamb, venison, trout, farmed salmon</Text>
+        <Text style={{ color: t.textDim, fontSize: 11, marginTop: 4, lineHeight: 15 }}>Venison is warming (often listed as hot), and farmed salmon is warming while wild is nearer neutral — worth knowing, since venison gets recommended for allergies without anyone mentioning it heats a dog up.</Text>
         <Text style={{ color: t.textDim, fontSize: 11, marginTop: 4 }}>Goal: cooling proteins 4-5x/week, neutral 2-3x, warming occasionally</Text>
       </View>
 

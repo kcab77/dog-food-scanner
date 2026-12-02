@@ -854,7 +854,7 @@ const FOODS: [RegExp, Blueprint][] = [
   [/\bpork\b|\bwild boar\b|\bboar\b/, meat('pork', 'Protein, B1 (thiamine) and zinc.', 'cooling')],
   [/\b(whitefish|white fish|cod|pollock|flounder|hake)\b/, meat('white fish', 'Lean protein and some omega-3.', 'cooling')],
   [/\bchicken\b/, meat('chicken', 'Protein, B3 (niacin), B6, selenium and phosphorus.', 'warming')],
-  [/\bturkey\b/, meat('turkey', 'Protein, B3 (niacin), B6, selenium and phosphorus.', 'warming')],
+  [/\bturkey\b/, meat('turkey', 'Protein, B3 (niacin), B6, selenium and phosphorus.', 'neutral')],
   [/\blamb\b|\bmutton\b/, meat('lamb', 'Protein, B12, zinc, iron and selenium.', 'warming')],
   [/\bvenison\b/, meat('venison', 'Lean protein, B12, zinc and iron.', 'warming', ['Low-allergen.'])],
   [/\bgoat\b(?!'?s? milk)/, meat('goat', 'Lean protein.', 'warming')],

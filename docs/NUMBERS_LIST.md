@@ -38,6 +38,11 @@ Searched: docs/SOURCES.md, docs/EVIDENCE_AUDIT.md, git history, every qa-*.json 
 - Colostrum: 0.1% of the diet, Satyaraj 2013, 24 dogs (Purina-funded). Not the app's 100 mg per 10 lb.
 - #20 shampoo 2% miconazole + 2% chlorhexidine: graded "strong" in Kyle's yeast research; study not named.
 
+**Lipoma doses: Kyle's NotebookLM sheet** ("Natural Remedies and Holistic Management of Dog Lipomas", Google Drive › NOTEBOOK LM, 2026-08-20) names three sources:
+1. "DISSOLVE Dog Lipomas (Lumps): 5 Natural Remedies That Work!" (video; channel not named in the sheet; its L-carnitine 50 mg/kg matches Dr. Andrew Jones's veterinarysecrets.com article, so probably his, but not confirmed): L-carnitine, green tea extract, MCT oil, colostrum, DMSO + aloe.
+2. "Understanding Lipomas | NHP Podcast Ep 08 | Dr. Judy Morgan & Rita Hogan" (Rita Hogan is a canine herbalist): turkey tail 0.5–1 g twice daily for a 20 lb dog, maitake, cleavers/calendula drops by size, enzymes 3–6 months, baked sweet potato, burdock/ashwagandha/chickweed/violet/self-heal.
+3. "Tumors, lumps, and bumps: when should you be concerned": phlegm-draining herbs, raw diet, golden paste (drjudymorgan.com).
+
 **Kyle's own research, no vet named**
 - GOLPP research (2026-09-08): honey ½–1 tsp/10 lb, licorice 1 mL/40 lb, CBD 3 mg/10 lb, green tea 200–400 mg (#9).
 - Lymphoma research: dandelion root 1 tsp/20 lb, melatonin 1 mg/10 lb, safflower 1 tsp/10 lb.

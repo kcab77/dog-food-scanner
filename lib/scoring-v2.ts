@@ -215,7 +215,9 @@ const ENERGETICS: { re: RegExp; name: string; temp: 'Warming' | 'Neutral' | 'Coo
   { re: /\btripe\b/, name: 'Tripe', temp: 'Neutral' }, { re: /\bsalmon\b/, name: 'Salmon', temp: 'Neutral' },
   { re: /\bsardines?\b/, name: 'Sardine', temp: 'Neutral' }, { re: /\bherring\b/, name: 'Herring', temp: 'Neutral' },
   { re: /\bquail\b/, name: 'Quail', temp: 'Neutral' },
-  { re: /\bchicken\b/, name: 'Chicken', temp: 'Warming' }, { re: /\bturkey\b/, name: 'Turkey', temp: 'Warming' },
+  // Turkey → Neutral (Kyle 2026-12-02: his NotebookLM TCVM infographic + Hershey protocol notes say neutral).
+  { re: /\bturkey\b/, name: 'Turkey', temp: 'Neutral' },
+  { re: /\bchicken\b/, name: 'Chicken', temp: 'Warming' }, 
   { re: /\blamb\b|\bmutton\b/, name: 'Lamb', temp: 'Warming' }, { re: /\bvenison\b/, name: 'Venison', temp: 'Warming' },
   { re: /\bgoat\b(?!'?s? milk)/, name: 'Goat', temp: 'Warming' }, { re: /\btrout\b/, name: 'Trout', temp: 'Warming' },
   { re: /\bshrimp\b/, name: 'Shrimp', temp: 'Warming' }, { re: /\bpheasant\b/, name: 'Pheasant', temp: 'Warming' },
