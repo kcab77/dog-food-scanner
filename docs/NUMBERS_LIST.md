@@ -9,6 +9,7 @@ Pulled from the code on 2026-12-02 (commit e863a9c). Reply with numbers, e.g. "k
 | 2026-12-02 | 2, 3, 4 | ✅ Keep | Kyle: "you can refer to the fish oil data." Cite Mehler 2016 (69 mg EPA+DHA/kg/day, 78 dogs) + the 23-trial synthesis (60–100 mg/kg). Open: #3 says "30-45mg per pound"; 60–100 mg/kg is 27–45 mg/lb (code). #2 (20 mg/lb wellness) has no trial in docs/SOURCES.md. |
 | 2026-12-02 | 11 | ❌ Remove | Kyle: don't say "roughly two cans a day", "i dont know if thats even safe." |
 | 2026-12-02 | 12 | ✏️ Replace | Kyle: cut "1-2 sardines/day"; say what he does. Hershey's own: half a can to a full can of sardines a day when there's no fish oil; otherwise fish oil, "because its more concentrated." Label as Hershey's routine. |
+| 2026-12-02 | (direction) | 🙈 Hide | Kyle: "not trying to be a book… hide this stuff for now and focus on ingredients", not a topper/supplement-dose guide like The Forever Dog. Eventually add back. Scope being confirmed. Omega section becomes Kyle's 8 points: ≤5:1 (esp. Labs / lipoma-prone) · omega-6 pro-inflammatory · sources + ALA conversion number · GLM + collagen + Four Leaf Rover / Amazon link · read EPA/DHA/ALA on the bottle · omega-9 trap (dogs make their own) · arthritis trials with more omega-3 · find the "2:1" trial. |
 
 ## Where each dose came from (searched 2026-12-02)
 
