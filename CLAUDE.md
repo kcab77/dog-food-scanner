@@ -8,6 +8,29 @@
 
 ---
 
+## 🎯 THE FOCUS — what PawGrade is, and isn't (Kyle, 2026-12-02 — read this first)
+
+> *"I want to focus on ingredient quality/sourcing and cost per bag vs quality, so people on a budget
+> get a bang for their buck. I want to be an expert in this, and focus solely on this."*
+
+PawGrade does **three things**, and every feature, note and idea should serve one of them:
+
+1. **Ingredient quality.** Rate every ingredient on the label (the holistic vets' ratings plus the
+   evidence), weigh it by where it sits on the list, and let **the code** add it up. Never by hand.
+2. **Sourcing.** Where the ingredients come from: species, country, how it's made. See TODO.md
+   "Ingredient sourcing."
+3. **Value: cost per bag vs quality.** So someone on a budget finds the best food their money can
+   buy (`valueFor()` in `lib/scoring-v2.ts`). A good cheap bag beats a mediocre expensive one.
+
+PawGrade does **not**:
+- **Say how much to feed or give.** The bag, the bottle and the vet own amounts (§ NO DOSE NUMBERS).
+- **Check AAFCO completeness.** Point people to AAFCO; "complete" doesn't mean quality.
+- **Diagnose or treat.**
+
+When an idea drifts outside the three, say so and steer back.
+
+---
+
 ## 🧠 Obsidian Brain (read this for context)
 
 Kyle keeps a single source-of-truth Obsidian vault at **`~/Documents/Obsidian Vault/`** (WITH a space — ignore the old, redundant no-space `~/Documents/ObsidianVault/`). It holds curated memory, full past conversation transcripts, and dog-nutrition knowledge.
