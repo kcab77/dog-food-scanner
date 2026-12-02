@@ -293,7 +293,7 @@ const HARMFUL: Record<string, Blueprint> = {
     natural: SRC.selenium,
     lookFor: 'Position: minerals sit after salt, so the hit counts half. Look for "selenium yeast" or "selenomethionine" ✅ · "sodium selenite" or "selenate" ❌. There is no middle grade.',
     facts: [
-      'Narrowest safe range of any nutrient: AAFCO allows 0.35–2 mg/kg of food — only about 6× apart.',
+      "Narrowest safe range of any nutrient: AAFCO's minimum and maximum sit close together (see aafco.org).",
       'Too little: stiff, weak muscles, a weaker heart muscle, poor immunity and thyroid.',
       'Too much (selenosis): vomiting, diarrhea, hair loss, nerve damage.',
       "You can't tell from the label — it never says how much.",
@@ -583,14 +583,14 @@ const GUIDE: [RegExp, Blueprint][] = [
     why: 'Vitamin A — a normal, safe added vitamin.',
     natural: 'A little liver, or egg yolk. Dogs convert carrot-type beta-carotene poorly.',
     lookFor: `${VIT_POS} Retinyl acetate or palmitate is fine.`,
-    facts: ['Dogs tolerate vitamin A far better than most species.', 'AAFCO allows 5,000–250,000 IU per kg of food — a wide range.', 'Watch the total only if the food is liver-heavy AND you add liver treats.'],
+    facts: ['Dogs tolerate vitamin A far better than most species.', 'AAFCO sets a wide range for it — see aafco.org for the numbers.', 'Watch the total only if the food is liver-heavy AND you add liver treats.'],
     study: AAFCO_STUDY,
   }],
   [/cholecalciferol|vitamin d-?3|vitamin d supplement/, {
     why: 'Vitamin D3 — the right form, in a vitamin with a tight range.',
     natural: 'Sardines, salmon, mackerel and egg yolks. Dogs make very little from sunlight.',
     lookFor: `${VIT_POS} D3 (cholecalciferol) is the right form.`,
-    facts: ['AAFCO allows only 500–3,000 IU per kg of food.', "Don't stack vitamin D supplements on a complete food."],
+    facts: ['AAFCO sets a tight minimum and maximum — see aafco.org for the numbers.', "Don't stack vitamin D supplements on a complete food."],
     study: "📚 FDA 2018–19 recalls: foods with up to 70× the intended vitamin D caused kidney failure and deaths (Hill's and others).",
   }],
   [/dl-?\s?alpha[- ]tocopher/, {

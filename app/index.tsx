@@ -1104,7 +1104,7 @@ const COPPER_SENSITIVE_BREEDS = [
 const COPPER_CEILING_GAP = [
   {
     h: "AAFCO has no maximum for copper. It used to.",
-    b: "Until 1997 the ceiling was 71 mg per 1,000 kcal. It was removed after research showed copper OXIDE — the form then in use — is barely absorbed. The industry moved to well-absorbed forms like copper sulfate and copper proteinate, and the upper limit disappeared at the same time. Minimums remain (1.83 mg/1,000 kcal for adults, 3.1 for puppies). There is no maximum at all.\n\nSo a food can carry the complete-and-balanced claim at almost any copper level. For every other nutrient on this app's AAFCO table, that claim bounds both ends. For copper it bounds only the bottom.",
+    b: "AAFCO used to set a ceiling for copper. It was removed after research showed copper OXIDE — the form then in use — is barely absorbed. The industry moved to well-absorbed forms like copper sulfate and copper proteinate, and the upper limit disappeared at the same time. A minimum remains (see aafco.org for the number). There is no maximum at all.\n\nSo a food can carry the complete-and-balanced claim at almost any copper level. For copper, the claim only sets a floor.",
   },
   {
     h: "And the disease tracked the rule change",
@@ -1269,6 +1269,11 @@ const OMEGA6_FOOD_SOURCES: { source: string; level: "very high" | "high" | "mode
 // Kyle, 2026-12-02: the app links to AAFCO instead of showing copied numbers. Flip to true to
 // show the old transcribed table again.
 const SHOW_AAFCO_NUMBERS = false;
+// Kyle, 2026-12-02 ("every aafco number… just provide the aafco"): the home-cooked 🧪 Recipe
+// analyser compared vitamins and minerals to copied AAFCO numbers and said how many grams of
+// eggshell to add. Switched off; a short note + aafco.org link shows instead. Code stays —
+// flip to true to bring it back.
+const SHOW_RECIPE_ANALYSER = false;
 const AAFCO_PROFILES: {
   group: string;
   rows: { nutrient: string; unit: string; growth: string; adult: string; max: string; note?: string }[];
@@ -3332,7 +3337,7 @@ const HOMEMADE_FRAMEWORK: {
   },
   {
     part: "Calcium source — RAW and COOKED differ here", pct: "10–15%",
-    why: "THE most common failure point, and the one line of this framework that changes completely depending on how you prepare the food. Calcium matters, and so does the calcium-to-phosphorus ratio — AAFCO wants roughly 1:1 to 2:1, and muscle meat alone runs badly phosphorus-heavy.",
+    why: "THE most common failure point, and the one line of this framework that changes completely depending on how you prepare the food. Calcium matters, and so does the calcium-to-phosphorus ratio — AAFCO sets the range (see aafco.org), and muscle meat alone runs badly phosphorus-heavy.",
     examples: "IF FEEDING RAW: raw meaty bones — chicken necks, wings, turkey necks — as part of a balanced raw recipe. IF COOKING: NEVER use bone. Cooking makes bone brittle and it splinters. Use ground eggshell or bone meal instead (get the exact amount from a vet nutritionist or a balanced recipe), and make up the missing weight in muscle meat. Canned sardines with softened bones work for either.",
   },
   {
@@ -3520,7 +3525,7 @@ const SARDINE_FORM: {
   {
     h: "Sardines are clupeids — and clupeids are the classic thiaminase family",
     verdict: "canned",
-    b: "FIRST, THE PART THAT SETTLES IT FOR MOST PEOPLE: canned and cooked fish contain NO active thiaminase. Heat denatures the enzyme completely. If you feed canned sardines, this section is not about you — at any amount, for any length of time.\n\nSECOND, IF YOU FEED FISH RAW, THE RISK SCALES WITH PROPORTION. Thiaminase is an enzyme in raw fish flesh that cleaves thiamine (vitamin B1) and inactivates it — including thiamine from the rest of the meal, not just the fish. Deficiency is documented in dogs, foxes and cats, and it isn't mild: appetite loss, then loss of reflexes and coordination, then seizures, and death in severe cases.\n\nBut every documented case involves fish as a PREDOMINANT or EXCLUSIVE diet. The 2023 review's own wording is that clupeids cause deficiency 'if they are a large portion of predator diets.' Cats fed only raw fish. Salmon whose entire prey base is anchovies. A raw fish topper on a thiamine-fortified complete diet is a different exposure by an order of magnitude — and an AAFCO-complete base food supplies at least 2.25 mg/kg of thiamine, formulated to survive processing.\n\nBE PRECISE ABOUT WHAT THAT MEANS: no study has established a safe percentage. 'No documented cases at topper amounts' is an absence of evidence, not proof of safety. What can be said honestly is that the risk is dose-dependent, that it has never been reported outside fish-dominant diets, and that a fortified base diet provides real buffer.\n\nA 2023 review compiled thiaminase data across 300 fish species and found that ecology, not evolution, predicts it. Four factors explained most of the variation: feeding LOW on the food web (the strongest predictor), living in FRESHWATER (59.5% of freshwater species positive vs 21.8% marine), being HIGH IN OMEGA-3, and tropical climate.\n\nSardines hit three of the four hard. They are planktivores — about as low on the food web as a fish gets — they are among the richest fish in omega-3, and they are clupeids. The review names that family directly: clupeids 'are well known to cause thiamine deficiency if they are a large portion of predator diets.' Sprat tested positive, Atlantic herring and sprat are the documented cause of thiamine deficiency in Baltic salmon, and a PNAS study tied widespread thiamine deficiency in California salmon to an ANCHOVY-dominated prey base.\n\nSo treating raw sardines as a thiaminase risk is well founded, even though a specific assay on Sardina pilchardus is hard to find. The family, the trophic level and the fat profile all point the same way.\n\nAnd heat denatures the enzyme completely — canned carries no thiaminase risk at all. This only matters if you feed fish raw.",
+    b: "FIRST, THE PART THAT SETTLES IT FOR MOST PEOPLE: canned and cooked fish contain NO active thiaminase. Heat denatures the enzyme completely. If you feed canned sardines, this section is not about you — at any amount, for any length of time.\n\nSECOND, IF YOU FEED FISH RAW, THE RISK SCALES WITH PROPORTION. Thiaminase is an enzyme in raw fish flesh that cleaves thiamine (vitamin B1) and inactivates it — including thiamine from the rest of the meal, not just the fish. Deficiency is documented in dogs, foxes and cats, and it isn't mild: appetite loss, then loss of reflexes and coordination, then seizures, and death in severe cases.\n\nBut every documented case involves fish as a PREDOMINANT or EXCLUSIVE diet. The 2023 review's own wording is that clupeids cause deficiency 'if they are a large portion of predator diets.' Cats fed only raw fish. Salmon whose entire prey base is anchovies. A raw fish topper on a thiamine-fortified complete diet is a different exposure by an order of magnitude — and an AAFCO-complete base food has thiamine added to meet AAFCO's minimum, formulated to survive processing.\n\nBE PRECISE ABOUT WHAT THAT MEANS: no study has established a safe percentage. 'No documented cases at topper amounts' is an absence of evidence, not proof of safety. What can be said honestly is that the risk is dose-dependent, that it has never been reported outside fish-dominant diets, and that a fortified base diet provides real buffer.\n\nA 2023 review compiled thiaminase data across 300 fish species and found that ecology, not evolution, predicts it. Four factors explained most of the variation: feeding LOW on the food web (the strongest predictor), living in FRESHWATER (59.5% of freshwater species positive vs 21.8% marine), being HIGH IN OMEGA-3, and tropical climate.\n\nSardines hit three of the four hard. They are planktivores — about as low on the food web as a fish gets — they are among the richest fish in omega-3, and they are clupeids. The review names that family directly: clupeids 'are well known to cause thiamine deficiency if they are a large portion of predator diets.' Sprat tested positive, Atlantic herring and sprat are the documented cause of thiamine deficiency in Baltic salmon, and a PNAS study tied widespread thiamine deficiency in California salmon to an ANCHOVY-dominated prey base.\n\nSo treating raw sardines as a thiaminase risk is well founded, even though a specific assay on Sardina pilchardus is hard to find. The family, the trophic level and the fat profile all point the same way.\n\nAnd heat denatures the enzyme completely — canned carries no thiaminase risk at all. This only matters if you feed fish raw.",
   },
   {
     h: "1 in 5 sardine fillets carried Anisakis larvae",
@@ -3838,7 +3843,7 @@ const AA_EVIDENCE: {
   {
     h: "AAFCO sets NO minimum for it in dogs — and that's the reassurance",
     tier: "established",
-    b: "Look at the AAFCO table in this app: linoleic acid is there at 1.1% for adults. Arachidonic acid is not listed at all, for adults OR for growth.\n\nThat omission is deliberate. Dogs carry Δ6-desaturase and readily convert linoleic acid into arachidonic acid themselves — so there's no need to require it in the diet.\n\nCATS ARE DIFFERENT. They lack that enzyme, so AA is genuinely essential for them at 0.02% DM. It's one of the clearest places where cat and dog nutrition part company, and where advice written for one gets wrongly applied to the other.\n\nThe practical consequence: choosing a lower-AA protein cannot create a deficiency in a dog, as long as linoleic acid is adequate.",
+    b: "AAFCO sets a minimum for linoleic acid (see aafco.org for the number). Arachidonic acid is not listed at all, for adults OR for growth.\n\nThat omission is deliberate. Dogs carry Δ6-desaturase and readily convert linoleic acid into arachidonic acid themselves — so there's no need to require it in the diet.\n\nCATS ARE DIFFERENT. They lack that enzyme, so AA is genuinely essential for them. It's one of the clearest places where cat and dog nutrition part company, and where advice written for one gets wrongly applied to the other.\n\nThe practical consequence: choosing a lower-AA protein cannot create a deficiency in a dog, as long as linoleic acid is adequate.",
   },
   {
     h: "⚠️ But conversion declines with age",
@@ -6172,7 +6177,7 @@ const PET_FOOD_FACTS = [
     icon: "🥉",
     title: "There is no legal maximum for copper in dog food",
     body:
-      "AAFCO deleted the copper maximum in 2007 and has never restored it, despite veterinary hepatologists formally asking. There is a minimum (7.3 mg/kg) and no ceiling at all.\n\nCopper accumulates in the liver and dogs cannot clear the excess. Labradors, Dobermans, Bedlington Terriers, West Highland Whites and Dalmatians are documented as predisposed.\n\nLiver enzymes are not sensitive in the early stages — normal bloodwork does not rule it out.",
+      "AAFCO deleted the copper maximum in 2007 and has never restored it, despite veterinary hepatologists formally asking. There is a minimum and no ceiling at all.\n\nCopper accumulates in the liver and dogs cannot clear the excess. Labradors, Dobermans, Bedlington Terriers, West Highland Whites and Dalmatians are documented as predisposed.\n\nLiver enzymes are not sensitive in the early stages — normal bloodwork does not rule it out.",
   },
   {
     icon: "☠️",
@@ -6184,7 +6189,7 @@ const PET_FOOD_FACTS = [
     icon: "🌡️",
     title: "Vitamin D overdoses have hit multiple brands",
     body:
-      "FDA recalls in 2018–19 found dog foods containing up to 70 times the intended vitamin D, causing hypercalcemia, kidney failure and deaths. Affected brands included Hill's, Nutrisca, Sunshine Mills, Kroger and ELM.\n\nVitamin D has one of the narrowest safe ranges of any nutrient — AAFCO sets 500 IU/kg minimum and 3,000 maximum. An ingredient label tells you D3 is present. It cannot tell you how much.",
+      "FDA recalls in 2018–19 found dog foods containing up to 70 times the intended vitamin D, causing hypercalcemia, kidney failure and deaths. Affected brands included Hill's, Nutrisca, Sunshine Mills, Kroger and ELM.\n\nVitamin D has one of the narrowest safe ranges of any nutrient — AAFCO sets both a minimum and a maximum (see aafco.org). An ingredient label tells you D3 is present. It cannot tell you how much.",
   },
   {
     icon: "📋",
@@ -6277,7 +6282,7 @@ const PREMIX_AVOID = [
   ["Zinc oxide", "Poorly absorbed. The cheapest form on the market."],
   ["Zinc sulfate", "Better than oxide, well behind proteinate."],
   ["Copper sulfate", "Highly absorbable — which is the problem in a species with no copper ceiling. Linked to copper storage disease in predisposed breeds."],
-  ["Sodium selenite / selenate", "Inorganic selenium. Selenium has the narrowest safety margin on the entire panel — AAFCO's maximum is only about 6× its minimum."],
+  ["Sodium selenite / selenate", "Inorganic selenium. Selenium has the narrowest safety margin on the entire panel — AAFCO's minimum and maximum sit close together."],
   ["Menadione (vitamin K3)", "Synthetic K with no natural equivalent. Appears on labels as 'menadione sodium bisulfite complex'. FDA banned it from human over-the-counter supplements; it remains permitted in animal feed."],
   ["dl-alpha-tocopherol", "Synthetic vitamin E. The 'dl-' is a 50/50 mix of mirror-image molecules and the dog can only use one of them."],
 ];
@@ -9204,7 +9209,7 @@ export default function App() {
               name: "Vitamin D3",
               rating: "🚨",
               form: "Cholecalciferol",
-              risk: "Most dangerous vitamin for dogs in excess. Multiple FDA recalls from D3 overdose causing kidney failure and death. Tight safe range — AAFCO allows only 500–3,000 IU per kg of food.",
+              risk: "Most dangerous vitamin for dogs in excess. Multiple FDA recalls from D3 overdose causing kidney failure and death. Tight safe range — AAFCO sets both a minimum and a maximum (see aafco.org).",
             },
             {
               name: "Vitamin E",
@@ -14679,7 +14684,9 @@ export default function App() {
 
                   {/* ── THE FORMULATOR ─────────────────────────────────────────
                       Add ingredients with weights, get nutrients per 1,000 kcal
-                      against AAFCO. A gap detector with real arithmetic behind it. */}
+                      against AAFCO. A gap detector with real arithmetic behind it.
+                      Off since 2026-12-02 (SHOW_RECIPE_ANALYSER) — Kyle: no copied AAFCO numbers. */}
+                  {SHOW_RECIPE_ANALYSER ? (
                   <View style={{ backgroundColor: t.surface, borderRadius: 10, padding: 12, marginBottom: 10, borderWidth: 1, borderColor: t.borderBright }}>
                     <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8 }}>
                       <Text style={{ color: t.textStrong, fontWeight: "800", fontSize: 13, flex: 1 }}>
@@ -14917,6 +14924,25 @@ export default function App() {
                       </>
                     )}
                   </View>
+                  ) : (
+                  <View style={{ backgroundColor: t.surface, borderRadius: 10, padding: 12, marginBottom: 10, borderWidth: 1, borderColor: t.borderBright }}>
+                    <Text style={{ color: t.textStrong, fontWeight: "800", fontSize: 13 }}>
+                      🧪 Checking a recipe
+                    </Text>
+                    <Text style={{ color: t.textMuted, fontSize: 12, marginTop: 4, lineHeight: 17 }}>
+                      AAFCO sets the minimum (and for some, the maximum) for every vitamin and
+                      mineral. For a home-cooked diet you&apos;ll feed long term, get the exact
+                      amounts from a vet nutritionist or a balanced recipe.
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() => Linking.openURL("https://www.aafco.org")}
+                      accessibilityRole="link"
+                      style={{ marginTop: 9, alignSelf: "flex-start", paddingVertical: 7, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: t.info }}
+                    >
+                      <Text style={{ color: t.info, fontSize: 12.5, fontWeight: "700" }}>See AAFCO&apos;s official numbers ›</Text>
+                    </TouchableOpacity>
+                  </View>
+                  )}
 
                   {/* The branch. This framework came out of raw feeding, and the bone
                       line is genuinely dangerous if applied to a cooked bowl. */}
@@ -16397,10 +16423,10 @@ export default function App() {
                       <Text style={{ color: t.text, fontSize: 12, marginTop: 5, lineHeight: 17 }}>
                         <Text style={{ fontWeight: "700" }}>1. Vitamin E protects it.</Text>{" "}
                         Polyunsaturated fats oxidise easily, and vitamin E is what protects them.
-                        The rule gets quoted as &quot;10 IU per gram of fish oil&quot;, which is
-                        wrong. AAFCO&apos;s actual footnote is{" "}
-                        <Text style={{ fontWeight: "700" }}>0.6 IU of vitamin E per gram of
-                        PUFA, and only above 83 g of PUFA per 1,000 kcal</Text> — a threshold a
+                        You&apos;ll often see a rule for how much vitamin E to add per gram of
+                        fish oil, and it&apos;s usually quoted wrong. AAFCO&apos;s real footnote{" "}
+                        <Text style={{ fontWeight: "700" }}>only asks for extra vitamin E once
+                        the fat level is very high</Text> (see aafco.org) — a threshold a
                         supplemented dog almost never reaches. So the added requirement is far
                         smaller than commonly claimed. Buy an oil preserved with mixed tocopherols
                         anyway: that protects the oil from going rancid in the bottle, which is the
@@ -16771,8 +16797,8 @@ export default function App() {
                       </Text>
                       <Text style={{ color: t.textMuted, fontSize: 12, marginTop: 4, lineHeight: 17 }}>
                         Omega-6 (linoleic acid) is <Text style={{ fontWeight: "700" }}>essential</Text> —
-                        dogs can&apos;t make it, and AAFCO sets a minimum of 1.1% for adult
-                        maintenance. Deficiency causes poor coat, skin problems, slow wound healing
+                        dogs can&apos;t make it, and AAFCO sets a minimum for adult maintenance
+                        (see aafco.org). Deficiency causes poor coat, skin problems, slow wound healing
                         and weakened immunity. In practice it&apos;s almost never seen, because
                         omega-6 is in every animal fat. The ratio matters because omega-6 is
                         abundant and omega-3 is scarce — not because omega-6 is bad.
