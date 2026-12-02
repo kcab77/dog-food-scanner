@@ -7,7 +7,44 @@ Pulled from the code on 2026-12-02 (commit e863a9c). Reply with numbers, e.g. "k
 | Date | # | Call | Note |
 |---|---|---|---|
 | 2026-12-02 | 2, 3, 4 | ✅ Keep | Kyle: "you can refer to the fish oil data." Cite Mehler 2016 (69 mg EPA+DHA/kg/day, 78 dogs) + the 23-trial synthesis (60–100 mg/kg). Open: #3 says "30-45mg per pound"; 60–100 mg/kg is 27–45 mg/lb (code). #2 (20 mg/lb wellness) has no trial in docs/SOURCES.md. |
+| 2026-12-02 | 11 | ❌ Remove | Kyle: don't say "roughly two cans a day", "i dont know if thats even safe." |
+| 2026-12-02 | 12 | ✏️ Replace | Kyle: cut "1-2 sardines/day"; say what he does. Hershey's own: half a can to a full can of sardines a day when there's no fish oil; otherwise fish oil, "because its more concentrated." Label as Hershey's routine. |
 
+## Where each dose came from (searched 2026-12-02)
+
+Searched: docs/SOURCES.md, docs/EVIDENCE_AUDIT.md, git history, every qa-*.json knowledge pack, and the vault (commonsensedog knowledge/, raw/research/, Brain/).
+
+**Fish oil (#2–8, #33–40)**
+- #2 "20 mg/lb wellness": added 2026-05-29 (commit 02a9e72) with the first supplement cards. No source ever attached. EVIDENCE_AUDIT C1 (Aug) flagged it as about half the trial dose; it was kept as the "wellness" number.
+- #3 "30–45 mg/lb": the 60–100 mg/kg converted to pounds (code: 27–45).
+- #4–6: #2, the 60–100 mg/kg and the NRC ceiling worked out for a 75 lb dog (code confirms 1,500 · 2,041–3,402 · 5,212).
+- #7 NRC 370 mg/kg^0.75: added 2026-08-06 (6147ef0), same as the Omega Sources Pack (qa-omega-sources-2026-08-05.json, which also has 20–55 mg/kg and 230–370 mg/kg^0.75). The NRC document itself is not linked or read.
+- 69 mg/kg: **Mehler et al. 2016**, PLEFA 109:1–7, randomised, 78 dogs (abstract read; authors tied to a supplement maker). https://doi.org/10.1016/j.plefa.2016.03.015
+- 60–100 mg/kg "synthesis of 23 randomised trials": in SOURCES.md since Aug 13 with **no link**. Paper not identified.
+- Conflicts: vault "Omega-3 for Dogs" says 50–75 mg/kg general, 100–150 mg/kg therapeutic. qa-omegas.json says 1,000 mg oil per 20 lb, 30–60 mg/lb EPA+DHA, 1,000 mg oil per 10 lb therapeutic.
+
+**Named holistic vet**
+- #65 L-carnitine 50 mg/kg twice daily: **Dr. Andrew Jones**, veterinarysecrets.com (Jan 2025). SOURCES.md: his number comes from a 32-budgie study; zero canine studies.
+- #1/#44 garlic: Dr. Jones recommends about 1 tsp / 40 mg garlic powder per 10 lb daily (veterinarysecrets.com, noted in raw/research batch 2). The app's "¼ clove per 10 lb" is from the parasite pack, no vet named.
+- #41 coconut oil: Dr. Judy Morgan, "a tiny amount, like half a tablespoon". (The yeast pack says up to 2 tbsp, no vet named.)
+
+**A trial used this amount**
+- Turkey tail PSP 100 mg/kg/day: Penn Vet pilot, 15 dogs with hemangiosarcoma (not the app's 0.5–1 g lipoma amount).
+- UC-II 40 mg/day: 2007 RCT vs glucosamine; Stabile 2019 RCT, 60 dogs.
+- Boswellia 400 mg per 10 kg: Swiss trial, 29 dogs.
+- CBD 2 mg/kg twice daily: Cornell RCT (joints). Not the app's 3 mg or 1 mg per 10 lb.
+- MCT: 6.5% of the diet, 87-dog RCT. Not the app's ½–1 tsp per 20 lb.
+- Colostrum: 0.1% of the diet, Satyaraj 2013, 24 dogs (Purina-funded). Not the app's 100 mg per 10 lb.
+- #20 shampoo 2% miconazole + 2% chlorhexidine: graded "strong" in Kyle's yeast research; study not named.
+
+**Kyle's own research, no vet named**
+- GOLPP research (2026-09-08): honey ½–1 tsp/10 lb, licorice 1 mL/40 lb, CBD 3 mg/10 lb, green tea 200–400 mg (#9).
+- Lymphoma research: dandelion root 1 tsp/20 lb, melatonin 1 mg/10 lb, safflower 1 tsp/10 lb.
+- Lipoma compilation (2026-08-20): green tea 50 mg/10 lb, colostrum 100 mg/10 lb, turkey tail 0.5–1 g (#13), tincture drops by size.
+- Heart compilation (2026-08-20): CoQ10 100 mg/20 lb, taurine up to 8,000 mg, dandelion tincture 0.5 mL/20 lb, CBD 1 mg/10 lb.
+- Mushroom amounts (#57–60): "per Kyle's sources", 2026-08-22 (a8b2144).
+
+**Nothing found:** #10 CoQ10 5–10 mg/lb for seniors · #12 1–2 sardines/day · #14 DMSO · #15 Yeasty Beast · #16 1 billion CFU · #17 one egg per 50 lb · #42 turmeric pinches · #43 ginger ½ tbsp · #49 fiber 1–4 tbsp · #50 pumpkin (pack says "a common amount") · #68 MCT tsp · #69 collagen 100–500 mg/kg · #71 probiotics 1–10 billion.
 
 ### Doses still showing in the app (23)
 
