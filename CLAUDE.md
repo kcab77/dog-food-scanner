@@ -383,8 +383,12 @@ nutritionist or a balanced recipe." About 80 dose amounts were replaced on 2026-
 - ✅ Diet-share guidance (organs about 10% of the bowl, liver about 5%), numbers describing what a
   study did, and the scores themselves (computed by code, never by hand).
 - ❌ **Never** an amount Claude calculated, converted or "worked out for Hershey's weight".
-- ❌ **NO numbers for ANY vitamin or mineral** (mg, IU, mcg, mg/kg), including AAFCO's minimums.
-  Kyle: legal reasons. Say "AAFCO sets a minimum (and a maximum for some)" and point to AAFCO.
+- ❌ **NO vitamin or mineral DOSES** (how much to give) unless Kyle approves that exact one. Legal reasons.
+  Kyle, 2026-12-02: *"Keep all the scoring numbers, just no numbers about vitamin and mineral doses
+  unless I tell you."* AAFCO's own tables and what a food contains are not doses, so they stay.
+- ✅ **All scoring numbers stay** (points, penalties, ceilings, ranks).
+- **Restoring a dose:** only one Kyle marked good in his review of the 2026-12-01 list
+  (`docs/DOSE_REVIEW.md`).
 
 ## 🚫 UI REVAMP RULES — DO NOT DELETE CONTENT (read before any UI work)
 
