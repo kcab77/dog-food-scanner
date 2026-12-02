@@ -180,12 +180,19 @@ const RULES: [RegExp, Blueprint][] = [
     facts: ['Residue in 93% of USDA samples.', 'Organic potatoes skip this.'],
     study: '📚 USDA Pesticide Data Program.',
   }],
-  [/^Fruit\/veg before meat or organs/, {
-    why: 'More fruit or veg than meat, by weight.',
+  // Kyle, 2026-12-01 (issue #19): organs should sit higher than fruit & veg — a small deduction,
+  // not an awful one, unless the fruit/veg is a carb source; and no fruit/veg in the top 3.
+  [/^Fruit\/veg (above the organs|in the top 3)/, {
+    why: 'Organs should sit higher on the list than fruit and veg.',
     naturalLabel: "Better swap",
-    natural: "Meat and organs first; fruit and veg further down.",
-    lookFor: "Fruit and veg should come after the meats and organs on the list.",
-    facts: ["Veg is a nice extra — it shouldn't outweigh the meat."],
+    natural: "Meat first, then organs (heart, liver, kidney), then fruit and veg.",
+    lookFor: "Organs above the fruit and veg, and no fruit or veg in the top 3.",
+    facts: [
+      "Labels list by weight, so whatever comes first, there's more of.",
+      "Veg above the organs costs a little (−1). It's not awful.",
+      "A carb-source veg or fruit above the organs costs more (−2): sweet potato, potato, pumpkin, squash, banana.",
+      "Fruit or veg in the top 3 costs −2. It's a nice extra, not the base of the bowl.",
+    ],
     study: '📚 No trial — a label-order rule.',
   }],
   [/ — oxide form$/, {

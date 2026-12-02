@@ -295,10 +295,10 @@ export const PROCESSING_LADDER: { method: string; icon: string; heat: string; en
   { method: 'Kibble', icon: '🔥', heat: '250–300°F + pressure', enzymes: 'Virtually none', points: 0, ceiling: 70, note: 'Extruded under high heat and pressure. Vitamins are added back afterwards.' },
 ];
 
-/** v2 scores (before the kibble ceiling) of the 47 kibbles in the products database with a full, complete English label (15+ ingredients, a vitamin/mineral premix) — regenerated 2026-12-01 by scripts/build-rank-pools.mjs. Lets a kibble be
+/** v2 scores (before the kibble ceiling) of the 47 kibbles in the products database with a full, complete English label (15+ ingredients, a vitamin/mineral premix) — regenerated 2026-12-02 by scripts/build-rank-pools.mjs. Lets a kibble be
  * judged against other kibble — Kyle: "tell the customer which kibble is better,
  * rather than just knocking kibble." Regenerate when the scorer changes. */
-export const KIBBLE_SCORES = [5,5,5,5,6,13,13,14,16,25,25,25,26,26,29,41,41,41,42,43,44,46,46,48,49,49,50,52,52,54,54,56,56,58,59,60,62,62,63,64,65,66,70,73,76,77,86];
+export const KIBBLE_SCORES = [5,5,5,5,6,13,13,16,16,25,25,25,26,26,28,41,41,41,42,43,44,46,46,48,49,49,50,52,52,54,56,56,56,58,59,60,62,62,63,64,66,67,70,71,76,77,86];
 
 /** % of scored kibbles this one beats, or null if it isn't kibble. */
 /** KIBBLE GRADE (Kyle, 2026-11-29: "we can't give them all a D — do a normal grade and a kibble
@@ -316,7 +316,7 @@ export function kibbleGrade(rank: number | null): { letter: string; label: strin
 
 /** Final scores of every dog food with a full, readable label in the products database (regenerated 2026-12-01 by scripts/build-rank-pools.mjs) —
  * the "overall rank" list. Regenerate when the scorer changes. */
-export const ALL_FOOD_SCORES = [5,5,5,5,5,5,5,6,6,12,13,13,14,14,15,15,16,18,21,22,23,23,25,25,25,25,25,26,26,26,27,28,29,29,30,32,32,34,34,36,38,38,41,41,41,41,41,41,42,42,42,43,43,43,43,43,43,44,44,45,45,45,46,46,46,46,46,46,47,47,48,48,49,49,49,49,49,50,50,51,51,51,51,52,52,52,52,53,53,53,53,54,54,54,54,54,54,54,54,54,54,54,54,54,55,55,55,55,55,55,55,55,56,56,56,56,56,56,56,57,57,57,57,57,57,58,58,58,58,58,59,59,59,59,60,60,60,60,60,60,61,61,61,61,61,61,62,62,62,64,64,64,64,65,65,66,66,66,66,69,70,72,73,75,76,78,79,80,81,83,83,85,86,88,89,91,93,100];
+export const ALL_FOOD_SCORES = [5,5,5,5,5,5,5,6,6,13,13,13,14,15,15,16,16,18,21,22,23,23,25,25,25,25,25,26,26,26,26,27,28,29,30,32,32,34,34,36,38,38,41,41,41,41,41,41,42,42,43,43,43,43,43,43,44,44,44,45,45,45,45,46,46,46,46,48,48,48,49,49,49,49,49,49,50,50,50,51,51,51,51,52,52,52,52,53,53,53,53,53,54,54,54,54,54,54,54,54,54,54,54,54,54,55,55,55,55,55,55,55,56,56,56,56,56,56,56,57,57,57,57,57,57,58,58,58,58,58,59,60,60,60,60,60,61,61,61,61,61,61,61,62,62,62,63,63,63,64,64,64,64,65,65,66,66,66,66,69,70,70,73,76,77,78,78,79,81,83,85,86,87,88,89,91,93,100];
 
 /** POWER RANKING (Kyle, 2026-11-29: "a legit rank system… like the NFL power rankings").
  * "#12 of 146" — 1 + how many scored foods beat it (ties share a rank). */
@@ -757,12 +757,31 @@ export function scoreFoodV2(
   const produce = produceAll.filter((p) => counts(p.idx));
   if (produce.length) add('produce', '🥦', `Whole fruit & veg (${produce.length})`, Math.min(produce.length, 3),
     'A nice extra, not a must — dogs have no requirement for carbs or produce. One Purdue study linked vegetables 3+ times a week to less bladder cancer in Scottish Terriers.');
-  // Kyle (2026-11-20): fruit & veg listed BEFORE meats/organs — the produce outweighs
-  // the meat. Starchy veg (sweet potato, potato) is already scored under carbs, so skipped.
-  const lastMeatIdx = list.reduce((last, ing, idx) => (counts(idx) && (isAnimal(ing) || ORGANS.some((o) => o.re.test(ing))) ? idx : last), -1);
-  const produceFirst = produce.filter((p) => p.idx < lastMeatIdx && !STARCH.test(p.ing));
-  if (produceFirst.length) add('produce', '🥕', `Fruit/veg before meat or organs: ${produceFirst.map((p) => `${p.ing} (#${p.idx + 1})`).join(', ')}`,
-    -2 * Math.min(produceFirst.length, 2), 'Listed by weight, so there is more of this than of the meat or organs after it. Fruit and veg are a nice extra — they shouldn\'t outweigh the meat.');
+  // FRUIT & VEG vs ORGANS (Kyle, 2026-12-01 — issue #19). Was (2026-11-20): −2 for any fruit/veg
+  // before the LAST meat or organ, which docked normal raw labels ("duck, necks, wings, kale, hearts").
+  // Now, in Kyle's words: "organs should be higher than veggies on the list, but it's not awful —
+  // unless the veggie or fruit is a carb source — and it still shouldn't be top 3."
+  //   · fruit/veg above the FIRST organ: −1 each; a carb source (sweet potato, potato, pumpkin,
+  //     squash, banana, yam): −2 each. Max −4.
+  //   · fruit/veg in the top 3: −2 each, max −4. Potato and sweet potato are skipped here — the
+  //     carb rule already charges them in full at the top. An item in the top 3 isn't also
+  //     charged for being above the organs (one charge per ingredient).
+  const CARB_PRODUCE = /\b(sweet potato(es)?|potato(es)?|pumpkin|squash|banana|yams?)\b/;
+  const veg = list
+    .map((ing, idx) => ({ ing, idx }))
+    .filter(({ ing, idx }) => counts(idx) && (PRODUCE.test(ing) || /\b(potato(es)?|yams?)\b/.test(ing)) &&
+      // not a whole fruit/veg: "pearled barley" (pear…), "apple cider vinegar", "pumpkin seeds", oils
+      !/\b(fiber|fibre|pomace|powder|extract|pulp|starch|protein|flour|pearled|vinegar|seeds?|oil|juice)\b/.test(ing));
+  const topThree = veg.filter((p) => p.idx < 3 && !STARCH.test(p.ing));
+  if (topThree.length) add('produce', '🥕', `Fruit/veg in the top 3: ${topThree.map((p) => `${p.ing} (#${p.idx + 1})`).join(', ')}`,
+    -Math.min(2 * topThree.length, 4), "Fruit and veg are a nice extra, not the base of the bowl — they shouldn't be in the top 3.");
+  const firstOrganIdx = list.findIndex((ing, idx) => counts(idx) && ORGANS.some((o) => o.re.test(ing)));
+  const aboveOrgans = firstOrganIdx < 0 ? [] : veg.filter((p) => p.idx < firstOrganIdx && !topThree.includes(p));
+  if (aboveOrgans.length) {
+    const pts = Math.min(4, aboveOrgans.reduce((a, p) => a + (CARB_PRODUCE.test(p.ing) ? 2 : 1), 0));
+    add('produce', '🥕', `Fruit/veg above the organs: ${aboveOrgans.map((p) => `${p.ing} (#${p.idx + 1})`).join(', ')}`, -pts,
+      `Organs should sit higher on the list than fruit and veg. ${aboveOrgans.some((p) => CARB_PRODUCE.test(p.ing)) ? 'A carb source above the organs costs more.' : "It's a small deduction — not awful."}`);
+  }
   const sprayed = produceAll
     .map((p) => ({ p, hit: PESTICIDE_PRODUCE.find((x) => x.re.test(p.ing)) }))
     .filter((x) => x.hit && !/organic/.test(x.p.ing));

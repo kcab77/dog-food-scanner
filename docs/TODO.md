@@ -7,7 +7,10 @@ Check items off with `[x]` when done.
 
 ## 📅 When Kyle wakes up — 2026-12-01 (added ~3 AM the same night)
 
-- [ ] **🦷 Make a "Teeth for Dogs" NotebookLM notebook.** It's the first of Kyle's own topic notebooks.
+- [ ] **🦷 Make a "Teeth for Dogs" NotebookLM notebook** — ⏸️ *later (Kyle, 2026-12-01: "I might wait")*. It's the first of Kyle's own topic notebooks.
+- [ ] **🍯 Add Hershey's manuka result to the website + app** (Hershey's Protocol dental tip). One night of
+  manuka on the gums calmed his redness a lot (Kyle, 2026-12-01). Written up in the vault: Hershey Health
+  Protocol → Dental. Label it as one dog's result, not a trial.
   Sources that are safe to use: his own notes (Hershey Health Protocol § Dental, the dental Q&A
   packs), open-access "CC BY" studies (e.g. the Ascophyllum kelp trials), and VOHC's accepted-products
   list. For vets' videos, use short quotes and links, never full transcripts. Later this becomes a topic
