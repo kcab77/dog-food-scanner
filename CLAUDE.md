@@ -342,6 +342,20 @@ Scoring algorithm (**do not change scoring without asking Kyle** — full detail
 
 ---
 
+## 💊 NO DOSE NUMBERS — anywhere (Kyle, 2026-12-01)
+
+> *"It could literally cause death… I don't want any numbers or dosages for the ingredients. I just
+> want the ingredients rated, and weighed against my code."*
+
+PawGrade rates ingredients. It does **not** tell anyone how much of anything to give a dog. No mg, IU,
+tsp, drops or "per 10 lb" amounts for supplements, toppers, herbs or foods: not in the app, the
+breakdown notes, the website or the daily lessons. Use **"Follow the product's label, and ask your vet
+how much"** (products) or **"Start small, and ask your vet how much"** (foods and herbs). Home-cooked
+calcium: "get the exact amount from a vet nutritionist or a balanced recipe."
+**Still OK:** diet-share guidance (organs about 10% of the bowl, liver about 5%) · AAFCO's own minimum
+tables · numbers that describe a study (what the researchers fed) or what a food contains · the
+scores themselves (computed by code, never by hand). All ~80 dose amounts were replaced on 2026-12-01.
+
 ## 🚫 UI REVAMP RULES — DO NOT DELETE CONTENT (read before any UI work)
 
 A past revamp **rewrote the results screen from scratch and silently deleted half the

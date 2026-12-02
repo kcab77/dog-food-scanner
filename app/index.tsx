@@ -771,7 +771,7 @@ const SUPPLEMENT_RECS = [
   {
     emoji: "🫀", name: "Liver Treats", color: t.accents.liver.fg, borderColor: t.accents.liver.fg, bg: t.accents.liver.bg,
     body: "Beef or chicken liver is packed with Vitamin A, B12, iron, and CoQ10 — one of the most nutrient-dense treats you can give. However, excess Vitamin A causes toxicity. Keep liver treats to no more than 5% of total daily diet (treats included).",
-    note: "5% rule: a 50lb dog eating 2 cups/day → max 1–2 small liver treats",
+    note: "5% rule: keep liver to about 5% of the day's food — just a small treat",
     link: "https://amzn.to/4wWcj44", linkText: "🛒 Shop Liver Treats →",
   },
   {
@@ -2014,19 +2014,19 @@ const GOLPP_PHYSIO: { exercise: string; icon: string; detail: string }[] = [
 // Doses as given. Kyle's material, his framing.
 const GOLPP_REMEDIES: { name: string; icon: string; dose: string; detail: string }[] = [
   {
-    name: "Honey", icon: "🍯", dose: "½–1 tsp per 10 lb, twice daily",
+    name: "Honey", icon: "🍯", dose: "Start small, and ask your vet how much",
     detail: "The simplest thing on the list and one of the most effective for the hack itself. Coats an irritated throat and naturally suppresses coughing. Most retrievers take it off a spoon. Local raw honey may help with seasonal allergies as a bonus.",
   },
   {
-    name: "CBD oil", icon: "🌿", dose: "3 mg per 10 lb, once or twice daily",
+    name: "CBD oil", icon: "🌿", dose: "Follow the product's label, and ask your vet how much",
     detail: "Aimed at the panic loop — slight restriction, anxiety, faster breathing, more swelling, more restriction. CBD breaks that cycle and is an anti-inflammatory for the larynx at the same time. Mix into a small amount of food or give directly.",
   },
   {
-    name: "Curcumin (95%) + boswellia", icon: "🟡", dose: "100 mg curcumin per 10 lb · 50 mg boswellia per 10 lb",
+    name: "Curcumin (95%) + boswellia", icon: "🟡", dose: "Follow the product's label, and ask your vet how much",
     detail: "Two herbal anti-inflammatories used together to reduce laryngeal swelling. Curcumin needs black pepper or fat to absorb.",
   },
   {
-    name: "Licorice root tincture", icon: "🌱", dose: "1 mL per 40 lb (0.5 mL per 20 lb) twice daily",
+    name: "Licorice root tincture", icon: "🌱", dose: "Follow the product's label, and ask your vet how much",
     detail: "Called a natural corticosteroid — anti-inflammatory and an active cough suppressant, with immune-modulating properties. ⚠️ MAXIMUM 14 DAYS, then a 7-day break. It affects cortisol and potassium; this is not a permanent daily supplement.",
   },
   {
@@ -2231,12 +2231,12 @@ const LYMPHOMA_HOLISTIC: { name: string; icon: string; detail: string; evidence:
   },
   {
     name: "Safflower oil", icon: "🫗",
-    detail: "1 tsp per 10 lb of body weight, twice daily. High in linoleic acid.",
+    detail: "Start small, and ask your vet how much. High in linoleic acid.",
     evidence: "A study reported some dogs with CUTANEOUS lymphoma achieving remission on it. Specific to that form — not general to lymphoma.",
   },
   {
     name: "Turkey tail", icon: "🍄",
-    detail: "The highest beta-glucan content of the medicinal mushrooms, used to help the immune system recognise cancer cells. Around 100 mg per 10 lb daily.",
+    detail: "The highest beta-glucan content of the medicinal mushrooms, used to help the immune system recognise cancer cells. Follow the product's label, and ask your vet how much.",
     evidence: "A University of Pennsylvania study showed extended survival in HAEMANGIOSARCOMA. Direct lymphoma data is more limited.",
   },
   {
@@ -2246,7 +2246,7 @@ const LYMPHOMA_HOLISTIC: { name: string; icon: string; detail: string; evidence:
   },
   {
     name: "Dandelion root", icon: "🌼",
-    detail: "1 tsp of dried ground root per 20 lb, simmered in a cup of water for 20 minutes, strained and given across the day. A little honey helps palatability.",
+    detail: "Dried ground root, simmered in water for 20 minutes, strained and given across the day — ask your vet how much. A little honey helps palatability.",
     evidence: "Studied at the University of Windsor against chemo-resistant blood-borne cancers.",
   },
   {
@@ -2261,7 +2261,7 @@ const LYMPHOMA_HOLISTIC: { name: string; icon: string; detail: string; evidence:
   },
   {
     name: "Melatonin", icon: "🌙",
-    detail: "1 mg per 10 lb, an hour before bed. May inhibit cancer cell growth and support conventional treatment.",
+    detail: "Given an hour before bed — follow the product's label, and ask your vet how much. May inhibit cancer cell growth and support conventional treatment.",
     evidence: "Mechanistic. Safe and cheap.",
   },
   {
@@ -2492,13 +2492,13 @@ const YEAST_PLATE: { part: string; detail: string }[] = [
 const YEAST_ADDITIONS: { name: string; icon: string; dose: string; detail: string }[] = [
   {
     name: "Garlic — the 15-minute rule", icon: "🧄",
-    dose: "One crushed clove per 100 lb of dog",
+    dose: "Start small, and ask your vet how much — too much harms red blood cells",
     detail:
       "Crush or slice it and LET IT SIT FOR 15 MINUTES before feeding. That rest is what lets the enzyme alliinase convert the precursor into allicin, which is the actual antifungal and antibacterial compound. Feed it immediately and you get the taste without the effect.",
   },
   {
     name: "Coconut oil", icon: "🥥",
-    dose: "Up to 2 tbsp, organic cold-pressed virgin",
+    dose: "Organic cold-pressed virgin — start small, and ask your vet how much",
     detail: "The fatty acids disrupt yeast cell walls. Cold-pressed virgin specifically — refined oil has been processed past the point of usefulness.",
   },
   {
@@ -2513,12 +2513,12 @@ const YEAST_ADDITIONS: { name: string; icon: string; dose: string; detail: strin
   },
   {
     name: "Ginger", icon: "🫘",
-    dose: "About ½ tbsp, finely chopped",
+    dose: "Finely chopped — start small, and ask your vet how much",
     detail: "Disrupts fungal cell membranes. Chop it fine to hide the pungent taste.",
   },
   {
     name: "Turmeric + black pepper", icon: "🟡",
-    dose: "1–2 pinches, always with pepper",
+    dose: "Always with pepper — start small, and ask your vet how much",
     detail:
       "Antifungal and anti-inflammatory. The black pepper is not optional — piperine raises turmeric absorption dramatically. ⚠️ Check with a vet first if your dog is on anti-clotting medication or has surgery coming up.",
   },
@@ -2794,17 +2794,17 @@ const MEDICINAL_MUSHROOMS: {
 const MUSHROOM_DOSING: { level: string; amount: string; note: string }[] = [
   {
     level: "Wellness / prevention",
-    amount: "⅛ tsp powder per 10–20 lb, once daily",
+    amount: "Follow the product's label, and ask your vet how much",
     note: "The everyday amount. Works by accumulation over weeks and months, not by dose — consistency beats quantity here.",
   },
   {
     level: "Moderate illness",
-    amount: "¼ tsp per 20 lb, once daily",
+    amount: "A step up from the everyday amount — ask your vet how much",
     note: "Stepped up for an active problem, alongside veterinary treatment rather than instead of it.",
   },
   {
     level: "Serious illness (e.g. cancer)",
-    amount: "¼–½ tsp twice daily, or up to 100 mg per 10 lb",
+    amount: "The highest amount — only with your vet guiding it",
     note: "The therapeutic end, used for acute conditions like cancer or severe infection.",
   },
 ];
@@ -2990,10 +2990,10 @@ const OMEGA_SOURCES: {
 
 // Dosing, straight off the guide.
 const OMEGA_DOSING: { level: string; amount: string }[] = [
-  { level: "Standard health (EPA/DHA)", amount: "30–60 mg per pound of body weight" },
-  { level: "Therapeutic (arthritis / inflammation)", amount: "1,000 mg of oil per 10 lb of body weight" },
-  { level: "Krill oil", amount: "500 mg per 20 lb of body weight, daily" },
-  { level: "Fish oil", amount: "1,000 mg per 20 lb of body weight, daily" },
+  { level: "Standard health (EPA/DHA)", amount: "Follow the product's label, and ask your vet how much" },
+  { level: "Therapeutic (arthritis / inflammation)", amount: "A higher amount — ask your vet how much" },
+  { level: "Krill oil", amount: "Usually less than fish oil — follow the label" },
+  { level: "Fish oil", amount: "Follow the product's label, and ask your vet how much" },
 ];
 
 // The safety-first protocol. Every one of these has a real consequence attached.
@@ -3330,7 +3330,7 @@ const HOMEMADE_FRAMEWORK: {
   {
     part: "Calcium source — RAW and COOKED differ here", pct: "10–15%",
     why: "THE most common failure point, and the one line of this framework that changes completely depending on how you prepare the food. Calcium matters, and so does the calcium-to-phosphorus ratio — AAFCO wants roughly 1:1 to 2:1, and muscle meat alone runs badly phosphorus-heavy.",
-    examples: "IF FEEDING RAW: raw meaty bones — chicken necks, wings, turkey necks — at 10–15%. IF COOKING: NEVER use bone. Cooking makes bone brittle and it splinters. Use ground eggshell instead, about ½ tsp per pound of finished food (~1,000 mg calcium per tsp), or bone meal, and make up the missing weight in muscle meat. Canned sardines with softened bones work for either.",
+    examples: "IF FEEDING RAW: raw meaty bones — chicken necks, wings, turkey necks — as part of a balanced raw recipe. IF COOKING: NEVER use bone. Cooking makes bone brittle and it splinters. Use ground eggshell or bone meal instead (get the exact amount from a vet nutritionist or a balanced recipe), and make up the missing weight in muscle meat. Canned sardines with softened bones work for either.",
   },
   {
     part: "Liver", pct: "5%",
@@ -3359,7 +3359,7 @@ const HOMEMADE_GAPS: {
 }[] = [
   {
     nutrient: "Calcium", risk: "Muscle meat is near-zero calcium and high phosphorus. Deficiency in a growing dog causes skeletal deformity; in an adult, bone demineralisation.",
-    fix: "Edible bone at 10–15%, OR ground eggshell at roughly ½ tsp per pound of finished food. Canned sardines with the bones contribute too — 300–350 mg per can.",
+    fix: "Edible bone, ground eggshell or bone meal — get the exact amount from a vet nutritionist or a balanced recipe. Canned sardines with the bones contribute calcium too.",
     supplement: "Eggshell powder or bone meal if you can't feed bone. Avoid calcium carbonate alone — it supplies no phosphorus and can skew the ratio the other way.",
   },
   {
@@ -4713,7 +4713,7 @@ const EGG_QUALITY_CAVEATS = [
   {
     title: "Keep it in proportion",
     body:
-      "One egg a day is a small slice of a dog's diet. The omega-3 upgrade works out to roughly a tenth of a gram — real, but a rounding error next to sardines or fish oil. The vitamin D, the carotenoids and the vitamin E are where a better egg genuinely earns its price. A conventional egg is still a good food, and feeding one daily beats skipping it because the good ones weren't available.",
+      "An egg is a small slice of a dog's diet. The omega-3 upgrade works out to roughly a tenth of a gram — real, but a rounding error next to sardines or fish oil. The vitamin D, the carotenoids and the vitamin E are where a better egg genuinely earns its price. A conventional egg is still a good food, and feeding one regularly beats skipping it because the good ones weren't available.",
   },
 ];
 
@@ -4744,7 +4744,7 @@ const GROCERY_FINDS: {
     emoji: "🎃",
     item: "Canned Pumpkin (plain)",
     benefit:
-      "Soluble fiber — regulates both diarrhea and constipation, 1-4 tbsp/day",
+      "Soluble fiber — regulates both diarrhea and constipation. Start small, and ask your vet how much.",
     where: "Any grocery store · canned goods (NOT pie filling)",
   },
   {
@@ -5780,10 +5780,10 @@ const LIPOMA_PREVENT = [
 ];
 
 const LIPOMA_REMEDIES = [
-  { t: "L-Carnitine", d: "50 mg per kg body weight, twice daily", b: "Amino acid that targets fat metabolism to break down fat cells." },
-  { t: "Green tea extract", d: "50 mg per 10 lb daily, sprinkled on food", b: "Concentrated extract raises metabolic rate and fat oxidation. Extract, not brewed tea." },
-  { t: "Colostrum", d: "100 mg per 10 lb daily", b: "Promotes muscle mass and raises metabolic rate, reducing fat storage." },
-  { t: "MCT oil (from coconut)", d: "Start ½ tsp per 20 lb daily → 1 tsp per 20 lb after 4 weeks", b: "Converts to ketones and lifts metabolic rate. Start low or you get diarrhoea." },
+  { t: "L-Carnitine", d: "Follow the product's label, and ask your vet how much", b: "Amino acid that targets fat metabolism to break down fat cells." },
+  { t: "Green tea extract", d: "Sprinkled on food — follow the product's label, and ask your vet how much", b: "Concentrated extract raises metabolic rate and fat oxidation. Extract, not brewed tea." },
+  { t: "Colostrum", d: "Follow the product's label, and ask your vet how much", b: "Promotes muscle mass and raises metabolic rate, reducing fat storage." },
+  { t: "MCT oil (from coconut)", d: "Start low — follow the product's label, and ask your vet how much", b: "Converts to ketones and lifts metabolic rate. Start low or you get diarrhoea." },
   { t: "Turkey tail + maitake mushroom", d: "20 lb dog: 0.5–1 g twice daily, hot-water extracted", b: "Turkey tail supports Phase II liver detoxification. Hot-water extracted matters — the raw powder is not the same product." },
   { t: "Topical DMSO + aloe vera", d: "70% DMSO with aloe, applied to the lipoma twice daily", b: "DMSO penetrates deeply and triggers a local immune response. ⚠️ Always wear gloves — DMSO carries whatever is on the skin straight into the bloodstream, yours included." },
   { t: "Digestive enzymes", d: "With meals, 3–6 months after leaving kibble", b: "Supports fat digestion while the gut rebuilds. Integrative vets also prescribe custom phlegm-draining herbs." },
@@ -5795,11 +5795,8 @@ const LIPOMA_HERBS = [
 ];
 
 const LIPOMA_TINCTURE_DOSE = [
-  ["Chihuahua-sized", "1 drop"],
-  ["20 lb (King Charles)", "2 drops"],
-  ["Corgi-sized", "3–4 drops"],
-  ["Golden Retriever", "4–5 drops"],
-  ["Giant breed", "5–6 drops"],
+  // Kyle, 2026-12-01: no dose numbers in the app — a wrong amount could hurt a dog.
+  ["Any size", "Follow the tincture's label, and ask your vet"],
 ];
 
 function LipomaSection() {
@@ -5951,11 +5948,11 @@ const HEART_TCVM_FOODS = [
 ];
 
 const HEART_SUPPS = [
-  { t: "CoQ10", d: "100 mg per 20 lb (~5 mg/lb), twice daily", b: "Supports failing heart muscle cells. The label dose on most bottles — around 1 mg/lb — is considered too low to affect heart enlargement. Cats under 10 lb: 50–100 mg twice daily." },
-  { t: "Taurine", d: "Large DCM-prone breeds: up to 8,000 mg daily", b: "Concentrated in heart muscle. Grain-free kibbles that swap meat for pea protein are the ones linked to deficiency. There is no known toxic dose of taurine." },
+  { t: "CoQ10", d: "Ask your vet how much", b: "Supports failing heart muscle cells. For heart support, the right amount can differ from the bottle's label — ask your vet." },
+  { t: "Taurine", d: "Follow the product's label, and ask your vet how much", b: "Concentrated in heart muscle. Grain-free kibbles that swap meat for pea protein are the ones linked to deficiency. There is no known toxic dose of taurine." },
   { t: "L-carnitine", d: "Alongside taurine", b: "The other amino acid concentrated in heart muscle. Both are depleted by low-meat diets." },
-  { t: "Dandelion leaf + root tincture", d: "0.5 mL per 20 lb, twice daily", b: "A studied herbal diuretic that helps clear airway fluid and cardiac cough. ⚠️ An ADDITION to prescribed diuretics, never a replacement — talk to your vet before changing any Lasix dose." },
-  { t: "CBD", d: "1 mg per 10 lb, twice daily", b: "Acts as a vasodilator, lowering the pressure the heart pumps against, and improves cerebral blood flow. Tell your vet — CBD affects the liver enzymes that also process cardiac drugs." },
+  { t: "Dandelion leaf + root tincture", d: "Follow the product's label, and ask your vet how much", b: "A studied herbal diuretic that helps clear airway fluid and cardiac cough. ⚠️ An ADDITION to prescribed diuretics, never a replacement — talk to your vet before changing any Lasix dose." },
+  { t: "CBD", d: "Follow the product's label, and ask your vet how much", b: "Acts as a vasodilator, lowering the pressure the heart pumps against, and improves cerebral blood flow. Tell your vet — CBD affects the liver enzymes that also process cardiac drugs." },
   { t: "Omega-3 oil", d: "Sardine, anchovy or salmon", b: "Must come in brushed aluminium or a glass pump bottle — clear plastic lets it oxidise and go rancid. Algae oil or phytoplankton work for dogs that react to fish protein." },
   { t: "D-ribose", d: "—", b: "A readily-used sugar that feeds the heart muscle directly as an energy source." },
   { t: "Vitamin D3 and E", d: "Test D3 before supplementing", b: "Seniors and heart patients are often low in D3. Vitamin E is needed for heart muscle function and should always accompany fish oil." },
@@ -6451,9 +6448,9 @@ function HersheyProtocolSection() {
       {/* Flea & Tick */}
       <Text style={{ color: t.accents.detox.fg, fontWeight: "700", fontSize: 13, marginTop: 12, marginBottom: 8 }}>🦟 Natural Flea & Tick Stack</Text>
       {[
-        { title: "The Resistance (daily in food)", body: "1 tsp daily — alters body scent at cellular level so bugs don't want to land on him. Full effect in 4-6 weeks. Only layer swimming can't wash off." },
-        { title: "animalEO EVICT (before every outing)", body: "4-10 drops massaged into coat — legs, neck, shoulders, ankles." },
-        { title: "Rose geranium oil", body: "1 drop behind each shoulder blade before outings. Dr. Judy Morgan's #1 tick recommendation — safe undiluted on dogs." },
+        { title: "The Resistance (daily in food)", body: "Daily in food (follow the label) — alters body scent at cellular level so bugs don't want to land on him. Full effect in 4-6 weeks. Only layer swimming can't wash off." },
+        { title: "animalEO EVICT (before every outing)", body: "Massaged into the coat before outings (follow the label) — legs, neck, shoulders, ankles." },
+        { title: "Rose geranium oil", body: "Dabbed behind the shoulder blades before outings (follow the label). Dr. Judy Morgan's #1 tick recommendation — safe undiluted on dogs." },
         { title: "Metal fine-tooth flea comb (after every outing)", body: "Non-negotiable for dark coats. Check ears, neck, armpits, groin, between toes. Run over white paper towel — flea dirt turns red/brown when wet." },
       ].map((item, i) => (
         <View key={i} style={{ marginBottom: 8, paddingLeft: 10, borderLeftWidth: 2, borderLeftColor: t.accents.detox.fg }}>
@@ -7669,7 +7666,7 @@ const FISH_OIL_TOPIC: QuickTopicData = {
         { title: "🍳 Always with a fatty meal", text: "Omega-3 is fat-soluble. On an empty stomach you waste part of what you paid for." },
         // Kyle 2026-11-29 (trusted — Hershey's own experience).
         { title: "🩹 Heal the gut first", text: "Side effects are few — mostly loose stools. But if the gut isn't healed, fish oil can do the opposite of helping. It did for Hershey. Get the gut right first, then add fish oil." },
-        { title: "🦐 Krill: half the dose", text: "Krill absorbs better, so it takes about 500 mg per 20 lb, vs 1,000 mg for fish oil." },
+        { title: "🦐 Krill: usually less needed", text: "Krill absorbs better, so it usually takes less than fish oil — follow the label." },
         { title: "🥫 Sardines: the best value", text: "Small fish, low in mercury, plus protein and calcium. Packed in water, no salt added." },
       ],
     },
@@ -7686,7 +7683,7 @@ const FISH_OIL_TOPIC: QuickTopicData = {
       // Kyle 2026-11-19 (pasted notes — trusted). Multimodal pairing for seniors.
       heading: "Pairs well with",
       items: [
-        { title: "🍄 Lion's mane — brain + gut", text: "Its erinacines (in the mycelium) and hericenones (in the fruiting body) support memory, cognition and nerve health. Its ergothioneine crosses into the brain to cut oxidative stress and fuel brain-cell energy. For cognitive decline: about 100 mg per 20 lb a day. It works along the gut–brain axis — Japanese studies found just sprinkling the powder on kibble improved gut microbiome diversity." },
+        { title: "🍄 Lion's mane — brain + gut", text: "Its erinacines (in the mycelium) and hericenones (in the fruiting body) support memory, cognition and nerve health. Its ergothioneine crosses into the brain to cut oxidative stress and fuel brain-cell energy. For cognitive decline: follow the product's label, and ask your vet how much. It works along the gut–brain axis — Japanese studies found just sprinkling the powder on kibble improved gut microbiome diversity." },
         { title: "🍄 Turkey tail — immune defence", text: "The most beta-glucans, and the widest variety, of any medicinal mushroom. They reach the bone marrow and help regenerate red and white blood cells — including those depleted by chemo. UPenn trials in dogs with hemangiosarcoma found a high-beta-glucan extract significantly extended survival. Its fibre and terpenes also feed the gut bacteria behind ~80% of the immune system." },
         { title: "🧩 Why all three", text: "Fish oil lowers joint and brain inflammation, lion's mane supports brain cells and the microbiome, and turkey tail boosts immune defence — mind, gut and immunity covered at once." },
       ],
@@ -7705,7 +7702,7 @@ const FISH_OIL_TOPIC: QuickTopicData = {
   hershey:
     // Kyle, 2026-11-17: on half a can of sardines + close to a full serving of
     // fish oil daily; hind legs and the night-time limp much better since.
-    "Hershey is a 75 lb, 8-year-old Lab mix who runs hot in TCVM — fish is cooling, so it suits him. He gets half a can of sardines a day plus close to a full serving of fish oil, and it's made a big difference: his hind legs and the limp he gets at night have improved a lot.",
+    "Hershey is a 75 lb, 8-year-old Lab mix who runs hot in TCVM — fish is cooling, so it suits him. He gets sardines and fish oil, and it's made a big difference: his hind legs and the limp he gets at night have improved a lot.",
   cheap: [
     { name: "🥫 Canned sardines in water", why: "The best deal going — whole small fish, low in mercury. Pick no-salt-added. Half a can a day suits a big dog." },
     { name: "🐟 Canned pink salmon", why: "Cheap, and the soft bones that come in the can add calcium." },
@@ -7933,7 +7930,7 @@ const JOINTS_TOPIC: QuickTopicData = {
     },
   ],
   hershey:
-    "Hershey is a 75 lb, 8-year-old Lab mix. He gets half a can of sardines a day plus close to a full serving of fish oil, and his hind legs and the limp he gets at night have improved a lot since. In summer he swims most days — the easiest joint workout there is.",
+    "Hershey is a 75 lb, 8-year-old Lab mix. He gets sardines and fish oil, and his hind legs and the limp he gets at night have improved a lot since. In summer he swims most days — the easiest joint workout there is.",
   cheap: [
     { name: "⚖️ Keep him lean", why: "Free, and the strongest evidence of anything. You should easily feel his ribs." },
     { name: "🥫 Sardines in water", why: "Omega-3 for joints at a fraction of a supplement's price. No salt added." },
@@ -8208,7 +8205,7 @@ const FOOD_SHARES: { terms: string[]; share: string }[] = [
   { terms: ["liver"], share: "Keep it to about 5% of the bowl — vitamin A and copper build up" },
   { terms: ["kidney", "spleen", "pancreas", "brain"], share: "A secreting organ — together with liver, about 10% of the bowl" },
   { terms: ["heart", "gizzard", "tongue"], share: "Counts as muscle meat — can be a big part of the bowl" },
-  { terms: ["eggshell", "egg shell"], share: "About ½ tsp per pound of finished food" },
+  { terms: ["eggshell", "egg shell"], share: "Ask a vet nutritionist, or follow a balanced recipe" },
   { terms: ["bone meal"], share: "Follow the label — it's concentrated" },
   { terms: ["neck", "feet", "raw meaty bone"], share: "About 10–15% of the bowl if raw. Never feed cooked bones" },
   { terms: ["kelp", "seaweed"], share: "Just a pinch — iodine adds up fast" },
@@ -14669,8 +14666,8 @@ export default function App() {
                             </View>
                           ))}
                           <Text style={{ color: t.textMuted, fontSize: 11, marginTop: 8, lineHeight: 15, fontStyle: "italic" }}>
-                            If you can&apos;t feed bone, swap that line for ground eggshell — roughly
-                            ½ tsp per pound of finished food — and make up the weight in muscle meat.
+                            If you can&apos;t feed bone, swap that line for ground eggshell or bone meal
+                            (get the exact amount from a vet nutritionist or a balanced recipe) — and make up the weight in muscle meat.
                           </Text>
                         </View>
                       );
@@ -14931,7 +14928,7 @@ export default function App() {
                     </Text>
                     {[
                       ["RAW / FROZEN", "Use raw meaty bones for the calcium line — chicken necks, wings, turkey necks. Freeze fish first (−4°F for 7 days) and check the fish sheet for thiaminase before feeding fish raw."],
-                      ["COOKED", "Swap the bone line for ground eggshell (≈½ tsp per pound of finished food) or bone meal, and make up the weight in muscle meat. Add back thiamine, folate and vitamin C — heat degrades all three. Lightly cook rather than hard-roast."],
+                      ["COOKED", "Swap the bone line for ground eggshell or bone meal (get the exact amount from a vet nutritionist or a balanced recipe), and make up the weight in muscle meat. Add back thiamine, folate and vitamin C — heat degrades all three. Lightly cook rather than hard-roast."],
                       ["EITHER WAY", "Weights below assume a moist bowl at roughly 1.45 kcal/g. Cooking drives off water and concentrates the calories, so a cooked bowl weighs LESS for the same energy — weigh ingredients raw, then cook."],
                     ].map(([h, b], i) => (
                       <View key={i} style={{ marginTop: 7 }}>
@@ -15680,18 +15677,18 @@ export default function App() {
                   </Text>
                   <Text style={{ color: t.text, fontSize: 12.5, marginTop: 6, lineHeight: 18 }}>
                     <Text style={{ fontWeight: "700" }}>Hydrolyzed (peptides)</Text> — broken into
-                    fragments the body reassembles. A raw material. Effective around{" "}
-                    <Text style={{ fontWeight: "700" }}>100–500 mg per kg daily</Text>, which means
-                    grams, and a tub that empties fast.
+                    fragments the body reassembles. A raw material. It takes{" "}
+                    <Text style={{ fontWeight: "700" }}>large amounts</Text> to work, which means
+                    a tub that empties fast.
                   </Text>
                   <Text style={{ color: t.text, fontSize: 12.5, marginTop: 6, lineHeight: 18 }}>
                     <Text style={{ fontWeight: "700" }}>Undenatured (UC-II)</Text> — deliberately left
                     intact, and it isn&apos;t a building block at all. It works by{" "}
                     <Text style={{ fontWeight: "700" }}>oral tolerance</Text>: the immune system
                     encounters intact type II collagen in the gut and stops attacking the dog&apos;s
-                    own joint cartilage. Effective at{" "}
-                    <Text style={{ fontWeight: "700" }}>0.01–30 mg per kg</Text> — around 40 mg total
-                    for an average dog.
+                    own joint cartilage. It works in{" "}
+                    <Text style={{ fontWeight: "700" }}>tiny amounts</Text> — follow the product's
+                    label.
                   </Text>
                   <Text style={{ color: t.textMuted, fontSize: 11.5, marginTop: 7, lineHeight: 16 }}>
                     That&apos;s a hundredfold difference in dose, and it only makes sense once you
@@ -16351,22 +16348,21 @@ export default function App() {
                       </View>
                     </View>
 
-                    {/* Dosing. The ratio tells you the balance; this tells you the amount,
-                        which is the number owners actually need and almost never see. */}
+                    {/* How much — no numbers (Kyle, 2026-12-01: a wrong dose could hurt a dog). Label + vet. */}
                     <View style={{ backgroundColor: t.surface, borderRadius: 9, padding: 11, marginBottom: 8, borderLeftWidth: 3, borderLeftColor: t.info }}>
                       <Text style={{ color: t.textStrong, fontWeight: "700", fontSize: 12.5 }}>
                         How much EPA/DHA does a dog actually need?
                       </Text>
                       <Text style={{ color: t.textMuted, fontSize: 12, marginTop: 4, lineHeight: 17 }}>
-                        Dosing scales to metabolic body weight (kg^0.75), not straight bodyweight —
-                        which is why a big dog needs proportionally less than the simple maths
-                        suggests.
+                        Follow the product’s label for everyday use. Going higher for joints, skin or
+                        lipomas is a conversation with your vet — big dogs don’t simply need
+                        more per pound.
                       </Text>
                       <View style={{ marginTop: 7 }}>
                         {[
-                          ["Coat & general health", "20–55 mg/kg bodyweight"],
-                          ["Anti-inflammatory (joints, skin, lipomas)", "230–370 mg/kg^0.75"],
-                          ["NRC safe upper limit", "370 mg/kg^0.75 · 2,800 mg per 1,000 kcal"],
+                          ["Coat & general health", "Follow the label"],
+                          ["Anti-inflammatory (joints, skin, lipomas)", "Higher — ask your vet"],
+                          ["Safe upper limit", "There is one — don't go past the label without your vet"],
                         ].map(([k, v], i) => (
                           <View key={i} style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 3 }}>
                             <Text style={{ color: t.text, fontSize: 11.5, flex: 1 }}>{k}</Text>

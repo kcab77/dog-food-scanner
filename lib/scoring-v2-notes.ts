@@ -21,7 +21,7 @@ export type Blueprint = { why: string; natural?: string; naturalLabel?: string; 
 // Natural sources — from the app's own NUTRIENTS table (Kyle-reviewed) + Kyle's feeding amounts.
 const ORGAN_SHARE = 'Liver about 5% of the bowl; all organs together about 10%.';
 const SRC = {
-  selenium: `Kidney, fish, eggs and turkey. Kidney is part of the ~10% organ share; about 1 egg a day and half a can of sardines for a big dog (Hershey, 75 lb).`,
+  selenium: `Kidney, fish, eggs and turkey. Kidney is part of the ~10% organ share.`,
   copper: `A little beef liver, or mussels. ${ORGAN_SHARE}`,
   iron: `Liver, spleen, heart and red meat. ${ORGAN_SHARE}`,
   zinc: 'Red meat, oysters, pumpkin seeds and heart.',
@@ -48,7 +48,7 @@ const FISH_OIL_FACTS = [
   // Kyle, 2026-11-29 (trusted — his own dog): "if the gut isn't healed properly it could do the
   // opposite of help, like it did with Hershey. So make sure the gut is healed first."
   "Heal the gut first. If it isn't healed, fish oil can do the opposite of helping — it did for Hershey.",
-  'Dose: about 1,000 mg per 20 lb a day. Dr. Andrew Jones uses 1,000 mg per 10 lb for joint pain.',
+  'How much: follow the product\'s label, and ask your vet. Higher amounts for joint pain are a vet conversation.',
   'Start low, with a meal, and build up over 2–4 weeks. It takes 6–8 weeks to build into the cells.',
   'Sardines in water are the best-value source — low mercury.',
 ];
@@ -111,7 +111,7 @@ const RULES: [RegExp, Blueprint][] = [
   [/^Peas\/lentils in the top 5/, {
     why: 'Peas or lentils high up are the pattern linked to heart disease (DCM).',
     naturalLabel: 'Feed the heart',
-    natural: 'Heart meat (taurine, CoQ10) and sardines — organs about 10% of the bowl. Taurine has no known toxic dose; holistic protocols give DCM-prone big breeds up to 8,000 mg a day.',
+    natural: 'Heart meat (taurine, CoQ10) and sardines — organs about 10% of the bowl.',
     lookFor: 'Top 5 costs points (#1–3 −7, #4–5 −4); below #5 it is noted, not scored. Pea protein, pea fiber and lentil flour are the same peas, split up.',
     facts: [
       'FDA: over 90% of reported DCM diets were grain-free, and about 93% had peas or lentils.',
@@ -693,7 +693,7 @@ const GUIDE: [RegExp, Blueprint][] = [
   }],
   [/calcium carbonate|calcium sulfate|eggshell/, {
     why: 'Calcium — needed for bones and teeth.',
-    natural: 'Raw meaty bones (raw only), ground eggshell (about ½ tsp per lb of food), or sardines.',
+    natural: 'Raw meaty bones (raw only), ground eggshell (ask a vet nutritionist how much), or sardines.',
     lookFor: 'Position: N/A. Calcium carbonate is a normal source.',
     facts: ['Calcium to phosphorus should be 1:1 to 2:1.', 'Large-breed puppies: too much calcium harms growing bones.', 'AAFCO: 0.5–2.5% of the food (1.8% max for large-breed puppies).'],
     study: AAFCO_STUDY,
@@ -787,7 +787,7 @@ const PROBIOTIC: Blueprint = {
 RULES.push([/^No probiotics listed/, {
   why: 'No probiotics on the label — add your own.',
   natural: PROBIOTIC.natural,
-  lookFor: 'Look for a multi-strain probiotic: 1–10 billion CFU a day, depending on size and health (at least 1 billion).',
+  lookFor: 'Look for a multi-strain probiotic that lists its CFU count (live cultures) on the label.',
   facts: PROBIOTIC.facts,
   study: PROBIOTIC.study,
 }]);
@@ -862,7 +862,7 @@ const FOODS: [RegExp, Blueprint][] = [
   [/\bbison\b|\bbuffalo\b/, meat('bison', 'Protein, B12, zinc, iron and selenium.', null)],
   [/\bwhiting\b|\bhake\b/, meat('whiting (a white fish)', 'Lean fish protein, B12, selenium and phosphorus.', null, ['A lean white fish — less omega-3 than oily fish like sardines or salmon.'])],
   [/\bsalmon\b/, meat('salmon', 'Omega-3 (EPA/DHA), B12, vitamin D, selenium and iodine.', 'neutral', ['Never feed raw Pacific Northwest salmon or trout — "salmon poisoning" can kill a dog untreated. Cooked or commercial is fine.'])],
-  [/\bsardines?\b/, meat('sardines', 'About 1,400 mg of omega-3 per can, plus protein, calcium (soft bones), vitamin D, selenium and B12.', 'neutral', ['About half a can a day for a big dog (Hershey, 75 lb).', 'Packed in water, no salt added.'])],
+  [/\bsardines?\b/, meat('sardines', 'About 1,400 mg of omega-3 per can, plus protein, calcium (soft bones), vitamin D, selenium and B12.', 'neutral', ['Packed in water, no salt added.'])],
   [/\bherring\b/, meat('herring', 'Omega-3 (EPA/DHA), B12 and vitamin D.', 'neutral')],
   [/\bmackerel\b/, meat('mackerel', 'Omega-3 (EPA/DHA), B12 and vitamin D.', null)],
   [/\banchov(y|ies)\b/, meat('anchovy', 'Omega-3 (EPA/DHA).', 'warming')],
@@ -872,7 +872,7 @@ const FOODS: [RegExp, Blueprint][] = [
   [/\beggs?\b|\begg product\b/, {
     why: '✅ Egg — a near-perfect protein.',
     naturalLabel: 'How much',
-    natural: 'About 1 egg a day for a big dog (Hershey, 75 lb).',
+    natural: 'Whole eggs as a topper — start small, and ask your vet how much.',
     lookFor: 'Anywhere on the list is a plus.',
     facts: ['Complete protein, plus biotin, choline (the best source), vitamin D, B12, selenium and lutein.', 'Cook it, or feed the yolk raw — raw egg whites block biotin.', 'Neutral protein (TCVM) — suits most dogs.'],
     study: TCVM_STUDY,
@@ -888,7 +888,7 @@ const FOODS: [RegExp, Blueprint][] = [
   [/strawberr/, produce('Strawberries', 'Vitamin C and antioxidants.', 'Heavily sprayed: residue on 95% of USDA samples — organic is worth it.')],
   [/\bapples?\b(?! cider)/, produce('Apples', 'Fiber, vitamin C and quercetin (an antioxidant).', 'Heavily sprayed: residue on 94% of USDA samples — organic is worth it.', ['Remove the core and seeds.'])],
   [/\bpears?\b/, produce('Pears', 'Fiber and vitamin C.', 'Often sprayed: residue on 92% of USDA samples.')],
-  [/pumpkin(?! seed)/, produce('Pumpkin', 'Soluble fiber, beta-carotene, vitamin C, potassium, zinc and magnesium — great for digestion.', 'Canned pumpkin is low in residue (23% of USDA samples).', ['Helps both diarrhea and constipation.', 'About 1 tsp to 1 Tbsp per meal, by dog size. Plain — never pie filling.'])],
+  [/pumpkin(?! seed)/, produce('Pumpkin', 'Soluble fiber, beta-carotene, vitamin C, potassium, zinc and magnesium — great for digestion.', 'Canned pumpkin is low in residue (23% of USDA samples).', ['Helps both diarrhea and constipation.', 'Start small, and ask your vet how much. Plain — never pie filling.'])],
   [/sunflower seed/, {
     why: 'Sunflower seeds — vitamin E, but rich in omega-6.',
     naturalLabel: 'What it gives',
@@ -1067,7 +1067,7 @@ const BATCH3: [RegExp, Blueprint][] = [
   [/green tea/, {
     why: '✅ Green tea extract — a natural antioxidant.',
     lookFor: 'Position: N/A.',
-    facts: ['Holistic lipoma protocols use 50 mg per 10 lb a day as a concentrated extract — brewed tea is not the same.'],
+    facts: ['Holistic lipoma protocols use it as a concentrated extract — brewed tea is not the same.'],
     study: '📚 No dog trial read yet.',
   }],
   [/lactic acid/, NATURAL_PRESERVATIVE('Lactic acid', ['Used to adjust acidity and help preserve. Harmless at food levels.'])],
