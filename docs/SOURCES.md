@@ -187,3 +187,19 @@ studies on fat going rancid in opened kibble bags (*Ital J Anim Sci* 2021; *J An
 | **[Dr. Judy Morgan — "Glyphosate: What is it and Why should I care?"](https://drjudymorgan.com/blogs/blog/glyphosate-what-is-it-and-why-should-i-care)** | "For pets eating the same product day in and day out, chronic exposure to this chemical can have deleterious effects on kidney, liver, and reproductive function." Cornell tested 18 pet foods — glyphosate in all, "even those labeled as non-GMO"; "pet foods higher in grains topped the list". Recommends fresh, organic, non-GMO food. Names no specific grains. | Her own site, March 15 2019. Read 2026-11-29. Quoted in the app's pesticide notes. |
 | **[Zhao J et al. 2018, *Environmental Pollution* 243:1113](https://doi.org/10.1016/j.envpol.2018.08.100)** (PMID 30253302) | 18 commercial pet foods from 8 makers, glyphosate by ELISA: **every product positive**, 78–2,140 µg/kg dry weight (median 198). Correlated with **crude fiber**, not fat or protein. Median food ≈ 0.7–2.5% of the human ADI; the most contaminated ≈ 7–25%. Health relevance to pets not studied. *Abstract read (Europe PMC).* | Cornell University; funded by Cornell's Atkinson Center for a Sustainable Future. |
 | **[Dirksen K, Fieten H 2017, *Vet Clin North Am Small Anim Pract*](https://europepmc.org/article/MED/28063745)** (PMID 28063745) | **Review.** Copper-associated hepatitis: liver copper builds up → hepatitis → cirrhosis; diagnosis only by liver biopsy; d-penicillamine is the usual treatment; a **low-copper/high-zinc diet helps prevent (re)accumulation**; "In the Labrador retriever, **dietary copper intake contributes strongly** to the disease phenotype." *Abstract read 2026-11-30.* Used on the app's copper sulfate note. | Utrecht University, Faculty of Veterinary Medicine. |
+
+## Fish oil fact-check (read 2026-12-02, abstracts via Europe PMC unless noted)
+
+Full verdicts: docs/FISH_OIL_FACTCHECK.md.
+- **Mehler 2016** PMID 27269707: 78 dogs, 69 mg EPA+DHA/kg/day, 84 d, placebo oil. Veterinarian Recommended Solutions + OmegaQuant.
+- **Roush 2010** PMID 20043801 (38 dogs, 82% vs 38%) and 20043800 (127 dogs, 31× omega-3, 34× lower ratio). Kansas State.
+- **COAST 2023** guidelines, PMC10436090 (*full text read*): OA start/minimum 75–100 mg/kg/day EPA+DHA; NRC adult allowance 30 × BW^0.75; NRC OA 310 × BW^0.75; SUL 370 × BW^0.75.
+- **In Vivo 2021** systematic review PMID 33910819: 23 RCTs (20 dog, 3 cat). Univ. Trás-os-Montes. Full text paywalled.
+- **Wander 1997** PMID 9187636 (Oregon State): 31:1 / 5.4:1 / 1.4:1 in senior beagles; 1.4:1 lowered DTH, vitamin E −20%, more peroxidation.
+- **Kearns 1999** PMID 10507303 (Univ. Dayton, Labradors + Fox Terriers): 25:1 → 5:1 positive for immune response.
+- **Hall 2006** PMID 16920851: n-3 dose, independent of ratio, sets plasma n-3.
+- **Boudreaux 1997** PMID 9138234 (Auburn, 30 beagles): platelet changes not clinically significant.
+- **Colorado State 1999** PMID 10587259 (79 dogs with cancer, RCT): no altered platelet function, no significant bleeding.
+- **Dunbar 2010** PMID 19890671 (Texas A&M): flaxseed raised EPA/DPA, no DHA. **Lipids 2012** PMID 22252853: DHA only with fish oil at the same ratio.
+- **Hungary 2026** PMID 42944193: 22 commercial dog foods, n-6:n-3 mean 9.94, range 2.68–18.16.
+- **USDA FDC 175139** sardines canned in oil: per 92 g can ~903 mg EPA+DHA, ~1,362 mg total n-3. Fish oils per 1,000 mg: salmon 312, menhaden 218, sardine 208, cod liver 179, herring 105 mg EPA+DHA.

@@ -338,7 +338,7 @@ Mockups: https://claude.ai/code/artifact/2f6b7a08-f4b7-4003-8aa6-df49a5227627
 - [ ] **Pull ALL hard chews for 2 weeks** — knuckle bones, wiffle balls, latex balls. Wiffle balls are the best fit for bilateral LOWER gum bleeding (that's where a ball presses). Keep chicken feet and raw carrots.
 - [ ] **Brush the LOWER gum line specifically.** That's the spot a finger-and-gauze misses, and where the bleeding is.
 - [ ] **Restart manuka honey** on the lower gums — it already helped the front teeth, and it's helping now.
-- [ ] **HOLD the fish oil** until the gums are clear. Omega-3 lengthens bleeding time; sardines already put him at ~44 mg/kg. Don't add an antiplatelet effect during unexplained bleeding.
+- [ ] **HOLD the fish oil** until the gums are clear. Omega-3 lengthens bleeding time; sardines already put him at ~44 mg/kg. Don't add an antiplatelet effect during unexplained bleeding. ⚠️ 2026-12-02 fact-check: two dog studies (Auburn 1997, Colorado State 1999) found no clinically significant bleeding effect, so this caution was overstated. See docs/FISH_OIL_FACTCHECK.md.
 - [ ] **Then: beef switch** when the AllProvide chicken runs out. 4.8:1 → 1.12:1, AA 2.3 → 0.5, vit E 26 → 100. Keep sardines (beef has LESS absolute EPA/DHA) and the daily egg.
 - [ ] **Check the ceramic bowl** — chipped or crazed? Stated lead-free? (10-second check; pet bowls aren't regulated like human tableware.)
 - [ ] **Annual note each August:** how long on the ball field before he stops. Turns vague worry into a data point.
