@@ -5779,6 +5779,8 @@ const LIPOMA_RED_FLAGS = [
 
 const LIPOMA_PREVENT = [
   { icon: "🍲", t: "Get off dry kibble", b: "Move to fresh, raw or gently cooked. High-carbohydrate, highly processed food is the first thing to change." },
+  // Kyle, 2026-12-02 ("lipomas and how to help reduce them, like using lower omega ratios").
+  { icon: "🐟", t: "Lower the omega ratio", b: "Aim for 5:1 omega-6 to omega-3 or lower. Omega-6 feeds inflammation; sardines, fish and fish oil bring omega-3 up." },
   { icon: "🚫", t: "Cut the damp-building foods", b: "Pork, fatty meats (lamb and duck), green-lipped mussel, eggs, honey, spirulina, slippery elm, marshmallow root." },
   { icon: "🌿", t: "Add the drying foods", b: "Celery, alfalfa, chamomile, turmeric, parsley, pumpkin, ginger, kelp, seaweed — and baked sweet potato. Bake or roast it; boiling does the opposite." },
   { icon: "🌡️", t: "Never serve food cold", b: "Straight from the fridge damages digestive energy and builds dampness. Warm it slightly or leave it out to reach room temperature." },
@@ -5869,6 +5871,8 @@ function LipomaSection() {
         ))}
       </View>
 
+      {/* Remedies + herbs carry doses — off since 2026-12-02 (SHOW_LIPOMA_REMEDIES). */}
+      {SHOW_LIPOMA_REMEDIES && (<>
       {/* ── 3. REMEDIES ── */}
       <View style={{ backgroundColor: t.accents.detox.bg, borderRadius: 10, padding: 12, marginBottom: 10, borderWidth: 1, borderColor: t.accents.detox.fg }}>
         <Text style={{ color: t.accents.detox.fg, fontWeight: "700", fontSize: 13, marginBottom: 5 }}>3 · What holistic vets use to shrink them</Text>
@@ -5909,8 +5913,10 @@ function LipomaSection() {
           Introduce one herb at a time, three days apart, so you know what caused a reaction.
         </Text>
       </View>
+      </>)}
 
-      {/* Kyle's lipoma reference card. Added 2026-08-22. */}
+      {/* Kyle's lipoma reference card. Added 2026-08-22. Has a dosing box — off (SHOW_DOSE_INFOGRAPHICS). */}
+      {SHOW_DOSE_INFOGRAPHICS && (<>
       <Text style={{ color: t.textStrong, fontWeight: "800", fontSize: 13, marginTop: 12 }}>
         Save this
       </Text>
@@ -5920,6 +5926,7 @@ function LipomaSection() {
         resizeMode="contain"
         accessibilityLabel="Holistic guide to pet lipomas — what causes them, red flags that mean it isn't a lipoma, prevention, and herbal remedies"
       />
+      </>)}
 
       <Text style={{ color: t.textDim, fontSize: 11, lineHeight: 17, marginTop: 10 }}>
         ⚠️ Educational only, not veterinary advice. Any new lump — or any old lump that changes —
@@ -6595,6 +6602,26 @@ export const LEARN_TOPICS = [
   "Missing nutrients", "Leaky gut", "Mushrooms", "Omega-3", "Probiotics", "Recalls & facts", "TCVM", "Yeast",
 ] as const;
 
+// Kyle, 2026-12-02: "I want pretty much the whole Learn section hidden for now but don't delete it…
+// keep only the stuff that I know": joints, leaky gut, probiotics/prebiotics/enzymes, fish oil and
+// omegas, and anything about the bag and ratios. Hidden topics keep every line of their code and
+// content; take a topic out of this set to bring it back. AccordionSection also checks this set, so a
+// hidden topic can't be reached from search, the popular cards or a link.
+const HIDDEN_LEARN_TOPICS = new Set<string>([
+  "Bloat", "Deficiency signs", "Heart", "Home-cooked bowl", "Larynx & GOLPP", "Life stages",
+  "Lifespan", "Lymphoma", "Missing nutrients", "Mushrooms", "Yeast",
+]);
+const VISIBLE_LEARN_TOPICS = LEARN_TOPICS.filter((topic) => !HIDDEN_LEARN_TOPICS.has(topic));
+// Same day, same reason: the 🧮 omega calculator works out mg ranges from a dog's weight. Off for now.
+const SHOW_OMEGA_CALCULATOR = false;
+// Infographics with dose boxes printed on them (omega guide: mg per lb + "stop 7–14 days before
+// surgery"; TCVM bowl: CoQ10 for seniors; lipoma guide: 20 lb dosing box). Hidden with the doses;
+// the images stay in assets/images.
+const SHOW_DOSE_INFOGRAPHICS = false;
+// Lipomas stays on Learn (Kyle, 2026-12-02: "lipomas and how to help reduce them… simple helpful
+// stuff"), but the remedy and herb blocks, which carry doses, are off for now.
+const SHOW_LIPOMA_REMEDIES = false;
+
 // ── LEARN TAB: SEARCH + MOST POPULAR (Kyle, 2026-11-17) ─────────────────────
 // "Too much going on." Learn now opens on a search bar and six popular topics;
 // the full A–Z sits behind "All topics" (nothing removed). Typing filters topics
@@ -6633,7 +6660,7 @@ function matchTopics(query: string): string[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
   const words = q.split(/\s+/).filter((w) => w.length >= 3);
-  return LEARN_TOPICS.filter((topic) => {
+  return VISIBLE_LEARN_TOPICS.filter((topic) => {
     const hay = `${topic.toLowerCase()} ${TOPIC_KEYWORDS[topic] ?? ""}`;
     return hay.includes(q) || words.some((w) => hay.includes(w));
   });
@@ -6646,6 +6673,9 @@ const POPULAR_TOPICS: { label: string; topic?: string; search?: string }[] = [
   { label: "🦴 Joints", topic: "Joints" },
   { label: "❤️ Heart", topic: "Heart" },
   { label: "🧬 Lipomas", topic: "Lipomas" },
+  // 2026-12-02: Yeast and Heart are hidden (HIDDEN_LEARN_TOPICS), so these two fill their places.
+  { label: "🧱 Leaky gut", topic: "Leaky gut" },
+  { label: "🏭 Reading the bag", topic: "Kibble" },
 ];
 
 // ── THE KIBBLE GUIDE (added 2026-08-21) ──────────────────────────────────────
@@ -8365,6 +8395,7 @@ function AccordionSection({
   const doorOpen = !door || activeDoor === door || (activeDoor === SCAN_DOOR && door !== "learn");
   if (!doorOpen) return null;
   if (topic && activeTopic !== topic) return null;
+  if (topic && HIDDEN_LEARN_TOPICS.has(topic)) return null; // Kyle 2026-12-02: hidden for now, not deleted
   const toggle = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     if (!open) logEvent("section_open", title);
@@ -12694,7 +12725,7 @@ export default function App() {
                       <>
                         <Text style={{ color: t.textMuted, fontSize: 11, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.6, marginTop: 16, marginBottom: 8 }}>⭐ Most popular</Text>
                         <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 }}>
-                          {POPULAR_TOPICS.map((p) => (
+                          {POPULAR_TOPICS.filter((p) => !p.topic || !HIDDEN_LEARN_TOPICS.has(p.topic)).map((p) => (
                             <TouchableOpacity
                               key={p.label}
                               activeOpacity={0.75}
@@ -12723,7 +12754,7 @@ export default function App() {
                         </TouchableOpacity>
                         {showAllTopics && (
                           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 8 }}>
-                  {LEARN_TOPICS.map((topic) => {
+                  {VISIBLE_LEARN_TOPICS.map((topic) => {
                     const on = openTopic === topic;
                     return (
                       <TouchableOpacity
@@ -15142,6 +15173,8 @@ export default function App() {
                   </View>
                 ))}
 
+                {/* Has a dosing box — off (SHOW_DOSE_INFOGRAPHICS). */}
+                {SHOW_DOSE_INFOGRAPHICS && (<>
                 <Text style={{ color: t.textStrong, fontWeight: "800", fontSize: 13, marginTop: 16 }}>
                   Save this
                 </Text>
@@ -15156,12 +15189,15 @@ export default function App() {
                   resizeMode="contain"
                   accessibilityLabel="The Canine Omega Guide — why omegas matter, the bioavailability spectrum of plant versus marine sources, fish oil versus krill and algal alternatives, therapeutic dosing guidelines, and the safety first protocol"
                 />
+                </>)}
                 </ReadMore>
               </AccordionSection>
 
               {/* Omega calculator — the arithmetic this app kept doing by hand.
                   Labels rarely give EPA/DHA, so the marine-share slider makes the
-                  guess explicit instead of hiding it. */}
+                  guess explicit instead of hiding it.
+                  Off since 2026-12-02 (SHOW_OMEGA_CALCULATOR) — Kyle: hide the dose tools for now. */}
+              {SHOW_OMEGA_CALCULATOR && (
               <AccordionSection
                 title="🧮 Omega-3 calculator"
                   topic="Omega-3"
@@ -15332,6 +15368,7 @@ export default function App() {
                   );
                 })()}
               </AccordionSection>
+              )}
 
               {/* AAFCO reference table. Transcribed from the source document. */}
               <AccordionSection
@@ -18669,6 +18706,8 @@ export default function App() {
                     ))}
                   </View>
 
+                  {/* Has a CoQ10 dose for seniors — off (SHOW_DOSE_INFOGRAPHICS). */}
+                  {SHOW_DOSE_INFOGRAPHICS && (<>
                   <Text style={{ color: t.textStrong, fontWeight: "800", fontSize: 13, marginTop: 16 }}>
                     Save this
                   </Text>
@@ -18678,6 +18717,7 @@ export default function App() {
                     resizeMode="contain"
                     accessibilityLabel="The energetic bowl — a guide to TCVM food therapy: identifying a hot or cold pet, the five element personalities, the four pillars, cooling warming and neutral food lists, and the eye as a window to the organs"
                   />
+                  </>)}
                 </AccordionSection>
               )}
 
