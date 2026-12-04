@@ -4,6 +4,12 @@
 
 **PawGrade** is an iOS app (React Native / Expo) that scans dog food barcodes or ingredient labels and scores them 0–100 based on ingredient quality, processing method, and nutritional value. Built by Kyle Cabral.
 
+> **⚠️ RENAMED 2026-12-04 (Kyle): users now see "Common Sense Dog"** ("CS Dog" under the home-screen
+> icon; App Store name "Common Sense Dog: Food Scanner", pending Kyle's trademark check and next
+> submission). Any NEW user-facing text says Common Sense Dog. The repo, docs, code names, storage
+> keys, Expo slug (`pawgrade`) and bundle ID (`com.kyle.petscan`) keep the old names on purpose:
+> changing them would break builds and existing installs.
+
 **commonsensedog.com** is the companion website with an AI chat assistant (Next.js + Claude API) that answers dog nutrition questions using a Pinecone knowledge base.
 
 ---
