@@ -64,7 +64,7 @@ import {
 // The two clauses doing the real work are "does not diagnose, treat, cure or
 // prevent" and "does not create a veterinarian-client-patient relationship".
 // Don't trim those.
-const DISCLAIMER = `PawGrade is for informational and educational purposes only. It does not diagnose, treat, cure or prevent any disease or condition, and it is not veterinary advice. Nothing here creates a veterinarian-client-patient relationship. Scores and ingredient assessments reflect general pet nutrition research; all opinions are clearly labelled as assessments. Ingredient concerns cited are based on published research from organisations including the ASPCA, WHO, NIH and FDA, and peer-reviewed veterinary nutrition literature. We are not affiliated with any pet food brand. Always consult a licensed veterinarian before changing your pet's diet or starting any supplement, and seek immediate veterinary care in an emergency. Grades and nutrient checks for homemade food are education only: PawGrade reads ingredients, not amounts, and does not check any diet against AAFCO nutrient profiles or NRC requirements. Have any homemade diet formulated or reviewed by a board-certified veterinary nutritionist or your veterinarian.`;
+const DISCLAIMER = `Common Sense Dog is for informational and educational purposes only. It does not diagnose, treat, cure or prevent any disease or condition, and it is not veterinary advice. Nothing here creates a veterinarian-client-patient relationship. Scores and ingredient assessments reflect general pet nutrition research; all opinions are clearly labelled as assessments. Ingredient concerns cited are based on published research from organisations including the ASPCA, WHO, NIH and FDA, and peer-reviewed veterinary nutrition literature. We are not affiliated with any pet food brand. Always consult a licensed veterinarian before changing your pet's diet or starting any supplement, and seek immediate veterinary care in an emergency. Grades and nutrient checks for homemade food are education only: Common Sense Dog reads ingredients, not amounts, and does not check any diet against AAFCO nutrient profiles or NRC requirements. Have any homemade diet formulated or reviewed by a board-certified veterinary nutritionist or your veterinarian.`;
 
 const SHEET_ID = "1rllpgcetN7MeeOizW91f1VyvJYDLH4IlHmfPI27yRKY";
 
@@ -7043,7 +7043,7 @@ function KibbleGuideSection() {
       {tab === "list" && (
         <>
           <Text style={styles.guideHint}>
-            Every ingredient PawGrade flags, and why — {HARMFUL_INGREDIENTS.length} of
+            Every ingredient Common Sense Dog flags, and why — {HARMFUL_INGREDIENTS.length} of
             them. This is the same list the scanner scores against, so nothing
             here is different from what a scan would tell you.
           </Text>
@@ -9094,7 +9094,7 @@ export default function App() {
         <View style={styles.disclaimerIconWrap}>
           <Text style={styles.disclaimerIcon}>🐾</Text>
         </View>
-        <Text style={styles.disclaimerAppName}>PawGrade</Text>
+        <Text style={styles.disclaimerAppName}>Common Sense Dog</Text>
         <Text style={styles.disclaimerTagline}>
           AI-Powered Dog Food Analyzer
         </Text>
@@ -11774,7 +11774,7 @@ export default function App() {
           <View style={{ width: '100%', paddingHorizontal: 20, marginBottom: 6 }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.scanEyebrow}>🐾 PawGrade</Text>
+                <Text style={styles.scanEyebrow}>🐾 Common Sense Dog</Text>
                 <Text style={[styles.title, { marginBottom: 0 }]}>
                   {scanMode === "manual" ? "Find or type a food" : "Scan a food"}
                 </Text>
@@ -12270,8 +12270,8 @@ export default function App() {
               <View style={[styles.cameraWrapper, { alignItems: "center", justifyContent: "center", padding: 20 }]}>
                 <Text style={[styles.message, { marginBottom: 14 }]}>
                   {permission.canAskAgain
-                    ? "PawGrade needs your camera to scan barcodes and ingredient labels."
-                    : "Camera access is turned off for PawGrade. Turn it on in Settings to scan — or type ingredients in by hand."}
+                    ? "Common Sense Dog needs your camera to scan barcodes and ingredient labels."
+                    : "Camera access is turned off for Common Sense Dog. Turn it on in Settings to scan — or type ingredients in by hand."}
                 </Text>
                 <TouchableOpacity
                   style={styles.button}
@@ -12767,7 +12767,7 @@ export default function App() {
                           onPress={() => askAboutSection(learnQuery.trim())}
                           style={{ marginTop: 12, backgroundColor: t.good, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14 }}
                         >
-                          <Text style={{ color: t.onAccent, fontSize: 13.5, fontWeight: "800" }}>✨ Ask PawGrade AI: “{learnQuery.trim()}”</Text>
+                          <Text style={{ color: t.onAccent, fontSize: 13.5, fontWeight: "800" }}>✨ Ask CS Dog AI: “{learnQuery.trim()}”</Text>
                           <Text style={{ color: t.onAccent, fontSize: 11.5, marginTop: 2, opacity: 0.85 }}>A deeper answer from our knowledge base</Text>
                         </TouchableOpacity>
                       </View>
@@ -13694,7 +13694,7 @@ export default function App() {
                   <Text style={{ color: t.text, fontSize: 14, lineHeight: 22 }}>
                     💚 I fed my dog kibble for 6 years because I couldn't afford anything better — and he was okay. So please don't feel bad if this is what you can afford right now. They still love you exactly the same.{"\n\n"}The goal isn't perfection, it's just small improvements over time. Even adding a whole food topper, a raw egg, or a little fish a few times a week goes a long way. I'm just trying to help as much as I can. 🐾
                   </Text>
-                  <Text style={{ color: t.textDim, fontSize: 12, marginTop: 12, fontWeight: "600" }}>— Kyle, PawGrade founder</Text>
+                  <Text style={{ color: t.textDim, fontSize: 12, marginTop: 12, fontWeight: "600" }}>— Kyle, founder of Common Sense Dog</Text>
                 </View>
               )}
 
@@ -13924,7 +13924,7 @@ export default function App() {
                         onPress={() => { askAboutSection(foodQuery.trim()); setFoodQuery(""); }}
                         style={{ marginTop: 10, backgroundColor: t.good, borderRadius: 12, paddingVertical: 11, paddingHorizontal: 14 }}
                       >
-                        <Text style={{ color: t.onAccent, fontSize: 13.5, fontWeight: "800" }}>✨ Ask PawGrade AI: “{foodQuery.trim()}”</Text>
+                        <Text style={{ color: t.onAccent, fontSize: 13.5, fontWeight: "800" }}>✨ Ask CS Dog AI: “{foodQuery.trim()}”</Text>
                       </TouchableOpacity>
                     </View>
                   ) : (
@@ -15446,7 +15446,7 @@ export default function App() {
                   </Text>
                   <Text style={{ color: t.textMuted, fontSize: 12, marginTop: 5, lineHeight: 17 }}>
                     Meeting AAFCO means the food isn&apos;t missing anything. It doesn&apos;t mean the
-                    ingredients are good quality — that&apos;s what PawGrade grades.
+                    ingredients are good quality — that&apos;s what Common Sense Dog grades.
                   </Text>
                   <TouchableOpacity
                     onPress={() => Linking.openURL("https://www.aafco.org")}
@@ -18925,7 +18925,7 @@ export default function App() {
 
                 {guide && (
                   <View style={styles.detailSection}>
-                    <Text style={styles.detailSectionTitle}>PawGrade breakdown</Text>
+                    <Text style={styles.detailSectionTitle}>Common Sense Dog breakdown</Text>
                     <Text style={[styles.detailSectionBody, { fontWeight: "700", color: t.textStrong }]}>
                       {guide.why}
                     </Text>
@@ -19086,7 +19086,7 @@ export default function App() {
             <View style={{ alignItems: 'center', marginTop: 60 }}>
               <Text style={{ color: t.good, fontSize: 22, fontWeight: '800', marginBottom: 12 }}>Thanks! 🐾</Text>
               <Text style={{ color: t.textMuted, textAlign: 'center', fontSize: 15, lineHeight: 22 }}>
-                Your feedback helps make PawGrade better for every dog parent.
+                Your feedback helps make Common Sense Dog better for every dog parent.
               </Text>
             </View>
           ) : (

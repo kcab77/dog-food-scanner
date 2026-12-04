@@ -14,7 +14,7 @@
  */
 export const AMAZON_TAG = 'commonsen0dd5-20';
 
-export const AMAZON_DISCLOSURE = 'As an Amazon Associate, PawGrade earns from qualifying purchases.';
+export const AMAZON_DISCLOSURE = 'As an Amazon Associate, Common Sense Dog earns from qualifying purchases.';
 
 /** Names that aren't a real product (typed-in bowls, placeholders) — no buy link for these. */
 export function isRealProductName(name: string | null | undefined): boolean {

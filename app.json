@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "PawGrade",
+    "name": "Common Sense Dog",
     "slug": "pawgrade",
     "version": "1.9.4",
     "orientation": "portrait",
@@ -14,7 +14,8 @@
       "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSCameraUsageDescription": "PawGrade uses your camera to scan pet food barcodes and ingredient labels. Point your camera at a barcode to instantly look up a product, or at an ingredient list to receive an AI-powered safety analysis of every ingredient."
+        "CFBundleDisplayName": "CS Dog",
+        "NSCameraUsageDescription": "Common Sense Dog uses your camera to scan pet food barcodes and ingredient labels. Point your camera at a barcode to instantly look up a product, or at an ingredient list to receive an AI-powered safety analysis of every ingredient."
       }
     },
     "android": {

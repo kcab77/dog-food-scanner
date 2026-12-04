@@ -4,12 +4,12 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 export default function AboutScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>About PawGrade</Text>
+      <Text style={styles.title}>About Common Sense Dog</Text>
 
       <View style={styles.card}>
-        <Text style={styles.sectionTitle}>What PawGrade Does</Text>
+        <Text style={styles.sectionTitle}>What Common Sense Dog Does</Text>
         <Text style={styles.body}>
-          PawGrade helps pet owners make informed decisions about what they feed their dogs. Scan a
+          Common Sense Dog helps pet owners make informed decisions about what they feed their dogs. Scan a
           barcode or photograph an ingredient label to get an instant safety analysis powered by AI
           and peer-reviewed veterinary research.
         </Text>
@@ -27,7 +27,7 @@ export default function AboutScreen() {
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>Disclaimer</Text>
         <Text style={styles.body}>
-          PawGrade is for informational and educational purposes only. Scores are not veterinary
+          Common Sense Dog is for informational and educational purposes only. Scores are not veterinary
           advice. Always consult your veterinarian before changing your pet's diet. We are not
           affiliated with any pet food manufacturer.
         </Text>

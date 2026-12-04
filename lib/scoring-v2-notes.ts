@@ -157,7 +157,7 @@ const RULES: [RegExp, Blueprint][] = [
     natural: "More meat, fewer starches — fresh, raw and freeze-dried foods are naturally low in carbs.",
     lookFor: "From the label's numbers (dry matter): 20% or less is ideal, over 30% is high, over 40% is the limit.",
     facts: ['Most dogs do best at 20% or less (dry matter).', 'Working dogs can use up to about 40%.'],
-    study: "📚 No trial — PawGrade's carb limits, from the label's numbers.",
+    study: "📚 No trial — Common Sense Dog's carb limits, from the label's numbers.",
   }],
   [/^Corn:/, {
     why: 'Dr. Judy lists corn as harmful.',
@@ -199,7 +199,7 @@ const RULES: [RegExp, Blueprint][] = [
     why: 'The cheapest, least-absorbed mineral form.',
     lookFor: "Position: minerals sit after salt, so the hit counts half. Chelated (\"proteinate\") ✅ · sulfate is OK · oxide ❌.",
     facts: ['Dogs absorb very little of it.', "AAFCO won't count copper oxide toward a food's copper."],
-    study: '📚 AAFCO feed rules + PawGrade\'s mineral guide (chelate > sulfate > oxide).',
+    study: '📚 AAFCO feed rules + Common Sense Dog\'s mineral guide (chelate > sulfate > oxide).',
   }],
   [/^BHA \(preservative\)/, {
     why: 'An artificial preservative linked to cancer.',
@@ -239,7 +239,7 @@ const RULES: [RegExp, Blueprint][] = [
     natural: "Gently cooked, freeze-dried or raw — or add fresh food (an egg, sardines) to the kibble.",
     lookFor: "Position: N/A — set by how the food is made.",
     facts: ['Best kibble: 70 · freeze-dried: 97 · raw: 100.', 'High heat destroys enzymes and many vitamins.'],
-    study: '📚 No long-term dog trial comparing kibble with fresh food — PawGrade\'s cooking ladder.',
+    study: '📚 No long-term dog trial comparing kibble with fresh food — Common Sense Dog\'s cooking ladder.',
   }],
 ];
 
@@ -577,7 +577,7 @@ const GUIDE: [RegExp, Blueprint][] = [
     why: '✅ A chelated mineral — the best-absorbed form.',
     lookFor: 'Position: N/A. "Proteinate", "amino acid complex" or "chelate" ✅ · sulfate is OK · oxide ❌.',
     facts: ['Bound to protein, so it absorbs like food.', 'Chelated beats sulfate, and sulfate beats oxide.', 'It earns points in the score.'],
-    study: "📚 No dog trial comparing forms yet — PawGrade's mineral guide.",
+    study: "📚 No dog trial comparing forms yet — Common Sense Dog's mineral guide.",
   }],
   [/retinyl|vitamin a\b|vitamin a supplement|vitamin a acetate/, {
     why: 'Vitamin A — a normal, safe added vitamin.',

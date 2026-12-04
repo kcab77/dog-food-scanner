@@ -291,7 +291,7 @@ const PROCESSING_PTS: Record<string, [number, string]> = {
  * "Processing Methods" (ranking + enzyme/temperature table). `points` mirrors
  * PROCESSING_PTS so the chart and the score always agree. */
 export const PROCESSING_LADDER: { method: string; icon: string; heat: string; enzymes: string; points: number; ceiling: number; note: string }[] = [
-  { method: 'Homemade', icon: '🏠', heat: 'Your choice', enzymes: 'Depends', points: 15, ceiling: 100, note: 'Full control and the freshest food — but only complete if a vet nutritionist formulates it. PawGrade does not check homemade diets against AAFCO.' },
+  { method: 'Homemade', icon: '🏠', heat: 'Your choice', enzymes: 'Depends', points: 15, ceiling: 100, note: 'Full control and the freshest food — but only complete if a vet nutritionist formulates it. Common Sense Dog does not check homemade diets against AAFCO.' },
   { method: 'Raw', icon: '🥩', heat: 'None', enzymes: '~95%', points: 15, ceiling: 100, note: 'Closest to what dogs evolved on. Highest nutrient retention.' },
   { method: 'Freeze-Dried', icon: '🧊', heat: 'Very low', enzymes: '~95%', points: 14, ceiling: 97, note: 'Raw with the water removed. Nearly as good as raw, and shelf-stable.' },
   { method: 'Gently Cooked', icon: '🍲', heat: 'Low–medium', enzymes: 'Partial', points: 12, ceiling: 95, note: 'Some enzymes lost, but whole-food ingredients stay intact.' },
@@ -353,13 +353,13 @@ export const EXAMPLE_FOODS: { title: string; processing: string; why: string; in
  * is not guidance or in compliance with AAFCO… I don't want to get in trouble").
  * Draft wording — Kyle should have it reviewed by a lawyer before relying on it. */
 export const HOMEMADE_DISCLAIMER =
-  "PawGrade's grades, nutrient checks and suggestions for homemade or home-prepared food are general " +
+  "Common Sense Dog's grades, nutrient checks and suggestions for homemade or home-prepared food are general " +
   "education only. They are not a recipe, not a feeding plan and not veterinary advice, and they do not " +
-  "mean a diet is complete and balanced or meets AAFCO nutrient profiles or NRC requirements. PawGrade " +
+  "mean a diet is complete and balanced or meets AAFCO nutrient profiles or NRC requirements. Common Sense Dog " +
   "only reads the ingredients you list — not amounts — so it cannot tell whether a homemade diet has " +
   "enough of any nutrient. Home-prepared diets often fall short on essential nutrients such as calcium, " +
   "zinc, vitamin D and vitamin E. Before feeding a homemade diet long-term, have the recipe formulated or " +
-  "reviewed by a board-certified veterinary nutritionist or your veterinarian. PawGrade is not affiliated " +
+  "reviewed by a board-certified veterinary nutritionist or your veterinarian. Common Sense Dog is not affiliated " +
   "with AAFCO or any veterinary organisation.";
 
 /** Carb sources, least → most pesticide exposure (USDA NASS Agricultural Chemical Use —

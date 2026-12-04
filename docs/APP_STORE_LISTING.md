@@ -1,4 +1,65 @@
-# 🍎 App Store Listing — PawGrade
+# 🍎 App Store Listing — Common Sense Dog (was PawGrade)
+
+## ✨ v2 — Common Sense Dog (draft 2026-12-04, waiting for Kyle's OK)
+
+Written from the competitor scan (docs/COMPETITORS.md): every rival hides behind a generic "Paw" name,
+charges $30–60 a year, and claims "no brand money". None of them name a holistic approach, TCVM or
+value for money. This version leads with those. Lengths checked in code.
+
+| Field | Limit | Value | Used |
+|---|---|---|---|
+| **App name** | 30 | `Common Sense Dog: Food Scanner` | 30 |
+| **Subtitle** | 30 | `Holistic ratings, best value` | 28 |
+| **Keywords** | 100 | see below | 97 |
+
+```
+kibble,raw,freezedried,ingredients,label,tcvm,nutrition,puppy,allergy,treats,toxic,checker,budget
+```
+
+(Dropped from v1: `grainfree`, `vet`, `rating`, `additives`. Add `grainfree` back if a keyword is freed up.)
+
+**Description (paste-ready):**
+
+```
+I was completely overwhelmed when I first got Hershey.
+
+Every decision felt high-stakes — food, vaccines, preventatives, supplements. I didn't know anything. So I did what everyone does: I trusted my vet, bought what they recommended, and assumed the system was looking out for my dog.
+
+That was 7 years ago. I've been learning ever since. Hershey is now slimmer and healthier than he's ever been, and almost everything I learned came down to what was in his bowl.
+
+Common Sense Dog doesn't tell you what to do. It shows you what's in the food and what the research says. You decide.
+
+Point your camera at any bag:
+
+• A 0–100 score built on holistic nutrition and published research, never on brand partnerships
+• 60+ flagged ingredients — BHA, BHT, menadione, artificial dyes and more — with the reason for each
+• How the food was made: freeze-dried and raw score above kibble, because the nutrition really is different
+• The mineral block decoded: chelate beats sulfate beats oxide
+• TCVM food energetics: see whether a food is warming, neutral or cooling
+• The free 1-minute "hot dog or cold dog?" quiz, so every scan tells you if a food suits YOUR dog
+• Value for money: add the price and bag size to see what you're paying for the quality
+• Smart Scan: no barcode needed, just point at any part of the bag
+
+Scanning is free.
+
+I built this for Hershey, and for every dog owner who felt as lost as I did and just wants to do right by their dog.
+
+Scoring is never influenced by partnerships. Some product links are affiliate links; they don't affect any score.
+
+For informational and educational purposes only. Not veterinary advice.
+```
+
+**Kept from Kyle's August rewrite:** the Hershey opener, "almost half of dogs over ten" is not used here
+(no cancer stat at all), "free to download/scan" instead of "no subscription", the affiliate disclosure.
+**New:** TCVM, the quiz, value for money, the "slimmer than ever" line (Kyle's own words, Dec 2).
+**Deliberately NOT in the listing:** the holistic vets' names. Naming Dr. Judy or Dr. Becker in marketing
+can read as an endorsement they never gave. Inside the app, citing them is attribution and fine.
+**Check before submitting:** the value-for-money line matches what the build actually shows, and the
+name passed Kyle's own trademark check (docs/week-of-2026-12-01/CHECKLIST.md).
+
+---
+
+## v1 — PawGrade (2026-08-27, kept for reference)
 
 **The canonical copy for App Store Connect.** When Kyle asks for "the description" or
 "the app store stuff", it's this file. Update it here first, then paste into App Store Connect —
