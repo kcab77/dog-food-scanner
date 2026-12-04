@@ -32,6 +32,9 @@ import { scoreFoodV2, valueFor, detectProcessing, type V2Result, type V2Category
 import { AMAZON_DISCLOSURE, AMAZON_BETTER_OPTIONS_URL, amazonSearchUrl, isRealProductName } from "../lib/affiliate";
 import { loadMyFoods, rememberFood, forgetFood, clearMyFoods, whenScanned, type MyFood } from "../lib/myFoods";
 import { guideFor } from "../lib/scoring-v2-notes";
+import TcvmQuiz from "../components/TcvmQuiz";
+import { getDogTemp, matchLine, type DogTemp } from "../lib/tcvmDog";
+import { countScanAndMaybeAskForReview } from "../lib/reviewPrompt";
 import {
     askNutritionCoach,
     lookupIngredientDetail,
@@ -7321,29 +7324,69 @@ function V2WarningsCard({ warnings }: { warnings: V2Result["warnings"] }) {
   );
 }
 
+// TCVM on every scan (Kyle, 2026-12-04: "use a TCVM twist throughout my app"). The proteins'
+// warming/neutral/cooling tags now show without a tap, colour-coded, and — once the owner has
+// taken the hot dog / cold dog quiz (components/TcvmQuiz.tsx) — one line says whether this food
+// suits their dog. No score changes: energetics are shown, not scored.
 function V2EnergeticsChip({ e }: { e: V2Result["energetics"] }) {
   const [open, setOpen] = useState(false);
+  const [dogTemp, setDogTempState] = useState<DogTemp | null>(null);
+  const [quizOpen, setQuizOpen] = useState(false);
+  useEffect(() => { getDogTemp().then(setDogTempState); }, []);
   if (e.overall === "Unknown") return null;
   const icon = (temp: string) => (temp === "Warming" ? "🔥" : temp === "Cooling" ? "❄️" : "⚖️");
+  const tempColor = (temp: string) => (temp === "Warming" ? t.moderateDeep : temp === "Cooling" ? t.info : t.textMuted);
+  const match = dogTemp ? matchLine(dogTemp, e.overall) : null;
   return (
-    <TouchableOpacity
-      activeOpacity={0.75}
-      onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setOpen((o) => !o); }}
-      style={{ marginTop: 6 }}
-      accessibilityLabel={`${e.overall} food in TCVM. Tap to learn more.`}
-    >
-      <Text style={{ color: t.textStrong, fontSize: 12.5, fontWeight: "800" }}>
-        {e.icon} {e.overall} food <Text style={{ color: t.textMuted, fontWeight: "600" }}>{open ? "⌄" : "· learn more ›"}</Text>
-      </Text>
-      {open && (
-        <View style={{ marginTop: 4 }}>
-          <Text style={{ color: t.text, fontSize: 12, lineHeight: 17 }}>
-            {e.proteins.map((p) => `${p.name} ${icon(p.temp)}`).join("  ·  ")}
-          </Text>
-          <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 17, marginTop: 4 }}>{e.learnMore}</Text>
+    <View style={{ marginTop: 6 }}>
+      <TouchableOpacity
+        activeOpacity={0.75}
+        onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setOpen((o) => !o); }}
+        accessibilityLabel={`${e.overall} food in TCVM. Tap to learn more.`}
+      >
+        <Text style={{ color: t.textStrong, fontSize: 12.5, fontWeight: "800" }}>
+          {e.icon} {e.overall} food <Text style={{ color: t.textMuted, fontWeight: "600" }}>{open ? "⌄" : "· learn more ›"}</Text>
+        </Text>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 5 }}>
+          {e.proteins.map((p) => (
+            <View key={p.name} style={{ borderWidth: 1, borderColor: tempColor(p.temp), borderRadius: 999, paddingVertical: 2, paddingHorizontal: 8 }}>
+              <Text style={{ color: tempColor(p.temp), fontSize: 11.5, fontWeight: "700" }}>{icon(p.temp)} {p.name} · {p.temp.toLowerCase()}</Text>
+            </View>
+          ))}
         </View>
+        {open && (
+          <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 17, marginTop: 6 }}>{e.learnMore}</Text>
+        )}
+      </TouchableOpacity>
+      {match ? (
+        <TouchableOpacity onPress={() => setQuizOpen(true)} activeOpacity={0.75} style={{ marginTop: 6 }} accessibilityLabel="Retake the hot dog or cold dog quiz">
+          <Text style={{ color: t.text, fontSize: 12.5, lineHeight: 18 }}>{match}</Text>
+        </TouchableOpacity>
+      ) : (
+        <TouchableOpacity onPress={() => setQuizOpen(true)} activeOpacity={0.75} style={{ marginTop: 6 }} accessibilityRole="button">
+          <Text style={{ color: t.good, fontSize: 12.5, fontWeight: "800" }}>Is your dog hot or cold? Take the 1-minute quiz ›</Text>
+        </TouchableOpacity>
       )}
-    </TouchableOpacity>
+      <TcvmQuiz visible={quizOpen} onClose={() => setQuizOpen(false)} onDone={setDogTempState} />
+    </View>
+  );
+}
+
+// The same quiz from the Learn tab's TCVM topic.
+function TcvmQuizButton() {
+  const [quizOpen, setQuizOpen] = useState(false);
+  return (
+    <>
+      <TouchableOpacity
+        onPress={() => setQuizOpen(true)}
+        activeOpacity={0.8}
+        accessibilityRole="button"
+        style={{ backgroundColor: t.good, borderRadius: 12, paddingVertical: 13, paddingHorizontal: 14, marginBottom: 12 }}
+      >
+        <Text style={{ color: t.onAccent, fontSize: 15, fontWeight: "800" }}>🔥❄️ Is your dog hot or cold? Take the free 1-minute quiz</Text>
+      </TouchableOpacity>
+      <TcvmQuiz visible={quizOpen} onClose={() => setQuizOpen(false)} />
+    </>
   );
 }
 
@@ -10825,6 +10868,8 @@ export default function App() {
     setScoreBreakdown(breakdown);
     if (!isDemo && !isRescore) logScan({ productName: name, score: total, processingMethod: v2?.processing ?? processingResult.method, ingredientCount: ingredientList.length, scanMethod: scanMode, ingredients: ingredientList, flaggedIngredients: foundHarmful.map((f) => f.name) }).catch(() => {});
     if (!isDemo && !isRescore) logEvent("scan_scored", scanMode);
+    // "Rate PawGrade" after the 3rd real scan (Kyle, 2026-12-04). Apple decides if it shows.
+    if (!isDemo && !isRescore) countScanAndMaybeAskForReview().then((asked) => { if (asked) logEvent("review_prompt", "after_3_scans"); });
     // "My foods": remember it on this phone (a re-score just moves it to the top).
     if (!isDemo) {
       const usedGA = knownNutrition !== undefined ? knownNutrition : nutritionalProfile;
@@ -18578,6 +18623,8 @@ export default function App() {
                     )
                   }
                 >
+                  {/* Hot dog / cold dog quiz (Kyle, 2026-12-04). */}
+                  <TcvmQuizButton />
                   <Text style={{ color: t.text, fontSize: 12.5, lineHeight: 18.5 }}>
                     TCVM works energetically rather than mechanistically. Instead of suppressing a
                     symptom, it looks for the underlying imbalance and restores harmony so the body
