@@ -8819,6 +8819,14 @@ export default function App() {
   // "Good for the money?" — the price + bag size the owner sees (2026-11-27).
   const [valuePrice, setValuePrice] = useState("");
   const [valueLbs, setValueLbs] = useState("");
+  // Cost per day (Kyle, 2026-12-04). The OWNER says how long a bag lasts; we never say how much to feed.
+  const [valueDays, setValueDays] = useState("");
+  // What a value check logs to app_events.detail (max 200 chars): price|lbs|days|score|processing|product.
+  // These rows start the price data for "better for the same money" picks (Kyle, 2026-12-04).
+  const valueLogDetail = () =>
+    [valuePrice, valueLbs, valueDays, score ?? "", scoreV2?.processing ?? "", productName ?? ""]
+      .map((x) => String(x).replace(/\|/g, "/").trim())
+      .join("|");
   const [rawIngredientsText, setRawIngredientsText] = useState("");
   const [vitaminScore, setVitaminScore] = useState<{
     count: number;
@@ -10070,7 +10078,7 @@ export default function App() {
     setScore(null);
     setScoreV2(null);
     setValuePrice("");
-    setValueLbs("");
+    setValueLbs(""); setValueDays("");
     setProductName("");
     setDbAvoidFlags([]);
     setDbPoorFormFlags([]);
@@ -10382,7 +10390,7 @@ export default function App() {
     setScore(null);
     setScoreV2(null);
     setValuePrice("");
-    setValueLbs("");
+    setValueLbs(""); setValueDays("");
     setDbAvoidFlags([]);
     setDbPoorFormFlags([]);
     setDbCombinationWarnings([]);
@@ -10445,7 +10453,7 @@ export default function App() {
     setScore(null);
     setScoreV2(null);
     setValuePrice("");
-    setValueLbs("");
+    setValueLbs(""); setValueDays("");
     setNutritionalProfile(null);
     setFlagged([]);
     setScoreBreakdown([]);
@@ -11012,7 +11020,7 @@ export default function App() {
     setScore(null);
     setScoreV2(null);
     setValuePrice("");
-    setValueLbs("");
+    setValueLbs(""); setValueDays("");
     setProductName("");
     setDbAvoidFlags([]);
     setDbPoorFormFlags([]);
@@ -11642,7 +11650,7 @@ export default function App() {
     setScore(null);
     setScoreV2(null);
     setValuePrice("");
-    setValueLbs("");
+    setValueLbs(""); setValueDays("");
     setScoreBreakdown([]);
     setDbAvoidFlags([]);
     setDbPoorFormFlags([]);
@@ -14049,8 +14057,21 @@ export default function App() {
                     </Text>
                     <View style={{ flexDirection: "row", gap: 8 }}>
                       <TextInput value={valuePrice} onChangeText={setValuePrice} placeholder="Price  $54.99" placeholderTextColor={t.textFaint} keyboardType="decimal-pad" returnKeyType="done" style={box} accessibilityLabel="Bag price in dollars" />
-                      <TextInput value={valueLbs} onChangeText={setValueLbs} onEndEditing={() => { if (valuePrice && valueLbs) logEvent("value_check"); }} placeholder="Bag size  30 lb" placeholderTextColor={t.textFaint} keyboardType="decimal-pad" returnKeyType="done" style={box} accessibilityLabel="Bag size in pounds" />
+                      <TextInput value={valueLbs} onChangeText={setValueLbs} onEndEditing={() => { if (valuePrice && valueLbs) logEvent("value_check", valueLogDetail()); }} placeholder="Bag size  30 lb" placeholderTextColor={t.textFaint} keyboardType="decimal-pad" returnKeyType="done" style={box} accessibilityLabel="Bag size in pounds" />
                     </View>
+                    {/* Optional: how long a bag lasts → real cost per day and per month. */}
+                    <TextInput value={valueDays} onChangeText={setValueDays} onEndEditing={() => { if (valuePrice && valueDays) logEvent("value_check", valueLogDetail()); }} placeholder="Optional: a bag lasts me  30 days" placeholderTextColor={t.textFaint} keyboardType="number-pad" returnKeyType="done" style={[box, { marginTop: 8, flex: 0 }]} accessibilityLabel="How many days one bag lasts" />
+                    {(() => {
+                      const price = parseFloat(valuePrice.replace(/[^0-9.]/g, ""));
+                      const days = parseFloat(valueDays.replace(/[^0-9.]/g, ""));
+                      if (!(price > 0) || !(days > 0)) return null;
+                      const perDay = price / days;
+                      return (
+                        <Text style={{ color: t.textStrong, fontSize: 14, fontWeight: "800", marginTop: 10 }}>
+                          ≈ ${perDay.toFixed(2)} a day · about ${Math.round(perDay * 30.4)} a month
+                        </Text>
+                      );
+                    })()}
                     {v ? (
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 14, marginTop: 12 }}>
                         <Text style={{ fontSize: 40, fontWeight: "900", color: v.grade <= "B" ? t.good : v.grade === "C" ? t.textMuted : t.critical, minWidth: 40, textAlign: "center" }}>{v.grade}</Text>

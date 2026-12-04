@@ -21,6 +21,10 @@ kibble,raw,freezedried,ingredients,label,tcvm,nutrition,puppy,allergy,treats,tox
 **Description (paste-ready):**
 
 ```
+Scan any dog food bag and get a grade based on ingredient quality.
+
+It also uses TCVM (Traditional Chinese Veterinary Medicine) hot and cold constitutions to help you pick foods that keep your dog's body in balance.
+
 I was completely overwhelmed when I first got Hershey.
 
 Every decision felt high-stakes — food, vaccines, preventatives, supplements. I didn't know anything. So I did what everyone does: I trusted my vet, bought what they recommended, and assumed the system was looking out for my dog.
@@ -35,9 +39,9 @@ Point your camera at any bag:
 • 60+ flagged ingredients — BHA, BHT, menadione, artificial dyes and more — with the reason for each
 • How the food was made: freeze-dried and raw score above kibble, because the nutrition really is different
 • The mineral block decoded: chelate beats sulfate beats oxide
-• TCVM food energetics: see whether a food is warming, neutral or cooling
+• TCVM (Traditional Chinese Veterinary Medicine) food energetics: see whether a food is warming, neutral or cooling
 • The free 1-minute "hot dog or cold dog?" quiz, so every scan tells you if a food suits YOUR dog
-• Value for money: add the price and bag size to see what you're paying for the quality
+• Value for money: add the price, bag size and how long a bag lasts to see your real cost per day
 • Smart Scan: no barcode needed, just point at any part of the bag
 
 Scanning is free.
