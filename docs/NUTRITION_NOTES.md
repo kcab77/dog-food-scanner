@@ -112,9 +112,11 @@ Proteinate, chelate, methionine = organic = self-regulated, safer
 
 | Temp | Proteins |
 |------|---------|
-| Cooling (best for Hershey) | Duck, fish/salmon, rabbit, venison |
-| Neutral (fine) | Beef, turkey, pork |
-| Warming (limit as staple) | Chicken, lamb |
+| Cooling (best for Hershey) | Duck, rabbit, white fish (cod) |
+| Neutral (fine) | Beef, turkey, pork, eggs, tripe, wild salmon |
+| Warming (limit as staple) | Chicken, lamb, venison, trout, farmed salmon |
+
+*Corrected 2026-12-04 to match Kyle's NotebookLM TCVM infographic (his rule: his NotebookLM material wins). The old table had venison as cooling, which a cloud lesson copied.*
 
 ---
 

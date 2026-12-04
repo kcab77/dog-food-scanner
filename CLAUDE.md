@@ -8,6 +8,17 @@
 
 ---
 
+## 💸 Keep tool calls cheap (Kyle, 2026-12-04, after /usage)
+
+- `mcp__claude_ai_Claude_Docs__guide` returns long help text. It has no rows, fields or time range
+  to trim, so ask for fewer **topics**: only the ones the task needs (e.g. `topic.editing` alone
+  for an edit), once per session; never re-request a topic already loaded. Skip `topic.charts` and
+  `topic.diagram` unless you're drawing one.
+- Filing a Daily Dog Lesson into the lessons doc needs no guide call: the hook
+  (`~/.claude/hooks/dog-lesson.mjs`) gives the exact insert.
+
+---
+
 ## 🎯 THE FOCUS — what PawGrade is, and isn't (Kyle, 2026-12-02 — read this first)
 
 > *"I want to focus on ingredient quality/sourcing and cost per bag vs quality, so people on a budget

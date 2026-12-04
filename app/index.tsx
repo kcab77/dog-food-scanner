@@ -2487,7 +2487,7 @@ const YEAST_PLATE: { part: string; detail: string }[] = [
   {
     part: "60–70% protein",
     detail:
-      "Beef, chicken, turkey, lamb or fish. For a dog with severe allergies, use cooling novel proteins instead — rabbit, pork or duck.",
+      "Beef, chicken, turkey, lamb or fish. For a dog with severe allergies, use cooling novel proteins instead — rabbit or duck — or neutral pork.",
   },
   {
     part: "Low-glycemic vegetables",
@@ -5312,7 +5312,7 @@ const PROTEIN_PROFILES: {
   { term: "whitefish", label: "Whitefish", risk: "medium", digestibility: "Very high",
     note: "Good lean protein. Generic 'whitefish' with no species named is a transparency concern rather than a safety one." },
   { term: "pork", label: "Pork", risk: "medium", digestibility: "High",
-    note: "A novel protein for many dogs. Watch fat content. In TCVM pork is neutral-to-cooling — a good choice for a dog who runs hot, and one of the few common proteins that is." },
+    note: "A novel protein for many dogs. Watch fat content. In TCVM pork is neutral — it suits most dogs, including one who runs hot." },
   { term: "herring", label: "Herring", risk: "medium", digestibility: "Very high",
     note: "Excellent omega-3 source with lower mercury than large predatory fish." },
   { term: "tuna", label: "Tuna", risk: "medium", digestibility: "Very high",
@@ -6455,11 +6455,11 @@ function HersheyProtocolSection() {
       {/* Protein Rotation */}
       <Text style={{ color: t.info, fontWeight: "700", fontSize: 13, marginTop: 12, marginBottom: 8 }}>🌿 Protein Rotation (Hershey runs hot)</Text>
       <View style={{ marginBottom: 6, paddingLeft: 10, borderLeftWidth: 2, borderLeftColor: t.info }}>
-        <Text style={{ color: t.infoSoft, fontSize: 12, lineHeight: 18 }}>❄️ <Text style={{ fontWeight: "600" }}>Cooling (best):</Text> Duck, rabbit, whitefish/cod, pork, wild boar</Text>
+        <Text style={{ color: t.infoSoft, fontSize: 12, lineHeight: 18 }}>❄️ <Text style={{ fontWeight: "600" }}>Cooling (best):</Text> Duck, rabbit, whitefish/cod, wild boar</Text>
         {/* Turkey → NEUTRAL (Kyle, 2026-12-02: "go with the flashcard if I have one"). No flashcard;
             his NotebookLM TCVM infographic and his Hershey protocol notes both say neutral. The
             2026-08-05 "turkey is warming" change was an earlier Claude re-check with no source. */}
-        <Text style={{ color: t.text, fontSize: 12, lineHeight: 18 }}>⚖️ <Text style={{ fontWeight: "600" }}>Neutral (fine):</Text> Beef, beef liver, turkey, eggs, tripe, wild-caught salmon</Text>
+        <Text style={{ color: t.text, fontSize: 12, lineHeight: 18 }}>⚖️ <Text style={{ fontWeight: "600" }}>Neutral (fine):</Text> Beef, beef liver, turkey, pork, eggs, tripe, wild-caught salmon</Text>
         <Text style={{ color: t.critical, fontSize: 12, lineHeight: 18 }}>🔥 <Text style={{ fontWeight: "600" }}>Warming (limit as staple):</Text> Chicken, lamb, venison, trout, farmed salmon</Text>
         <Text style={{ color: t.textDim, fontSize: 11, marginTop: 4, lineHeight: 15 }}>Venison is warming (often listed as hot), and farmed salmon is warming while wild is nearer neutral — worth knowing, since venison gets recommended for allergies without anyone mentioning it heats a dog up.</Text>
         <Text style={{ color: t.textDim, fontSize: 11, marginTop: 4 }}>Goal: cooling proteins 4-5x/week, neutral 2-3x, warming occasionally</Text>

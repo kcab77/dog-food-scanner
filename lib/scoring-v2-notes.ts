@@ -851,7 +851,8 @@ const FOODS: [RegExp, Blueprint][] = [
   // ── meats & fish (TCVM per lib/scoring-v2.ts ENERGETICS)
   [/\bduck\b/, meat('duck', 'Protein, iron, B12, zinc and selenium.', 'cooling')],
   [/\brabbit\b/, meat('rabbit', 'Lean protein, B12 and phosphorus.', 'cooling', ['The lowest-allergen protein — a common choice for sensitive dogs.'])],
-  [/\bpork\b|\bwild boar\b|\bboar\b/, meat('pork', 'Protein, B1 (thiamine) and zinc.', 'cooling')],
+  [/\bpork\b/, meat('pork', 'Protein, B1 (thiamine) and zinc.', 'neutral')], // Kyle's NotebookLM TCVM chart, 2026-12-04
+  [/\bwild boar\b|\bboar\b/, meat('wild boar', 'Protein, B1 (thiamine) and zinc.', 'cooling')],
   [/\b(whitefish|white fish|cod|pollock|flounder|hake)\b/, meat('white fish', 'Lean protein and some omega-3.', 'cooling')],
   [/\bchicken\b/, meat('chicken', 'Protein, B3 (niacin), B6, selenium and phosphorus.', 'warming')],
   [/\bturkey\b/, meat('turkey', 'Protein, B3 (niacin), B6, selenium and phosphorus.', 'neutral')],
