@@ -10,6 +10,7 @@ Everything still open from this week. Tick a box when it's done. Newest items ar
 - [x] Renamed in the app to **Common Sense Dog** ("CS Dog" under the home-screen icon). Bundle ID unchanged.
 - [x] App Store listing v2 drafted (docs/APP_STORE_LISTING.md, top section)
 - [x] Pushed to GitHub (morning push); website up
+- [x] **TCVM AI:** Dr. Judy's 4 TCVM videos became 29 AI answers + a "TCVM & Food Energetics" notebook. 16 older AI answers fixed to your chart (venison warming; pork, turkey, salmon neutral). Live in the AI now; the notebook and blog fix go live with the next push.
 
 ## Needs you
 
@@ -23,6 +24,7 @@ Everything still open from this week. Tick a box when it's done. Newest items ar
 4. [ ] **Export your NotebookLM notebooks to Drive** › "NOTEBOOK LM" (TCVM first, then the Dr. Judy and Dr. Becker ones).
 5. [ ] **New build (EAS) + TestFlight.** Needed for the rating prompt (new native piece), the rename, the quiz and all the Learn changes.
 6. [ ] **Push today's commits to GitHub.** Waiting for your OK, since a push also rebuilds the website.
+6b. [ ] **Hershey page on the website (Health A–Z):** your Dec 1 vault edit (gum spot, manuka, kelp idea, "Reminder email set for 2026-12-08") hasn't been synced to the site yet. OK to publish as is, or trim the reminder line first?
 7. [ ] **Glance at the Vercel dashboard** to confirm the Dec 4 deploy built. I couldn't see it from here.
 8. [ ] **Daily Dog Lesson on Sonnet?** It stays on Opus until you say.
 9. [ ] **AI chat plan:** pick from the recommendation in chat.

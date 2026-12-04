@@ -210,7 +210,8 @@ const ORGAN_OF: Record<string, string> = {
 const ENERGETICS: { re: RegExp; name: string; temp: 'Warming' | 'Neutral' | 'Cooling' }[] = [
   { re: /\bduck\b/, name: 'Duck', temp: 'Cooling' }, { re: /\brabbit\b/, name: 'Rabbit', temp: 'Cooling' },
   { re: /\b(whitefish|white fish|cod|pollock|flounder|hake)\b/, name: 'White fish', temp: 'Cooling' },
-  { re: /\bpork\b/, name: 'Pork', temp: 'Neutral' }, // neutral per Kyle's NotebookLM TCVM chart (2026-12-04) { re: /\b(wild )?boar\b/, name: 'Wild boar', temp: 'Cooling' },
+  // Pork neutral per Kyle's NotebookLM TCVM chart (2026-12-04). Wild boar keeps its own cooling entry.
+  { re: /\bpork\b/, name: 'Pork', temp: 'Neutral' }, { re: /\b(wild )?boar\b/, name: 'Wild boar', temp: 'Cooling' },
   { re: /\bbeef\b/, name: 'Beef', temp: 'Neutral' }, { re: /\begg/, name: 'Egg', temp: 'Neutral' },
   { re: /\btripe\b/, name: 'Tripe', temp: 'Neutral' }, { re: /\bsalmon\b/, name: 'Salmon', temp: 'Neutral' },
   { re: /\bsardines?\b/, name: 'Sardine', temp: 'Neutral' }, { re: /\bherring\b/, name: 'Herring', temp: 'Neutral' },

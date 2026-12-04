@@ -102,7 +102,7 @@ Proteinate, chelate, methionine = organic = self-regulated, safer
 
 ### Support
 - Simple Food Project — 0.85:1 omega ratio, anchors anti-inflammatory baseline
-- Fish/salmon proteins — cooling (TCVM) + best omega-3s
+- Fish proteins — white fish is cooling (TCVM); salmon is neutral but has the best omega-3s
 - Duck — cooling protein, great for dogs that run hot
 - Four Leaf Rover Liver & Kidney Clean — lipoma management + Heartgard detox support
 

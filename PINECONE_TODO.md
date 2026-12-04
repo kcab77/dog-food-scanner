@@ -123,6 +123,10 @@ knowledge as possible so the assistant becomes THE go-to instead of normal blog 
 - [x] "Grain-free causes DCM" · "by-products are fine" · "AAFCO complete = healthy" ·
       "dogs are basically omnivores" → `qa-myth-busters.json`, `qa-aafco-nutrient-profiles-2026-07-13.json`
 
+**TCVM (Kyle's specialty):**
+- [x] Dr. Judy Morgan's TCVM Focus Week videos (intro · food therapy · herbs · digestion) → `qa-tcvm-judy-morgan-videos-2026-12-04.json` (29 pairs, topic `tcvm-judy-morgan`) + new **TCVM & Food Energetics** notebook in `lib/notebooks.ts`. Same day: 16 older answers corrected to the app's protein chart (venison warming; pork/turkey/salmon neutral).
+- [ ] Acupuncture and Tui-na videos from the same series · Kyle's "TCVM" NotebookLM notebook once it's exported to Drive
+
 **Practical how-tos:**
 - [x] Transitioning kibble → fresh safely · raw feeding 80/10/10 · balancing a homemade bowl ·
       reading a label → `qa-processing-methods.json`, `qa-reading-labels.json`, `qa-salt-divider-rule-2026-07-19.json`

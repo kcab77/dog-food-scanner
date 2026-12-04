@@ -96,6 +96,24 @@ export const NOTEBOOKS: Notebook[] = [
       'bravecto', 'isoxazoline', 'giardia', 'mange', 'dewormer'],
   },
   {
+    // Kyle's specialty (2026-12-04). Pack: qa-tcvm-judy-morgan-videos-2026-12-04.json
+    // (Dr. Judy Morgan's TCVM videos from his NotebookLM). Protein temperatures follow the
+    // app's chart, lib/scoring-v2.ts ENERGETICS. Routes are kept narrow on purpose: a bare
+    // 'cooling' or 'yin' would also catch cooling vests and words like "lying".
+    id: 'tcvm',
+    title: 'TCVM & Food Energetics',
+    blurb: 'Hot dog or cold dog, warming vs cooling proteins, Chinese herbs and the five elements.',
+    emoji: '☯️',
+    topics: ['tcvm-judy-morgan', 'tcvm', 'TCVM', 'TCVM Principles', 'TCVM Diet Philosophy',
+      'tcvm-food-energetics', 'tcvm-organs', 'organs-tcvm-lipoma', 'kidney-support-tcvm',
+      'Protein Rotation', 'acupuncture-chronic-pain'],
+    routes: ['tcvm', 'tcm', 'chinese medicine', 'chinese herb', 'acupunct', 'energetic',
+      'warming protein', 'cooling protein', 'warming food', 'cooling food', 'warming or cooling',
+      'cooling or warming', 'runs hot', 'runs cold', 'hot dog or', 'cold dog', ' yin', 'yang',
+      'five element', 'constitution', 'stagnat', 'tea pill', 'teapill', 'tui na', 'tui-na',
+      'cold food', 'food cold', 'warm the food', 'frozen raw', 'raw frozen'],
+  },
+  {
     id: 'behaviour',
     title: 'Anxiety & Everyday Safety',
     blurb: 'Calming support, bloat risk, heat, dental care and vaccines.',

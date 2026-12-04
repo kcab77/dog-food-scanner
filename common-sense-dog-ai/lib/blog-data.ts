@@ -525,11 +525,11 @@ export const blogPosts: BlogPost[] = [
 <h2>TCVM Thermal Energetics: Matching the Food to the Dog</h2>
 <p>Beyond "like supports like," TCVM assigns each food a thermal nature — not temperature, but metabolic effect. For dogs in practice:</p>
 <ul>
-<li><strong>Warming foods</strong> (venison, lamb, chicken, beef, ginger, oats) — indicated for cold-intolerant dogs, dogs with low energy, slow metabolism, pale gums, or chronic stiff joints in cold weather</li>
-<li><strong>Cooling foods</strong> (duck, rabbit, fish, turkey, pork) — indicated for dogs with chronic inflammation, hot spots, allergies, panting, restlessness, or a tendency to seek cool surfaces</li>
-<li><strong>Neutral foods</strong> (beef, pork, eggs, most vegetables) — appropriate for most dogs regardless of constitution</li>
+<li><strong>Warming foods</strong> (venison, lamb, chicken, ginger, oats) — indicated for cold-intolerant dogs, dogs with low energy, slow metabolism, pale gums, or chronic stiff joints in cold weather</li>
+<li><strong>Cooling foods</strong> (duck, rabbit, white fish) — indicated for dogs with chronic inflammation, hot spots, allergies, panting, restlessness, or a tendency to seek cool surfaces</li>
+<li><strong>Neutral foods</strong> (beef, turkey, pork, salmon, eggs, most vegetables) — appropriate for most dogs regardless of constitution</li>
 </ul>
-<p>A dog with chronic inflammatory conditions — allergies, recurring hot spots, arthritis flares — typically does better on cooling proteins like duck, rabbit, or fish. A dog who is always cold, has low energy, or has difficulty warming up benefits from warming proteins. This framework is applied daily in integrative veterinary practices alongside conventional care and has clinical utility even if the mechanism looks different from Western physiology.</p>
+<p>A dog with chronic inflammatory conditions — allergies, recurring hot spots, arthritis flares — typically does better on cooling proteins like duck, rabbit, or white fish. A dog who is always cold, has low energy, or has difficulty warming up benefits from warming proteins. This framework is applied daily in integrative veterinary practices alongside conventional care and has clinical utility even if the mechanism looks different from Western physiology.</p>
 <hr/>
 <h2>Practical Guidelines: The 10% Rule</h2>
 <p>Most raw feeding frameworks and holistic vets use the following structure for organ meats:</p>
