@@ -10,6 +10,8 @@ Everything still open from this week. Tick a box when it's done. Newest items ar
 - [x] Renamed in the app to **Common Sense Dog** ("CS Dog" under the home-screen icon). Bundle ID unchanged.
 - [x] App Store listing v2 drafted (docs/APP_STORE_LISTING.md, top section)
 - [x] Pushed to GitHub (morning push); website up
+- [x] **Recall watch (Dec 5):** your 5 AM Daily Dog Lesson email now ends with "🚨 Recall watch": any new raw, freeze-dried, kibble, canned or treat recall from the last 7 days. It lists product, lots, reason, date and the official FDA or company notice link, or says "No new recalls". If it's Primal, Simple Food Project or AllProvide, it says "⚠️ HERSHEY'S FOOD" first. First run: tonight, about 12:08 AM ET.
+- [x] **Reference cards open full screen** (tap, pinch to zoom). In the next build.
 - [x] **TCVM AI:** Dr. Judy's 4 TCVM videos became 29 AI answers + a "TCVM & Food Energetics" notebook. 16 older AI answers fixed to your chart (venison warming; pork, turkey, salmon neutral). Live in the AI now; the notebook and blog fix go live with the next push.
 
 ## Needs you
@@ -22,6 +24,8 @@ Everything still open from this week. Tick a box when it's done. Newest items ar
 2. [ ] **OK the App Store listing v2** (docs/APP_STORE_LISTING.md). Paste it into App Store Connect with the next submission. The new name goes live when Apple approves it.
 3. [ ] **OK the quiz questions** (lib/tcvmDog.ts). They're built from your TCVM infographic and your vault TCVM note, because your "TCVM" notebook isn't in Drive.
 4. [ ] **Export your NotebookLM notebooks to Drive** › "NOTEBOOK LM" (TCVM first, then the Dr. Judy and Dr. Becker ones).
+4b. [ ] **Upload build 78 (built, not uploaded).** Apple rejected the saved upload key. In Terminal: `cd ~/Documents/Projects/dog-food-scanner && npx eas submit -p ios --id ee42f212-d74d-4ef1-b52f-3ae6f4316d69`, sign in with your Apple ID, and let EAS make a new key. Then in App Store Connect: add build 78 to 1.9.4 → Submit for Review.
+4c. [ ] **Learn → website? (Kyle, Dec 5: "maybe we can put the learn on my website and just focus on the food… food and TCVM.")** Say yes and I'll do it in the next update: the app keeps scan + score + kibble grade + TCVM + the bowl upgrades + AI chat; the Learn tab becomes a link to the website (hidden, not deleted). The topics get the bubble/spiderweb layout there, with the evidence cards kept as they are.
 5. [ ] **New build (EAS) + TestFlight.** Needed for the rating prompt (new native piece), the rename, the quiz and all the Learn changes.
 6. [ ] **Push today's commits to GitHub.** Waiting for your OK, since a push also rebuilds the website.
 6b. [ ] **Hershey page on the website (Health A–Z):** your Dec 1 vault edit (gum spot, manuka, kelp idea, "Reminder email set for 2026-12-08") hasn't been synced to the site yet. OK to publish as is, or trim the reminder line first?
@@ -43,6 +47,7 @@ Everything still open from this week. Tick a box when it's done. Newest items ar
   - Step 1: save the prices people type in the value check. Needs a new Supabase table.
   - Step 2: "better for the same money" suggestions once there's enough price data.
 - [ ] **AI chat upgrade** (after you pick a plan).
+- [ ] **Website topic map:** Learn topics as bubbles in a web (tap a bubble to open that part: facts, watch-out, Hershey, budget, evidence). Evidence cards stay as they are. Waits on 4c.
 - [ ] **Website:** check commonsensedog.com for any "PawGrade" text and rename it.
 - [ ] **Replace the garbled probiotics and gut-health infographics** (AI text errors like "Kibble Conumibum").
 - [ ] **Leftover name changes:** Amazon Associates store name; your App Store Connect app name (you do this one).
