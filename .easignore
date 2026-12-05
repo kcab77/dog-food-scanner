@@ -43,3 +43,19 @@ credentials.json
 .vercel
 
 # NOTE: plain .env is intentionally allowed through (see top comment).
+
+# --- not part of the app (added 2026-12-05) ---
+# The build upload hit 153 MB and dropped mid-upload (EPIPE). None of these are imported by
+# app/, lib/, components/, hooks/, constants/ or storage/ (checked). The key-store backup in
+# particular has no business being sent to a build server.
+_archive/
+_icloud-duplicates/
+audits/
+brain-os/
+common-sense-dog-ai-backup/
+daily-brief/
+docs/
+drafts/
+expert-platform/
+storm-reports/
+supabase/
