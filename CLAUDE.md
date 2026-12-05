@@ -46,6 +46,16 @@ PawGrade does **not**:
 
 When an idea drifts outside the three, say so and steer back.
 
+**Sharpened 2026-12-05 (Kyle): who it's for, and the voice.**
+- **The buyer is the kibble family:** people who can afford decent food like kibble, often steered to
+  it by their vet. Become *the* kibble expert: which kibbles are good, which aren't, and why.
+- **Gut health "regardless" of the bag.** Even when someone can't afford better food, show how to
+  upgrade the bowl: probiotics, kefir, prebiotics, eggs, sardines.
+- **Voice: "Here's what I do for Hershey." Never a recommendation.** Kyle's own routine, told as his
+  story. Still no amounts (§ NO DOSE NUMBERS).
+- **Later, same voice:** minimal vaccines, and flea/tick and why Kyle worries about the liver and
+  kidneys. These are outside the three jobs, so they come after the core, as "what I do", never advice.
+
 ---
 
 ## 🧠 Obsidian Brain (read this for context)
