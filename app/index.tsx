@@ -34,6 +34,9 @@ import { loadMyFoods, rememberFood, forgetFood, clearMyFoods, whenScanned, type 
 import { guideFor } from "../lib/scoring-v2-notes";
 import TcvmQuiz from "../components/TcvmQuiz";
 import ZoomableImage from "../components/ZoomableImage";
+import WelcomeSplash from "../components/WelcomeSplash";
+import PopularFoods from "../components/PopularFoods";
+import type { PopularFood } from "../lib/popularFoods";
 import { getDogTemp, matchLine, type DogTemp } from "../lib/tcvmDog";
 import { countScanAndMaybeAskForReview } from "../lib/reviewPrompt";
 import {
@@ -66,6 +69,9 @@ import {
 // prevent" and "does not create a veterinarian-client-patient relationship".
 // Don't trim those.
 const DISCLAIMER = `Common Sense Dog is for informational and educational purposes only. It does not diagnose, treat, cure or prevent any disease or condition, and it is not veterinary advice. Nothing here creates a veterinarian-client-patient relationship. Scores and ingredient assessments reflect general pet nutrition research; all opinions are clearly labelled as assessments. Ingredient concerns cited are based on published research from organisations including the ASPCA, WHO, NIH and FDA, and peer-reviewed veterinary nutrition literature. We are not affiliated with any pet food brand. Always consult a licensed veterinarian before changing your pet's diet or starting any supplement, and seek immediate veterinary care in an emergency. Grades and nutrient checks for homemade food are education only: Common Sense Dog reads ingredients, not amounts, and does not check any diet against AAFCO nutrient profiles or NRC requirements. Have any homemade diet formulated or reviewed by a board-certified veterinary nutritionist or your veterinarian.`;
+
+// The old "Before you start / I Understand" screen. Off since 2026-12-05 (WelcomeSplash replaced it).
+const SHOW_OLD_DISCLAIMER_SCREEN = false;
 
 const SHEET_ID = "1rllpgcetN7MeeOizW91f1VyvJYDLH4IlHmfPI27yRKY";
 
@@ -9079,6 +9085,21 @@ export default function App() {
   // permission check is slow or never settles — a browser with no camera, a
   // device still showing the OS prompt, a cold start. It reads as a dead app,
   // and it is the first screen PawGrade shows. Say what is happening instead.
+  // Score a checked lookup as soon as its list has landed in the type-in box.
+  // ⚠️ CRASH FIX 2026-12-05 (build 78 crashed the moment "I Understand" was tapped): this effect
+  // used to sit ~1,200 lines further down, BELOW the early returns (camera loading, welcome screen,
+  // guide, not-found). The first screen ran one hook fewer than the main screen, React threw
+  // "Rendered more hooks than during the previous render", and a release build closes on that.
+  // Every hook must sit above the first `return`. handleManualAnalyze is defined below those
+  // returns, so the effect calls it through a ref that the main render keeps current.
+  const manualAnalyzeRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (!autoAnalyzeLookup || !nameLookup) return;
+    if (manualIngredientText.trim() !== nameLookup.ingredients) return;
+    setAutoAnalyzeLookup(false);
+    manualAnalyzeRef.current?.();
+  }, [autoAnalyzeLookup, nameLookup, manualIngredientText]);
+
   if (!permission) {
     return (
       <View style={styles.center}>
@@ -9097,6 +9118,13 @@ export default function App() {
   // an Open Settings fallback, and manual entry / samples work without a camera.
   const cameraBlocked = !permission.granted && Platform.OS !== "web";
 
+  // Kyle, 2026-12-05: "do we need that little screen… change the home screen so it's a dog barking
+  // and happy with a bowl of food, then an animation cut to the scanner." The welcome animation
+  // replaces the "Before you start / I Understand" screen. The old screen is kept below, switched
+  // off, not deleted; its text lives on in DISCLAIMER, which the main screen still shows in full.
+  if (showDisclaimer && !SHOW_OLD_DISCLAIMER_SCREEN) {
+    return <WelcomeSplash onDone={() => setShowDisclaimer(false)} />;
+  }
   if (showDisclaimer) {
     return (
       <View style={styles.disclaimerScreen}>
@@ -10325,14 +10353,8 @@ export default function App() {
     }
   };
 
-  // Score a checked lookup as soon as its list has landed in the type-in box.
-  useEffect(() => {
-    if (!autoAnalyzeLookup || !nameLookup) return;
-    if (manualIngredientText.trim() !== nameLookup.ingredients) return;
-    setAutoAnalyzeLookup(false);
-    handleManualAnalyze();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoAnalyzeLookup, nameLookup, manualIngredientText]);
+  // (The "score a checked lookup" effect moved up above the early returns on 2026-12-05 — see
+  // manualAnalyzeRef. Here it only gets pointed at this render's handleManualAnalyze, below.)
 
   /** History → full results again (same path as the scan screen's "Recent" row). */
   const openFromHistory = (f: MyFood) => {
@@ -10442,6 +10464,7 @@ export default function App() {
     }
     setLoading(false);
   };
+  manualAnalyzeRef.current = () => { handleManualAnalyze(); };
 
   const handleTreatScan = async (rawIngredients: string, name: string, processingMethod?: string) => {
     const ingredientList = rawIngredients
@@ -11757,6 +11780,22 @@ export default function App() {
     );
   };
 
+  // Popular foods picker (Kyle, 2026-12-05). Same path as the sample scans above; the label is the
+  // products-table row a barcode scan of that bag returns (lib/popularFoods.ts). No guaranteed
+  // analysis is passed, so nothing is invented for it.
+  const loadPopularFood = async (f: PopularFood) => {
+    logEvent("popular_food", f.name);
+    const list = f.ingredients
+      .split(",")
+      .map((i) => i.trim())
+      .filter((i) => i.length > 0);
+    resetDemoState();
+    setDataSource("📋 Popular foods · label from our scan database (check your bag)");
+    setProductName(f.name);
+    setIngredients(list);
+    await processIngredients(f.name, f.ingredients, list, f.processing, undefined, true, false, null);
+  };
+
   const loadTreatDemo = async () => {
     const demoName = "Milk-Bone Original Dog Biscuits";
     const demoRaw =
@@ -12473,6 +12512,7 @@ export default function App() {
                 </TouchableOpacity>
               </View>
               )}
+              <PopularFoods onPick={loadPopularFood} />
             </>
           )}
           {/* Quick ingredient lookup — ask about one or a few ingredients
