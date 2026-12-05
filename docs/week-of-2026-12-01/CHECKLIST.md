@@ -10,7 +10,7 @@ Everything still open from this week. Tick a box when it's done. Newest items ar
 - [x] Renamed in the app to **Common Sense Dog** ("CS Dog" under the home-screen icon). Bundle ID unchanged.
 - [x] App Store listing v2 drafted (docs/APP_STORE_LISTING.md, top section)
 - [x] Pushed to GitHub (morning push); website up
-- [x] **Recall watch (Dec 5):** your 5 AM Daily Dog Lesson email now ends with "🚨 Recall watch": any new raw, freeze-dried, kibble, canned or treat recall from the last 7 days. It lists product, lots, reason, date and the official FDA or company notice link, or says "No new recalls". If it's Primal, Simple Food Project or AllProvide, it says "⚠️ HERSHEY'S FOOD" first. First run: tonight, about 12:08 AM ET.
+- [x] **Recall watch (Dec 5):** your Daily Dog Lesson email (sent about 12:08 AM ET, shown at your first message after 4:45 AM) now ends with "🚨 Recall watch": any new raw, freeze-dried, kibble, canned or treat recall from the last 7 days. It lists product, lots, reason, date and the official FDA or company notice link, or says "No new recalls". If it's Primal, Simple Food Project or AllProvide, it says "⚠️ HERSHEY'S FOOD" first. First run: tonight.
 - [x] **Reference cards open full screen** (tap, pinch to zoom). In the next build.
 - [x] **TCVM AI:** Dr. Judy's 4 TCVM videos became 29 AI answers + a "TCVM & Food Energetics" notebook. 16 older AI answers fixed to your chart (venison warming; pork, turkey, salmon neutral). Live in the AI now; the notebook and blog fix go live with the next push.
 
