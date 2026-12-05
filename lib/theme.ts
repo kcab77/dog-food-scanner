@@ -183,6 +183,10 @@ function buildTokens(palette: Record<keyof typeof lightPalette, string>) {
     onAccent: palette.white, // text/icons sitting ON a saturated accent fill — always light in both modes
     overlayControl: palette.white, // camera-preview controls — drawn over live video, not app chrome, constant across modes
     scrimOnCamera: 'rgba(0,0,0,0.55)', // ground behind text laid over live video, so it stays legible on a bright bag. Constant across modes for the same reason as overlayControl.
+    // Full-screen picture viewer (tap a reference card to open it). Near-black in both modes, like
+    // Photos, so the card's own colours read true; its controls stay light on top.
+    scrimViewer: 'rgba(0,0,0,0.94)',
+    onScrimViewer: palette.white,
 
     // severity — the ladder the whole scanner is built on
     good: palette.kale,

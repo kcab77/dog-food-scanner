@@ -33,6 +33,7 @@ import { AMAZON_DISCLOSURE, AMAZON_BETTER_OPTIONS_URL, amazonSearchUrl, isRealPr
 import { loadMyFoods, rememberFood, forgetFood, clearMyFoods, whenScanned, type MyFood } from "../lib/myFoods";
 import { guideFor } from "../lib/scoring-v2-notes";
 import TcvmQuiz from "../components/TcvmQuiz";
+import ZoomableImage from "../components/ZoomableImage";
 import { getDogTemp, matchLine, type DogTemp } from "../lib/tcvmDog";
 import { countScanAndMaybeAskForReview } from "../lib/reviewPrompt";
 import {
@@ -5925,7 +5926,7 @@ function LipomaSection() {
       <Text style={{ color: t.textStrong, fontWeight: "800", fontSize: 13, marginTop: 12 }}>
         Save this
       </Text>
-      <Image
+      <ZoomableImage
         source={require("../assets/images/lipoma-guide.jpg")}
         style={{ width: "100%", aspectRatio: 1800 / 1004, borderRadius: 9, marginTop: 6 }}
         resizeMode="contain"
@@ -6153,7 +6154,7 @@ function HeartSection() {
       <Text style={{ color: t.textStrong, fontWeight: "800", fontSize: 13, marginTop: 12 }}>
         Save this
       </Text>
-      <Image
+      <ZoomableImage
         source={require("../assets/images/heart-guide.jpg")}
         style={{ width: "100%", aspectRatio: 1800 / 1004, borderRadius: 9, marginTop: 6 }}
         resizeMode="contain"
@@ -6320,7 +6321,7 @@ function KibbleProblemSection() {
       {/* Infographic. Wrapped in a fixed-ratio container so it scales to the
           device width without distorting — the source is 1600x893 (16:9-ish). */}
       <View style={{ width: "100%", aspectRatio: 1600 / 893, borderRadius: 12, overflow: "hidden", marginBottom: 14, backgroundColor: t.surfaceSunken }}>
-        <Image
+        <ZoomableImage
           source={require("../assets/images/kibble-vs-wholefood.jpg")}
           style={{ width: "100%", height: "100%" }}
           resizeMode="contain"
@@ -15249,7 +15250,7 @@ export default function App() {
                 <Text style={{ color: t.textStrong, fontWeight: "800", fontSize: 13, marginTop: 16 }}>
                   Save this
                 </Text>
-                <Image
+                <ZoomableImage
                   source={require("../assets/images/omega-guide.jpg")}
                   style={{
                     width: "100%",
@@ -15740,7 +15741,7 @@ export default function App() {
                   Two quick-reference cards covering the same ground. The graded
                   detail above is the honest version — these are the summary.
                 </Text>
-                <Image
+                <ZoomableImage
                   source={require("../assets/images/mushrooms-pharmacy.jpg")}
                   style={{
                     width: "100%",
@@ -15751,7 +15752,7 @@ export default function App() {
                   resizeMode="contain"
                   accessibilityLabel="The Mushroom Pharmacy for Dogs — turkey tail, lion's mane, reishi, cordyceps, and why to use fruiting bodies rather than raw mushrooms"
                 />
-                <Image
+                <ZoomableImage
                   source={require("../assets/images/mushrooms-guide.jpg")}
                   style={{
                     width: "100%",
@@ -17806,7 +17807,7 @@ export default function App() {
                     {PROBIOTIC_WHAT.immune}
                   </Text>
 
-                  <Image
+                  <ZoomableImage
                     source={require("../assets/images/probiotics-guide.jpg")}
                     style={{ width: "100%", aspectRatio: 1800 / 1004, borderRadius: 9, marginTop: 10 }}
                     resizeMode="contain"
@@ -18039,7 +18040,7 @@ export default function App() {
                     Here is how to tell the difference.
                   </Text>
 
-                  <Image
+                  <ZoomableImage
                     source={require("../assets/images/lymphoma-guide.jpg")}
                     style={{ width: "100%", aspectRatio: 1800 / 1004, borderRadius: 9, marginTop: 10 }}
                     resizeMode="contain"
@@ -18609,7 +18610,7 @@ export default function App() {
                   <Text style={{ color: t.textStrong, fontWeight: "800", fontSize: 13, marginTop: 16 }}>
                     Save this
                   </Text>
-                  <Image
+                  <ZoomableImage
                     source={require("../assets/images/gut-health-guide.jpg")}
                     style={{ width: "100%", aspectRatio: 1900 / 1060, borderRadius: 9, marginTop: 6 }}
                     resizeMode="contain"
@@ -18784,7 +18785,7 @@ export default function App() {
                   <Text style={{ color: t.textStrong, fontWeight: "800", fontSize: 13, marginTop: 16 }}>
                     Save this
                   </Text>
-                  <Image
+                  <ZoomableImage
                     source={require("../assets/images/tcvm-energetic-bowl.jpg")}
                     style={{ width: "100%", aspectRatio: 1900 / 1060, borderRadius: 9, marginTop: 6 }}
                     resizeMode="contain"
