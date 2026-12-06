@@ -572,7 +572,9 @@ now "Below Average"/"Low Quality" (colors/thresholds/scoring math unchanged, pre
   `pre-commit` hook runs `node scripts/build-app-topics.mjs` whenever a commit touches
   `app/index.tsx`, `lib/scoring-v2-notes.ts`, `lib/scoring-v2.ts`, `lib/tcvmDog.ts` or the script, and
   adds `common-sense-dog-ai/lib/app-topics.generated.ts` to the same commit. It goes live on the next
-  website push. The hook lives in `.git/hooks/` (not versioned), so a fresh clone needs it re-added.
+  website push, and **Kyle's standing OK is "always push when the AI updates"** (2026-12-06). The app's
+  AI chat calls commonsensedog.com/api/coach, so a push updates it in the app too, no new build needed.
+  Only approved app work goes in: Kyle's vault and the daily lessons/deep dives stay out. The hook lives in `.git/hooks/` (not versioned), so a fresh clone needs it re-added.
   The script's hand-written "about the app" chunk does NOT follow CLAUDE.md on its own: when a
   decision in this file changes, update that chunk in the script too.
 - **Barcode scans use only the open databases' product NAME, never their ingredient list (Kyle,
