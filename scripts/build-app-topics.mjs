@@ -85,7 +85,10 @@ const cardText = (title, d) => {
 // gut/yeast protocols, nutrient map... Chunked and keyword-scored at question
 // time so only the relevant ~8k characters ride along with each question.
 const SKIP = new Set(['TOPIC_KEYWORDS', 'FISH_OIL_TOPIC', 'GUT_TOPIC', 'YEAST_TOPIC', 'JOINTS_TOPIC',
-  'HEART_QUICK_FACTS', 'OMEGA_ALPHABET', 'LEARN_TOPICS', 'POPULAR_TOPICS', 'SEVERITY_COLORS']);
+  'HEART_QUICK_FACTS', 'OMEGA_ALPHABET', 'LEARN_TOPICS', 'POPULAR_TOPICS', 'SEVERITY_COLORS',
+  // 2026-12-06: the lymphoma owner stories (some holistic-only, some not lymphoma) stay out of the
+  // AI, same as the app, which hides the Lymphoma topic. The lymph-node check etc. lives elsewhere.
+  'LYMPHOMA_SURVIVORS']);
 const allNames = [...src.matchAll(/^(?:export )?const ([A-Z][A-Z0-9_]+)\b/gm)].map((m) => m[1]);
 const strings = (v, out = []) => {
   if (typeof v === 'string') out.push(v);
@@ -116,6 +119,112 @@ for (const name of allNames) {
   }
   flush();
 }
+// ── 2026-12-06 (Kyle: the AI should "summarize my app and answer any knowledge that we have here,
+// like TCVM, Hershey's flea and tick protocol, any questions about me and Hershey's protocol") ──
+// Before this, the brain held only module-level constants. Most Learn content (Hershey's Protocol,
+// TCVM, the gut and lipoma guides…) is JSX text inside the screens, and the 215 ingredient
+// breakdowns live in lib/scoring-v2-notes.ts, so the AI never saw them.
+const pushChunks = (source, parts, max = 1800) => {
+  let chunk = [], size = 0;
+  const flush = () => { if (chunk.length) brain.push({ source, text: chunk.join('\n') }); chunk = []; size = 0; };
+  for (const x of parts) { if (size + x.length > max) flush(); chunk.push(x); size += x.length; }
+  flush();
+};
+const before = brain.length;
+
+// (a) Screen text, grouped by the Learn section it sits in (AccordionSection title/topic) or by the
+//     section component (HersheyProtocolSection, LipomaSection, …). Skips style/label attributes.
+{
+  const sf = ts.createSourceFile('index.tsx', src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const groups = new Map();
+  const SKIP_ATTR = /^(style|key|testID|accessibility\w*|color|titleColor|source|resizeMode|icon|placeholder\w*|keyboardType|returnKeyType|onPress|hitSlop)$/;
+  const attrString = (el, name) => {
+    const a = el.attributes.properties.find((p) => p.name?.getText() === name);
+    const init = a?.initializer;
+    if (!init) return null;
+    if (ts.isStringLiteral(init)) return init.text;
+    if (ts.isJsxExpression(init) && init.expression && (ts.isStringLiteral(init.expression) || ts.isNoSubstitutionTemplateLiteral(init.expression))) return init.expression.text;
+    return null;
+  };
+  const visit = (node, ctx) => {
+    if (ts.isFunctionDeclaration(node) && node.parent === sf && node.name && /(Section|Guide|Protocol)$/.test(node.name.text) && node.name.text !== 'AccordionSection') {
+      ctx = node.name.text.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+    }
+    if (ts.isJsxElement(node) && node.openingElement.tagName.getText() === 'AccordionSection') {
+      const title = attrString(node.openingElement, 'title');
+      const topic = attrString(node.openingElement, 'topic');
+      if (title || topic) ctx = `learn tab: ${(title || topic).replace(/^[^A-Za-z0-9]+/, '')}`;
+    }
+    if (ts.isJsxAttribute(node) && SKIP_ATTR.test(node.name.getText())) return;
+    if (ctx && !/lymphoma/i.test(ctx)) {
+      let text = null;
+      if (ts.isJsxText(node)) text = node.text.replace(/\s+/g, ' ').trim();
+      else if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && !ts.isImportDeclaration(node.parent)) text = node.text.replace(/\s+/g, ' ').trim();
+      if (text && text.length >= 25 && /[a-z]{3}/.test(text) && !/^(https?:|#[0-9a-f]{3})/i.test(text)) {
+        if (!groups.has(ctx)) groups.set(ctx, []);
+        const g = groups.get(ctx);
+        if (g[g.length - 1] !== text) g.push(text);
+      }
+    }
+    ts.forEachChild(node, (c) => visit(c, ctx));
+  };
+  visit(sf, null);
+  for (const [ctx, parts] of groups) if (parts.join(' ').length >= 200) pushChunks(ctx, parts);
+}
+
+// (b) The 215 ingredient breakdowns (why · where it comes from in food · where it should sit on the
+//     label · facts · study), the same text the app's results and ingredient screens show.
+{
+  const notesSrc = fs.readFileSync('lib/scoring-v2-notes.ts', 'utf8');
+  const js = ts.transpileModule(notesSrc, { compilerOptions: { target: 'es2020', module: 'commonjs' } }).outputText;
+  const m = { exports: {} };
+  new Function('module', 'exports', 'require', js)(m, m.exports, require);
+  for (const { label, bp } of m.exports.allBlueprintsForCoach()) {
+    const lines = [`Ingredient: ${label}`, `Why: ${bp.why}`];
+    if (bp.natural) lines.push(`${bp.naturalLabel || 'Natural sources'}: ${bp.natural}`);
+    if (bp.lookFor) lines.push(`On the label: ${bp.lookFor}`);
+    lines.push(...bp.facts.map((f) => `- ${f}`), bp.study);
+    brain.push({ source: `ingredient breakdown: ${label}`, text: lines.join('\n') });
+  }
+}
+
+// (c) TCVM: Kyle's warming / neutral / cooling chart as the scorer uses it, and the "hot dog or cold
+//     dog?" quiz with its result text.
+{
+  const v2 = fs.readFileSync('lib/scoring-v2.ts', 'utf8');
+  const byTemp = { Warming: [], Neutral: [], Cooling: [] };
+  for (const mm of v2.matchAll(/name: '([^']+)', temp: '(Warming|Neutral|Cooling)'/g)) byTemp[mm[2]].push(mm[1]);
+  brain.push({ source: 'tcvm food energetics chart (warming neutral cooling proteins)', text:
+    "Kyle's TCVM chart, used by the app to tag every scanned food as warming, neutral or cooling:\n" +
+    Object.entries(byTemp).map(([k, v]) => `- ${k}: ${v.join(', ')}`).join('\n') +
+    "\nA dog who runs hot does best on cooling and neutral proteins; a dog who runs cold on warming and neutral ones. Hershey runs hot, so most of his bowl is duck and whitefish." });
+  const tcvmSrc = fs.readFileSync('lib/tcvmDog.ts', 'utf8');
+  const js = ts.transpileModule(tcvmSrc, { compilerOptions: { target: 'es2020', module: 'commonjs' } }).outputText;
+  const m = { exports: {} };
+  const fakeRequire = (id) => (id.includes('async-storage') ? { default: { getItem: async () => null, setItem: async () => {} } } : require(id));
+  new Function('module', 'exports', 'require', js)(m, m.exports, fakeRequire);
+  const e = m.exports;
+  pushChunks('tcvm hot dog or cold dog quiz', [
+    'The app\'s free "Hot dog or cold dog?" quiz (6 questions, TCVM). Questions and answers:',
+    ...strings(e.TCVM_QUIZ ?? []).filter((x) => x.length >= 4),
+    'Results:', ...strings(e.TEMP_RESULT ?? {}).filter((x) => x.length >= 4),
+    e.QUIZ_FINE_PRINT ?? '',
+  ].filter(Boolean));
+}
+
+// (d) What the app is and how it works — so "what does this app do?" and "how is the score worked
+//     out?" have an answer. Facts only, from CLAUDE.md (Kyle's decisions).
+brain.push({ source: 'about the common sense dog app: what the app does, how the score is worked out (score scoring scores grade grades letter rating)', text: [
+  'About the app: Common Sense Dog ("CS Dog"; formerly PawGrade) is an iPhone app by Kyle Cabral. It scans a dog food barcode or ingredient label and grades the food 0 to 100 with a letter grade.',
+  'It does three things: rates ingredient quality (every ingredient on the label, weighed by where it sits on the list), looks at sourcing (species, country, how it is made), and value (cost per bag versus quality, so people on a budget find the best food their money buys).',
+  'It does not tell anyone how much to feed or give, does not check AAFCO completeness (it points people to aafco.org), and does not diagnose or treat.',
+  'How the grade works: the code adds it up, never by hand. Ingredient ratings follow the holistic vets (Dr. Judy Morgan first, then Dr. Andrew Jones and Dr. Karen Becker) where they have a view. Higher on the list costs more points than lower down; additives use a gentler position scale; toxic items cost full points anywhere. Cooking method sets a ceiling (kibble tops out at 70), and kibble also gets a second grade against other kibble.',
+  'Every deduction on the results screen shows the points, a one-line why, two or three facts, and one study (or an honest "no dog trial yet").',
+  'TCVM: every scan is tagged warming, neutral or cooling, and after the free "hot dog or cold dog?" quiz it says whether the food suits your dog.',
+  'Also in the app: sample scans (Simple Food Project as a good example, Purina Pro Plan in the middle, Kibbles \'n Bits as the worst case), a popular-foods list to try without a bag, recent scans, an ingredient lookup, a Learn tab (fish oil and omega-3, gut health and probiotics, leaky gut, joints, lipomas, reading the bag, TCVM, Hershey\'s Protocol, mineral forms and more), and this AI coach.',
+  "Hershey is Kyle's dog: an 8-year-old, 75 lb Labrador mix with lipomas, managed holistically. He runs hot in TCVM terms. The app's voice is Kyle's: \"here's what I do for Hershey\", never a prescription.",
+].join('\n') });
+console.log(`Added ${brain.length - before} chunks from screen text, ingredient breakdowns, TCVM and the app summary`);
 console.log(`Brain: ${brain.length} chunks from ${new Set(brain.map((b) => b.source)).size} constants (${skipped} not evaluable, skipped), ${brain.reduce((a, b) => a + b.text.length, 0)} chars`);
 
 const keywords = grabConst('TOPIC_KEYWORDS');
@@ -140,7 +249,8 @@ const out = `/**
  * ⚠️ GENERATED FILE — DO NOT EDIT.
  *
  *   Regenerate: node scripts/build-app-topics.mjs
- *   Source:     app/index.tsx  (the app's Learn-tab topic cards)
+ *   Source:     app/index.tsx (cards, constants, screen text), lib/scoring-v2-notes.ts,
+ *               lib/scoring-v2.ts (TCVM chart), lib/tcvmDog.ts (quiz)
  *
  * The coach injects the matching card(s) so the in-app AI can answer from what
  * the app itself shows. Kyle's content — trusted.

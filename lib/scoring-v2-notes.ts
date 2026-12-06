@@ -1262,3 +1262,24 @@ export function guideFor(name: string): Blueprint | undefined {
   for (const [re, b] of BATCH3) if (re.test(s)) return b;
   return undefined;
 }
+
+/**
+ * Every breakdown, labelled, for the website's AI coach (scripts/build-app-topics.mjs, 2026-12-06,
+ * Kyle: the AI should "answer any knowledge that we have here"). Read-only: the scorer never calls
+ * this. Regex keys become plain labels ("menadione", "corn / corn meal") so a question's words match.
+ */
+export function allBlueprintsForCoach(): { label: string; bp: Blueprint }[] {
+  const plain = (re: RegExp) =>
+    re.source
+      .replace(/\(\?<?[!=][^)]*\)/g, ' ') // drop look-aheads like (?! cider)
+      .replace(/\\b|\^|\$|\\s\*|\\s\+|\\s|\?:|[()?*+\\]/g, ' ')
+      .replace(/\|/g, ' / ')
+      .replace(/\[[^\]]*\]/g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/^[\s:\/.,-]+|[\s:\/.,-]+$/g, '')
+      .trim();
+  const out: { label: string; bp: Blueprint }[] = [];
+  for (const [k, bp] of Object.entries(HARMFUL)) out.push({ label: k, bp });
+  for (const list of [RULES, GUIDE, FOODS, POSITIVE_RULES]) for (const [re, bp] of list) out.push({ label: plain(re), bp });
+  return out;
+}
