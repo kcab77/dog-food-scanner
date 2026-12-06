@@ -557,6 +557,16 @@ now "Below Average"/"Low Quality" (colors/thresholds/scoring math unchanged, pre
   Connect rejected the API authentication credentials", the ASC API key stored in EAS was revoked.
   The build itself is fine — don't rebuild. Kyle runs `npx eas submit -p ios --latest`
   *interactively*, signs in with his Apple ID, and lets EAS generate a new key.
+  **What actually worked (2026-12-05, key still broken):** download the build's `.ipa` to
+  `~/Downloads` (`eas build:view <id> --json` → `artifacts.buildUrl`, then curl) and Kyle drags it
+  into Apple's **Transporter** app → Deliver. No API key needed. Builds 78 and 80 went up this way.
+  Transporter's "Starting April 2027…" message is a future-SDK warning, not a block.
+- **Never run `expo prebuild` / `expo run:ios` / `pod install` inside this repo (2026-12-05).** The
+  repo lives in iCloud-synced `~/Documents`; the generated `ios/Pods` tree set off an iCloud sync
+  storm (load average ~200 for hours, EAS upload dropped). Test in a copy outside `~/Documents`.
+- **Every React hook in the main screen must sit above its first `return`.** A `useEffect` added
+  below the early returns crashed build 78 the moment "I Understand" was tapped ("Rendered more
+  hooks than during the previous render"). Fixed in build 80; see `manualAnalyzeRef` in app/index.tsx.
 - **Public release:** `eas submit` only uploads to App Store Connect → TestFlight. Going live is a separate "Submit for Review" in the App Store Connect web UI (Kyle does that step).
 
 ---
