@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { searchKnowledgeCited } from '@/lib/pinecone'
+import { matchAppTopics, searchAppBrain } from '@/lib/app-topics.generated'
 import { isAllowed } from '@/lib/ratelimit'
 import { DISCLAIMER } from '@/lib/disclaimer'
 
@@ -108,12 +109,26 @@ export async function POST(req: NextRequest) {
     const strongChunks = cited.filter(c => c.score >= STRONG_THRESHOLD).map(c => c.text)
     const weakChunks = cited.filter(c => c.score < STRONG_THRESHOLD).map(c => c.text)
 
+    // The app's own knowledge, the same as the app's AI chat (/api/coach) gets (Kyle, 2026-12-06:
+    // "is the website and app the same? idk if the website has any scanner info like vitamins and
+    // minerals"). Before this, the website chat searched Pinecone only and never saw the ingredient
+    // breakdowns, Hershey's Protocol, the TCVM chart or the Learn sections. Generated from the app by
+    // scripts/build-app-topics.mjs. Skipped when the asker scoped the chat to chosen topics.
+    const scoped = Array.isArray(topics) && topics.length > 0
+    const recentUser = (messages as { role: string; content: string }[])
+      .filter((m) => m.role === 'user').slice(-3).map((m) => m.content).join(' ')
+    const appCards = scoped ? [] : matchAppTopics(recentUser, 2)
+    const brainChunks = scoped ? [] : searchAppBrain(recentUser, appCards.length > 0 ? 5000 : 8000)
+    const hasAppKnowledge = appCards.length > 0 || brainChunks.length > 0
+
     let systemText = SYSTEM_PROMPT
 
     if (strongChunks.length > 0) {
       systemText += `\n\n---\nKNOWLEDGE BASE (PRIMARY SOURCE — USE THIS FIRST):\n\nThe following is curated Common Sense Dog knowledge that directly addresses the user's question. This is your PRIMARY and authoritative source. Build your answer on these chunks first and foremost. Do NOT contradict them. Only add general knowledge to fill small gaps, and only when it aligns with the holistic philosophy above.\n\n${strongChunks.join('\n\n---\n\n')}`
     } else if (weakChunks.length > 0) {
       systemText += `\n\n---\nKNOWLEDGE BASE (PARTIAL MATCH):\n\nThe following Common Sense Dog knowledge is partially relevant. Prefer it where it applies, then supplement with your general holistic knowledge to give a complete answer. Stay true to the philosophy above.\n\n${weakChunks.join('\n\n---\n\n')}`
+    } else if (hasAppKnowledge) {
+      // No knowledge-base match, but the app covers it: the app sections below are the source.
     } else if (strict) {
       // Source-grounded mode: no corpus match means no answer. This is the single
       // biggest trust feature — an assistant that says "not in my sources" is
@@ -121,6 +136,13 @@ export async function POST(req: NextRequest) {
       systemText += `\n\n---\nSTRICT SOURCE MODE: our curated knowledge base returned NO match for this question, and you are in source-grounded mode. Do NOT answer from general knowledge. Tell the owner plainly that this isn't covered in the sources you've been given, say what IS covered nearby if anything, and suggest they ask a holistic vet. Do not guess, and do not pad the reply.`
     } else {
       systemText += `\n\n---\nACCURACY GUARDRAIL: Our curated knowledge base did not return a match for this question. You may answer from general holistic knowledge, but: (1) NEVER invent studies, statistics, brand claims, or specific numbers — if you don't actually know, say so plainly; (2) keep it conservative and general; (3) for anything health- or dosage-specific, tell the owner to confirm with a holistic/integrative vet. Be honest about uncertainty rather than guessing.`
+    }
+
+    if (appCards.length > 0) {
+      systemText += `\n\n---\nCOMMON SENSE DOG APP CARD${appCards.length > 1 ? 'S' : ''} (what the app's Learn tab shows — Kyle's curated content, use it first):\n\n${appCards.map((c) => c.text).join('\n\n---\n\n')}`
+    }
+    if (brainChunks.length > 0) {
+      systemText += `\n\n---\nCOMMON SENSE DOG APP KNOWLEDGE (sections of the Common Sense Dog app relevant to this question — Kyle's curated content; use what applies, ignore what doesn't):\n\n${brainChunks.map((c) => `[${c.source}]\n${c.text}`).join('\n\n')}`
     }
 
     if (dogProfile?.dog_name) {

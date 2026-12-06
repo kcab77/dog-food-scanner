@@ -8654,7 +8654,10 @@ function getNextStep(
     rating.includes("poor") ||
     rating.includes("baked") ||
     rating.includes("extruded");
-  const fishOil = SUPPLEMENT_RECS[2]; // Fish Oil (Omega-3) — universal anti-inflammatory topper
+  // Fish Oil (Omega-3), the universal anti-inflammatory topper. Found by name: it was SUPPLEMENT_RECS[2],
+  // which after a reorder is Green Lipped Mussel, so the "add an omega-3 topper" card showed the
+  // mussel card and its link (docs/APP_STORE_LISTING.md blocker, fixed 2026-12-06).
+  const fishOil = SUPPLEMENT_RECS.find((r) => r.name.startsWith("Fish Oil")) ?? SUPPLEMENT_RECS[1];
   // 2026-11-19 (Kyle): "how to improve after a scan based on missing
   // ingredients". Lead with this label's biggest gap when there is one; the
   // two generic messages below remain the fallback.

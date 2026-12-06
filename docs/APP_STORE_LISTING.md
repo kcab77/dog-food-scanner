@@ -192,10 +192,10 @@ The **first two do roughly 80% of the work** — most people never swipe past th
 
 ## Blockers to clear before resubmitting
 
-- [ ] **The `(tabs)` route** — `app/(tabs)/` is leftover Expo starter template and renders a tab
+- [x] **The `(tabs)` route** (gone: app/ has no (tabs) folder, checked 2026-12-06) — `app/(tabs)/` is leftover Expo starter template and renders a tab
       literally labelled "(tabs)" in the shipped app.
-- [ ] **The disclaimer gate** — demote from a full screen to a one-line note plus a link.
-- [ ] **`SUPPLEMENT_RECS[2]`** (`app/index.tsx`) — variable named `fishOil`, index 2 is Green
+- [x] **The disclaimer gate** (replaced by the welcome screen in build 80, 2026-12-05) — demote from a full screen to a one-line note plus a link.
+- [x] **`SUPPLEMENT_RECS[2]`** (fixed 2026-12-06: found by name, in build 82) (`app/index.tsx`) — variable named `fishOil`, index 2 is Green
       Lipped Mussel. Wrong affiliate card on every low-scoring scan.
 
 Related: `docs/TODO.md` (full outstanding list) · `PROJECTS.md` · `CLAUDE.md`
