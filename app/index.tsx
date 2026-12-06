@@ -13709,6 +13709,28 @@ export default function App() {
               {dataSource !== "" && (
                 <Text style={styles.dataSource}>{dataSource}</Text>
               )}
+              {/* Replace an outside list with the bag's own label (Kyle, 2026-12-06: "I can go to
+                  PetSmart and scan a bunch to add them"). A barcode the open databases know gets
+                  their list, which can be old or another country's recipe, and before this there was
+                  no way to swap in the real bag. The photo is saved under this barcode (the same
+                  save a "not found" barcode uses), so the next scan of this bag is the owner's own
+                  label. Our own rows aren't offered: the database doesn't let a photo overwrite them. */}
+              {lastBarcode !== "" && /Open (Pet )?Food Facts|Supabase Database/.test(dataSource) && (
+                <Text
+                  onPress={() => {
+                    pendingSaveBarcode.current = { code: lastBarcode, at: Date.now() };
+                    setCameraProductName(productName);
+                    logEvent("replace_list_photo");
+                    setScanned(false);
+                    setScanMode("smart");
+                    scanningRef.current = false;
+                  }}
+                  accessibilityRole="button"
+                  style={{ color: t.info, fontSize: 12.5, fontWeight: "700", marginTop: 4, marginBottom: 2 }}
+                >
+                  📸 Not what's on your bag? Snap the ingredient label and we'll save it for next time ›
+                </Text>
+              )}
               {/* AAFCO status (one of CLAUDE.md's must-render items — it was computed but never shown).
                   Only when the label actually says something about AAFCO. 2026-12-01. */}
               {aafcoStatus !== "" && !aafcoStatus.startsWith("❓") && (
