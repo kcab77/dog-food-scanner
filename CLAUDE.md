@@ -567,6 +567,17 @@ now "Below Average"/"Low Quality" (colors/thresholds/scoring math unchanged, pre
 - **Every React hook in the main screen must sit above its first `return`.** A `useEffect` added
   below the early returns crashed build 78 the moment "I Understand" was tapped ("Rendered more
   hooks than during the previous render"). Fixed in build 80; see `manualAnalyzeRef` in app/index.tsx.
+- **The AI chat's copy of the app rebuilds itself on every commit (Kyle, 2026-12-06: "every time we
+  add info to the app or update it, reflect those changes on my AI app automatically").** The git
+  `pre-commit` hook runs `node scripts/build-app-topics.mjs` whenever a commit touches
+  `app/index.tsx`, `lib/scoring-v2-notes.ts`, `lib/scoring-v2.ts`, `lib/tcvmDog.ts` or the script, and
+  adds `common-sense-dog-ai/lib/app-topics.generated.ts` to the same commit. It goes live on the next
+  website push. The hook lives in `.git/hooks/` (not versioned), so a fresh clone needs it re-added.
+  The script's hand-written "about the app" chunk does NOT follow CLAUDE.md on its own: when a
+  decision in this file changes, update that chunk in the script too.
+- **Barcode scans use only the open databases' product NAME, never their ingredient list (Kyle,
+  2026-12-06: "petfooddatabase is terrible").** `USE_OPEN_FOOD_FACTS_LISTS = false` in app/index.tsx.
+  The name finds the maker's own page (Step 6), and that list is saved under the barcode.
 - **Public release:** `eas submit` only uploads to App Store Connect → TestFlight. Going live is a separate "Submit for Review" in the App Store Connect web UI (Kyle does that step).
 
 ---

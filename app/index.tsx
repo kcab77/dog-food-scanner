@@ -11086,6 +11086,12 @@ export default function App() {
       }
 
       // Step 2: Open Pet Food Facts
+      // 2026-12-06, Kyle: "petfooddatabase is terrible." Its lists are user-typed, often an old
+      // recipe or another country's, and were never saved, so the database never grew from them.
+      // Now only its product NAME is used, to find the maker's own page in Step 6. That list is
+      // checked against the maker's page and saved under this barcode, so every scan adds a food.
+      // Set to true to use the open databases' ingredient lists again.
+      const USE_OPEN_FOOD_FACTS_LISTS = false;
       if (!name) {
         try {
           const petResponse = await fetch(
@@ -11094,15 +11100,17 @@ export default function App() {
           const petJson = await petResponse.json();
           if (petJson.status === 1 && petJson.product) {
             name = petJson.product.product_name || "";
-            rawIngredients = petJson.product.ingredients_text || "";
-            setDataSource("🐾 Open Pet Food Facts");
+            if (USE_OPEN_FOOD_FACTS_LISTS) {
+              rawIngredients = petJson.product.ingredients_text || "";
+              setDataSource("🐾 Open Pet Food Facts");
+            }
           }
         } catch (e) {
           console.log("Pet food API failed");
         }
       }
 
-      // Step 3: Open Food Facts
+      // Step 3: Open Food Facts (same rule: name only, see Step 2)
       if (!name) {
         try {
           const generalResponse = await fetch(
@@ -11111,8 +11119,10 @@ export default function App() {
           const generalJson = await generalResponse.json();
           if (generalJson.status === 1 && generalJson.product) {
             name = generalJson.product.product_name || "";
-            rawIngredients = generalJson.product.ingredients_text || "";
-            setDataSource("🌍 Open Food Facts");
+            if (USE_OPEN_FOOD_FACTS_LISTS) {
+              rawIngredients = generalJson.product.ingredients_text || "";
+              setDataSource("🌍 Open Food Facts");
+            }
           }
         } catch (e) {
           console.log("General food API failed");
