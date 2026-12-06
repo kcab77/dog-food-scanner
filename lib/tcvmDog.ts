@@ -112,6 +112,24 @@ export async function setDogTemp(v: DogTemp): Promise<void> {
   try { await AsyncStorage.setItem(KEY, v); } catch {}
 }
 
+// First-launch TCVM step (Kyle, 2026-12-05: "start with the TCVM quiz to get people engaged first,
+// then scan; put an option to skip it and just scan"). Shown once: after the quiz, or after Skip.
+const INTRO_KEY = "tcvm_intro_seen_v1";
+
+/** True when the first-launch "hot dog or cold dog?" step should show: never seen, no result saved. */
+export async function shouldShowTcvmIntro(): Promise<boolean> {
+  try {
+    if (await AsyncStorage.getItem(INTRO_KEY)) return false;
+    return (await getDogTemp()) === null;
+  } catch {
+    return false;
+  }
+}
+
+export async function markTcvmIntroSeen(): Promise<void> {
+  try { await AsyncStorage.setItem(INTRO_KEY, "1"); } catch {}
+}
+
 /** One line on a scan: does this food suit this dog? food = the v2 energetics overall. */
 export function matchLine(dog: DogTemp, food: string): string | null {
   if (food === "Unknown") return null;

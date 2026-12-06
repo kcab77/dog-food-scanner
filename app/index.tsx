@@ -35,9 +35,10 @@ import { guideFor } from "../lib/scoring-v2-notes";
 import TcvmQuiz from "../components/TcvmQuiz";
 import ZoomableImage from "../components/ZoomableImage";
 import WelcomeSplash from "../components/WelcomeSplash";
+import TcvmIntro from "../components/TcvmIntro";
 import PopularFoods from "../components/PopularFoods";
 import type { PopularFood } from "../lib/popularFoods";
-import { getDogTemp, matchLine, type DogTemp } from "../lib/tcvmDog";
+import { getDogTemp, matchLine, shouldShowTcvmIntro, type DogTemp } from "../lib/tcvmDog";
 import { countScanAndMaybeAskForReview } from "../lib/reviewPrompt";
 import {
     askNutritionCoach,
@@ -8731,9 +8732,14 @@ function getDCMPattern(ingredientList: string[]): {
 
 export default function App() {
   const [permission, requestPermission] = useCameraPermissions();
-  // Kept as the opening screen: it carries the camera-permission request and
-  // the "educational, not veterinary advice" framing (restored 2026-08-18).
-  const [showDisclaimer, setShowDisclaimer] = useState(true);
+  // The disclaimer screen was the opening screen from 2026-08-18 ("educational, not veterinary
+  // advice" framing). Opening flow (2026-12-05): barking-dog welcome → (first launch only) "hot dog or cold dog?" step
+  // → scanner. showDisclaimer is now only the "View Disclaimer" link's screen; it opened the app
+  // before the welcome replaced it, and comes back as the gate if SHOW_OLD_DISCLAIMER_SCREEN is on.
+  const [showDisclaimer, setShowDisclaimer] = useState(SHOW_OLD_DISCLAIMER_SCREEN);
+  const [showWelcome, setShowWelcome] = useState(!SHOW_OLD_DISCLAIMER_SCREEN);
+  const [showTcvmIntro, setShowTcvmIntro] = useState(false);
+  useEffect(() => { shouldShowTcvmIntro().then(setShowTcvmIntro); }, []);
   const [scanned, setScanned] = useState(false);
   const [loading, setLoading] = useState(false);
   const [notFound, setNotFound] = useState(false);
@@ -9122,8 +9128,11 @@ export default function App() {
   // and happy with a bowl of food, then an animation cut to the scanner." The welcome animation
   // replaces the "Before you start / I Understand" screen. The old screen is kept below, switched
   // off, not deleted; its text lives on in DISCLAIMER, which the main screen still shows in full.
-  if (showDisclaimer && !SHOW_OLD_DISCLAIMER_SCREEN) {
-    return <WelcomeSplash onDone={() => setShowDisclaimer(false)} />;
+  if (showWelcome) {
+    return <WelcomeSplash onDone={() => setShowWelcome(false)} />;
+  }
+  if (showTcvmIntro) {
+    return <TcvmIntro onDone={() => setShowTcvmIntro(false)} />;
   }
   if (showDisclaimer) {
     return (
@@ -11810,6 +11819,22 @@ export default function App() {
     await processIngredients(demoName, demoRaw, demoList, "baked", null, true, false, null);
   };
 
+  // The scan screen scrolls (2026-12-05, Kyle: "those examples aren't there or I can't see them").
+  // The camera takes about half the phone, and everything under it (recent scans, sample scans,
+  // popular foods, ingredient lookup, the disclaimer link) was cut off with no way to reach it.
+  // Typing mode keeps a plain View: it has its own ScrollView, which would collapse inside another.
+  // (Plain values, not hooks, so they're fine below the early returns.)
+  const scanScrolls = scanMode !== "manual";
+  const ScanBox: React.ComponentType<any> = scanScrolls ? ScrollView : View;
+  const scanBoxProps = scanScrolls
+    ? {
+        style: { flex: 1, backgroundColor: t.bg },
+        contentContainerStyle: { paddingTop: 60, paddingBottom: 30, alignItems: "center" as const },
+        keyboardShouldPersistTaps: "handled" as const,
+        showsVerticalScrollIndicator: false,
+      }
+    : { style: styles.scanScreen };
+
   return (
     <View style={styles.container}>
       {/* `learnMode` has to be in this condition, not just in the section gates.
@@ -11818,7 +11843,7 @@ export default function App() {
           button. Learn now shows the same scroll view a scan does, minus the
           score. (Found and fixed 2026-08-21.) */}
       {!scanned && !learnMode ? (
-        <View style={styles.scanScreen}>
+        <ScanBox {...scanBoxProps}>
           <View style={{ width: '100%', paddingHorizontal: 20, marginBottom: 6 }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
               <View style={{ flex: 1 }}>
@@ -12621,7 +12646,7 @@ export default function App() {
               </Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </ScanBox>
       ) : (
         <TopicContext.Provider value={openTopic}>
         <DoorContext.Provider value={learnMode ? openDoor : SCAN_DOOR}>
