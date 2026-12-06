@@ -31,16 +31,24 @@ const sb = readFileSync('lib/supabase.js', 'utf8')
 const url = /supabaseUrl = '([^']+)'/.exec(sb)[1]
 const key = /supabaseAnonKey = '([^']+)'/.exec(sb)[1]
 
-// 1. Products
+// 1. Products, plus products_archive: the open-database / legacy rows taken off the app on
+//    2026-12-06 (supabase/migrations/20261206_products_cleanup.sql). They still count in the
+//    kibble comparison pool, so moving them doesn't shift anyone's kibble grade. Before that SQL
+//    is run the archive table doesn't exist, and it is skipped.
 let rows = []
-for (let from = 0; ; from += 500) {
-  const r = await fetch(`${url}/rest/v1/products?select=barcode,brand,product_name,processing_method,ingredients&order=barcode`, {
-    headers: { apikey: key, Authorization: `Bearer ${key}`, Range: `${from}-${from + 499}` },
-  })
-  const page = await r.json()
-  if (!Array.isArray(page)) throw new Error('Supabase read failed: ' + JSON.stringify(page).slice(0, 200))
-  rows = rows.concat(page)
-  if (page.length < 500) break
+for (const table of ['products', 'products_archive']) {
+  for (let from = 0; ; from += 500) {
+    const r = await fetch(`${url}/rest/v1/${table}?select=barcode,brand,product_name,processing_method,ingredients&order=barcode`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}`, Range: `${from}-${from + 499}` },
+    })
+    const page = await r.json()
+    if (!Array.isArray(page)) {
+      if (table === 'products_archive') { console.log('products_archive not found, skipped'); break }
+      throw new Error('Supabase read failed: ' + JSON.stringify(page).slice(0, 200))
+    }
+    rows = rows.concat(page)
+    if (page.length < 500) break
+  }
 }
 
 // 2. The scorer, bundled from the real source, with the app's HARMFUL_INGREDIENTS
