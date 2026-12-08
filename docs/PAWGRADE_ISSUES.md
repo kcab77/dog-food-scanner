@@ -6,6 +6,21 @@ Kyle's running list of what's wrong with the app. Add to it as things come up; m
 **Last updated:** 2026-11-27 · **Live on the App Store: 1.9.2 (66).** 1.9.3 (67) and 1.9.4 (68–71) on
 TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was refused (see below).
 
+## 🍎 App Store REJECTED 2026-12-07 — Guideline 2.1(a), "unable to receive OTP during login" (iPad Air, iPadOS 27.2.1)
+Sign-in has been broken for everyone; scanning without an account is unaffected. Found 2026-12-08 by
+reading the auth logs and sending test codes to Kyle's Gmail:
+1. **New users get no code.** A first-time email gets Supabase's default "Confirm Your Signup" email:
+   a link, no 6-digit code. The link goes to `localhost:3000` (Site URL never set). 4 of the 5 people
+   who ever signed up, including both of the Apple reviewer's tries (from Apple's 17.x IPs), never got in.
+2. **Returning users get an 8-digit code, and the app only takes 6** (`slice(0, 6)` in app/login.tsx).
+   The "Magic Link" template's subject line is the raw verify URL.
+3. Still on Supabase's built-in email sender: "not meant for production", a few emails an hour for the
+   whole project, no delivery guarantee.
+**Fix, all in the Supabase dashboard, no new build:** Email OTP Length → 6 · "Confirm signup" and
+"Magic Link" templates → code via `{{ .Token }}` + a real subject · Site URL → commonsensedog.com ·
+then reply to Apple in Resolution Center. **Next:** custom SMTP (e.g. Resend) for real users; next
+build, let login accept 6–10 digits so a settings change can't break it again.
+
 ## 🚀 Launch status — 2026-12-01
 - **Build 75 (1.9.4)** queued on EAS with everything through c05a102 (search bar, one-step name lookup,
   compare reminders, probiotic scoring, all breakdowns). Build 74 finished but lacks the search bar — don't submit it.
