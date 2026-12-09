@@ -43,6 +43,20 @@ Order: one step at a time, ingredients first.
    wherever they sit (Red 40, Yellow 5/6, BHA, caramel color, titanium dioxide…).
 10. Renew commonsensedog.com before **Jan 1, 2027** (bought via SiteGround, never renewed; the app's
    barcode, label and AI calls all go through it), then custom SMTP (Resend) if sign-in ever comes back.
+11. **Carbs: a much bigger penalty unless the dog is very active** (Kyle: "a high carb over 25% should
+   probably get flagged unless your dog is very active… some 'good' fresh food had 65% carbs… we need
+   a huge penalty"). Hershey ate Purina (about 35%) for 6 years without getting fat, but he was
+   extremely active. ⏳ **Waiting on Kyle's OK on the numbers** (scoring change). Proposed, dry matter:
+   ≤25% none · 26–35% −10 · 36–45% −20 · 46–55% −30 · over 55% −40; carbs cap −30 → −45.
+   Found while checking:
+   - **The carb estimate counts 7% ash for every food.** That's a kibble number. In a 70%-water fresh food it
+     hides most of the carbs: a starchy fresh food reads 28% when it's really about 48%. Fix: ash ≈ 8% of
+     the dry part (works out to 7% for kibble and 2% for fresh food). Lines `applyGA` and the Supabase
+     GA path in app/index.tsx.
+   - **Carb % only counts when the nutrition panel is photographed.** Barcode scans never get one: the
+     products table has no nutrition columns and the maker's-page lookup returns only ingredients.
+     Follow-up: have lookup-food read the maker's nutrition panel too, and save it.
+   - "Unless very active" needs the dog typed in (#8). Until then the note says it in words.
 
 ## 🍎 App Store REJECTED 2026-12-07 — Guideline 2.1(a), "unable to receive OTP during login" (iPad Air, iPadOS 27.2.1)
 **2026-12-09: sign-in switched off in the app (`SHOW_SIGN_IN = false`), build 83.** The dashboard
