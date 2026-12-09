@@ -6593,6 +6593,15 @@ const SHOW_SCAN_DOOR_TABS = false;
 // still answers, just not tailored to a saved dog. app/login.tsx, app/dog-profile.tsx
 // and lib/supabase.js are untouched — set this to true to bring sign-in back.
 const SHOW_SIGN_IN = false;
+// SIMPLE RESULTS (Kyle, 2026-12-09: "the scanner has way too much info when you scan
+// it… I want it simple to not scare the customer. The food ingredients and that's it,
+// with each one you can click more." + "put a compare tab kind of visible to entice
+// them to keep scanning"). After a scan: the score, the ingredient list as plain rows
+// (tap one → the same ingredient detail sheet as the pills), a Compare card, then one
+// "See the full report" button. Everything that was on the results screen is still
+// there behind that button (later, possibly a paid extra), nothing deleted. Learn is
+// unaffected. Set to false for the old one-long-scroll results.
+const SIMPLE_RESULTS = true;
 // Scan screen simplified 2026-11-19 (Kyle): "make the scan feature the main
 // part, then smaller sections where you can type it in, and take the treat
 // thing out for now so it doesn't cause overwhelm." The Camera / Type in /
@@ -8955,6 +8964,11 @@ export default function App() {
   const [compareVerdict, setCompareVerdict] = useState<string | null>(null);
   const [compareLoading, setCompareLoading] = useState(false);
   const [compareSavedNotice, setCompareSavedNotice] = useState(false);
+  // SIMPLE RESULTS (see SIMPLE_RESULTS). Closed again on every new food.
+  const [showFullReport, setShowFullReport] = useState(false);
+  useEffect(() => {
+    setShowFullReport(false);
+  }, [productName]);
 
   const saveForComparison = () => {
     if (score === null) return;
@@ -13475,6 +13489,195 @@ export default function App() {
                 </TouchableOpacity>
               )}
 
+              {/* ── SIMPLE RESULTS (SIMPLE_RESULTS, Kyle 2026-12-09) ─────────────
+                  Score above, then: recall warning (safety stays visible) · the
+                  ingredients as calm rows, tap → the same detail sheet as the pills ·
+                  a Compare card · "See the full report", which reveals everything
+                  below exactly as it was. */}
+              {SIMPLE_RESULTS && !learnMode && score !== null && (
+                <View style={{ marginHorizontal: 16, marginTop: 14 }}>
+                  {recallAlert?.found && (
+                    <TouchableOpacity
+                      onPress={() => Linking.openURL(recallAlert.url)}
+                      accessibilityRole="link"
+                      style={{ backgroundColor: t.toxic, borderRadius: 12, padding: 12, marginBottom: 12 }}
+                    >
+                      <Text style={{ color: t.onAccent, fontWeight: "800", fontSize: 14 }}>
+                        ⚠️ Possible FDA Recall on File
+                      </Text>
+                      <Text style={{ color: t.onAccent, fontSize: 12, marginTop: 4 }}>
+                        Recall date: {recallAlert.date}. Tap to check it on FDA.gov →
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+
+                  {ingredients.length > 0 && (
+                    <View
+                      style={{
+                        backgroundColor: t.surface, borderRadius: 16, borderWidth: 1,
+                        borderColor: t.border, paddingBottom: 4, marginBottom: 12,
+                      }}
+                    >
+                      <View style={{ paddingHorizontal: 14, paddingTop: 12, paddingBottom: 8 }}>
+                        <Text style={{ color: t.textStrong, fontSize: 16, fontWeight: "800" }}>
+                          What&apos;s in it
+                        </Text>
+                        <Text style={{ color: t.textMuted, fontSize: 12.5, marginTop: 2, lineHeight: 17 }}>
+                          Listed heaviest first. Tap any ingredient to see what it does.
+                        </Text>
+                      </View>
+                      {ingredients.map((item, i) => {
+                        // Same categories and colours as the Ingredient Breakdown pills
+                        // in the full report, so the two views never disagree.
+                        const harm = flagged.find((f) => f.name === item);
+                        const l = item.toLowerCase();
+                        const isGood =
+                          omega3Found.includes(item) ||
+                          fiberFound.includes(item) ||
+                          ORGAN_MEATS.some((o) => l.includes(o) && !l.includes("meal")) ||
+                          SUPERFOODS.some((s) => l.includes(s)) ||
+                          WHOLE_FOOD_PRODUCE.some((p) => l.includes(p)) ||
+                          ANTI_INFLAMMATORY_FOODS.some((a) => l.includes(a)) ||
+                          PROBIOTIC_SOURCES.some((pb) => l.includes(pb));
+                        const isMeal = meals.includes(item);
+                        const isLegume = legumes.includes(item);
+                        const isTrace = saltDust.has(item);
+                        const color = harm
+                          ? SEVERITY_COLORS[harm.severity]
+                          : isLegume
+                            ? t.dcm
+                            : isGood
+                              ? t.goodDeep
+                              : isMeal
+                                ? t.high
+                                : t.textDim;
+                        // Calm words on purpose ("not scare the customer"): no "toxic",
+                        // no red banners. The detail sheet carries the full story.
+                        const tag = harm
+                          ? harm.severity === "severe" || harm.severity === "toxic"
+                            ? "Concern"
+                            : "Watch"
+                          : isLegume
+                            ? "Watch"
+                            : isGood
+                              ? "Good"
+                              : isMeal
+                                ? "Watch"
+                                : "";
+                        return (
+                          <TouchableOpacity
+                            key={`${item}-${i}`}
+                            onPress={() => handleIngredientTap(item)}
+                            activeOpacity={0.7}
+                            accessibilityRole="button"
+                            accessibilityLabel={`${item}${tag ? `, ${tag}` : ""}. Tap for more.`}
+                            style={{
+                              flexDirection: "row", alignItems: "center", gap: 10,
+                              paddingHorizontal: 14, paddingVertical: 11,
+                              borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.border,
+                              opacity: isTrace ? 0.55 : 1,
+                            }}
+                          >
+                            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }} />
+                            <Text style={{ flex: 1, color: t.text, fontSize: 14.5 }} numberOfLines={2}>
+                              {item}
+                            </Text>
+                            {tag ? (
+                              <Text style={{ color, fontSize: 12, fontWeight: "700" }}>{tag}</Text>
+                            ) : null}
+                            <Text style={{ color: t.textMuted, fontSize: 17, fontWeight: "700" }}>›</Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                      {saltDust.size > 0 && (
+                        <Text style={{ color: t.textMuted, fontSize: 11.5, lineHeight: 16, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8 }}>
+                          Faded ones come after the salt on the label: a small amount.
+                        </Text>
+                      )}
+                    </View>
+                  )}
+
+                  {lastBarcode !== "" && /Open (Pet )?Food Facts|Supabase Database/.test(dataSource) && (
+                    <Text
+                      onPress={() => {
+                        pendingSaveBarcode.current = { code: lastBarcode, at: Date.now() };
+                        setCameraProductName(productName);
+                        logEvent("replace_list_photo");
+                        setScanned(false);
+                        setScanMode("smart");
+                        scanningRef.current = false;
+                      }}
+                      accessibilityRole="button"
+                      style={{ color: t.info, fontSize: 12.5, fontWeight: "700", marginBottom: 12 }}
+                    >
+                      📸 Not what&apos;s on your bag? Snap the ingredient label ›
+                    </Text>
+                  )}
+
+                  {/* Compare, made hard to miss (Kyle: "to entice them to keep scanning").
+                      When a second food is already in, the side-by-side button above the
+                      list covers it, so this card only shows the "save and scan another" step. */}
+                  {!(compareFood && compareFood.name !== productName) && (
+                    <TouchableOpacity
+                      onPress={saveForComparison}
+                      accessibilityRole="button"
+                      accessibilityLabel="Compare this food with another"
+                      style={{
+                        flexDirection: "row", alignItems: "center", gap: 12,
+                        backgroundColor: t.goodTint, borderRadius: 16, padding: 16,
+                        borderWidth: 1.5, borderColor: t.good, marginBottom: 12,
+                      }}
+                    >
+                      <Text style={{ fontSize: 26 }}>⚖️</Text>
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ color: t.textStrong, fontSize: 15.5, fontWeight: "800" }}>
+                          {compareSavedNotice || (compareFood && compareFood.name === productName)
+                            ? "Saved! Now scan another food"
+                            : "Compare with another food"}
+                        </Text>
+                        <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 18, marginTop: 2 }}>
+                          {compareSavedNotice || (compareFood && compareFood.name === productName)
+                            ? "Scan a second bag and we'll show you which one wins."
+                            : "Save this one, scan another, and see which is better for the money."}
+                        </Text>
+                      </View>
+                      <Text style={{ color: t.good, fontSize: 20, fontWeight: "700" }}>›</Text>
+                    </TouchableOpacity>
+                  )}
+
+                  <TouchableOpacity
+                    onPress={() => {
+                      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                      if (!showFullReport) logEvent("full_report_open", productName);
+                      setShowFullReport((v) => !v);
+                    }}
+                    accessibilityRole="button"
+                    style={{
+                      flexDirection: "row", alignItems: "center", gap: 12,
+                      backgroundColor: t.surface, borderRadius: 16, padding: 16,
+                      borderWidth: 1, borderColor: t.border, marginBottom: 14,
+                    }}
+                  >
+                    <Text style={{ fontSize: 22 }}>📋</Text>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: t.textStrong, fontSize: 15, fontWeight: "800" }}>
+                        {showFullReport ? "Hide the full report" : "See the full report"}
+                      </Text>
+                      <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 18, marginTop: 2 }}>
+                        Why this score, how it&apos;s made, value for money, and what to add to the bowl.
+                      </Text>
+                    </View>
+                    <Text style={{ color: t.textMuted, fontSize: 14, fontWeight: "800" }}>
+                      {showFullReport ? "▾" : "▸"}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              {/* Everything below is the full report. With SIMPLE_RESULTS on it shows
+                  after "See the full report" (and always on Learn, which lives in here). */}
+              {(!SIMPLE_RESULTS || learnMode || score === null || showFullReport) && (
+              <>
               {/* WHY KIBBLE SCORES LOWER (2026-11-29, Kyle: "explain why kibble is inferior —
                   they heat the ingredients up removing their nutrients, then add them back").
                   Full step-by-step stays in "How it's made" below. */}
@@ -18958,6 +19161,8 @@ export default function App() {
                   </Text>
                 </TouchableOpacity>
               </View>
+              </>
+              )}
             </>
           )}
 
@@ -19706,6 +19911,38 @@ export default function App() {
             label: "Ask",
             active: false,
             onPress: () => setCoachVisible(true),
+          },
+          // ⚖️ Compare (Kyle, 2026-12-09: "put a compare tab kind of visible to entice
+          // them to keep scanning"). Two foods in → side by side. One food showing →
+          // save it and prompt for the next scan. Nothing scanned → how it works.
+          {
+            key: "compare",
+            icon: "⚖️",
+            label: "Compare",
+            active: compareVisible,
+            onPress: () => {
+              logEvent("compare_tab");
+              if (score !== null && compareFood && compareFood.name !== productName) {
+                setCompareVerdict(null);
+                setCompareVisible(true);
+              } else if (score !== null && !learnMode) {
+                saveForComparison();
+                Alert.alert(
+                  "Saved for comparison",
+                  `Now scan another food and we'll show you whether it beats ${productName}.`,
+                );
+              } else if (compareFood) {
+                Alert.alert(
+                  "Compare two foods",
+                  `${compareFood.name} is saved. Scan another food to see which one wins.`,
+                );
+              } else {
+                Alert.alert(
+                  "Compare two foods",
+                  "Scan a food, tap Compare to save it, then scan a second food. We'll show you which one is better.",
+                );
+              }
+            },
           },
           {
             key: "dog",

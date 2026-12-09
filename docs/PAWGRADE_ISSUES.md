@@ -6,7 +6,36 @@ Kyle's running list of what's wrong with the app. Add to it as things come up; m
 **Last updated:** 2026-11-27 · **Live on the App Store: 1.9.2 (66).** 1.9.3 (67) and 1.9.4 (68–71) on
 TestFlight. **1.9.4 (72) is BUILT but NOT on TestFlight** — the upload was refused (see below).
 
+## 🗺️ Kyle's list, 2026-12-09: "perfect the dog food scanner, then do a cat food one"
+Order: one step at a time, ingredients first.
+1. ✅ *(code done 2026-12-09, needs a TestFlight look)* **Simple results.** "Way too much info… I want it
+   simple to not scare the customer. The food ingredients and that's it, with each one you can click
+   more." `SIMPLE_RESULTS = true`: score → ingredient rows (tap → detail sheet) → Compare card → "See
+   the full report" (everything else, unchanged). **Later: maybe charge for the full report** (needs
+   in-app purchase setup, its own project).
+2. ✅ *(code done 2026-12-09)* **Compare, visible:** "to entice them to keep scanning". ⚖️ Compare tab
+   in the bottom bar + a green Compare card on every result.
+3. **Ingredient cards: the next big job.** For EVERY ingredient: what it does · potential harm · where
+   to get it as a whole food · natural vs synthetic (which is OK/better) · trials or evidence + what Dr.
+   Judy or Kyle's holistic sources say. Starts from the 215 breakdowns in `lib/scoring-v2-notes.ts`
+   (deductions only today), so good and neutral ingredients need cards too. Same evidence labels, no
+   dose numbers.
+4. **Quality / sourcing list** after the ingredients: where they come from (species, country, how
+   it's made). Same job as TODO.md "🌍 Ingredient sourcing".
+5. **What organ a food supports** (heart, liver, kidney…), then breed. Kyle: "brands like Royal Canin
+   have so many different foods that say specific breeds, but I feel like that is false advertising.
+   Can we show what food supports what organ at least, then we can work on breed." `ORGAN_COVERAGE`
+   (app/index.tsx) already exists and is unused; `docs/BREED_DIET_RULES.md` is unverified.
+6. **A history section for Kyle personally.** To clarify: his own scans, or everyone's scans (that's
+   `scripts/scan-report.mjs` today)?
+7. **🐱 Cat food scanner.** After the dog scanner is perfected.
+8. Dog profile without an email (saved on the phone) — it went away with sign-in on 2026-12-09.
+9. Renew commonsensedog.com before **Jan 1, 2027** (bought via SiteGround, never renewed; the app's
+   barcode, label and AI calls all go through it), then custom SMTP (Resend) if sign-in ever comes back.
+
 ## 🍎 App Store REJECTED 2026-12-07 — Guideline 2.1(a), "unable to receive OTP during login" (iPad Air, iPadOS 27.2.1)
+**2026-12-09: sign-in switched off in the app (`SHOW_SIGN_IN = false`), build 83.** The dashboard
+fixes below only matter if sign-in comes back.
 Sign-in has been broken for everyone; scanning without an account is unaffected. Found 2026-12-08 by
 reading the auth logs and sending test codes to Kyle's Gmail:
 1. **New users get no code.** A first-time email gets Supabase's default "Confirm Your Signup" email:
