@@ -836,10 +836,12 @@ export function scoreFoodV2(
     .filter((x) => x.hit && !/organic/.test(x.p.ing));
   if (sprayed.length) {
     const names = Array.from(new Set(sprayed.map((x) => `${x.hit!.name} (${x.hit!.pct}%)`)));
-    add('produce', '🧪', `Often high in pesticide residue: ${names.join(', ')}`, 0,
-      'Percent of USDA samples with at least one pesticide residue (Pesticide Data Program). Found ≠ over the legal limit, and cooking, freezing or canning lowers it.');
-    warnings.push({ icon: '🧪', level: 'moderate', title: 'Fruit/veg often high in pesticides',
-      detail: `${names.join(', ')} — that's the share of USDA test samples with at least one pesticide residue, even after washing. Found isn't the same as over the legal limit, and processing lowers it. If you add these to the bowl yourself, organic is worth it for these ones.` });
+    // Kyle, 2026-12-09: "I don't want to knock good ingredients like that, maybe we can say look
+    // for organic on the label." Still no points; the card is information, not a warning.
+    add('produce', '🧪', `Look for organic: ${names.join(', ')}`, 0,
+      'Good ingredients. Grown the usual way, they often carry pesticide residue: the percent is the share of USDA samples with at least one residue (Pesticide Data Program). Found ≠ over the legal limit, and cooking, freezing or canning lowers it.');
+    warnings.push({ icon: '🌱', level: 'info', title: 'Look for organic on these',
+      detail: `${names.join(', ')}: good ingredients. Grown the usual way, they often carry pesticide residue (that's the share of USDA test samples with at least one, even after washing). Found isn't the same as over the legal limit. "Organic" on the label, or organic ones you add yourself, is the upgrade.` });
   }
   if (produceAll.length > produce.length) add('produce', '🧂', `${produceAll.length - produce.length} fruit/veg after the salt line (less than 1% each)`, 0, "Less than 1% each — that's fine for fruit and veg, just small amounts.");
 

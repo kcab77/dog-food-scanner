@@ -6626,6 +6626,19 @@ const SHOW_SIGN_IN = false;
 // there behind that button (later, possibly a paid extra), nothing deleted. Learn is
 // unaffected. Set to false for the old one-long-scroll results.
 const SIMPLE_RESULTS = true;
+// Kyle, 2026-12-09: "those add toppers don't need to be high up." true = the "What this bowl is
+// missing / Three things that upgrade any bowl" box shows just above "Make it better" instead of
+// inside "The short version" card. false = back where it was.
+const TOPPERS_LOWER = true;
+// Kyle, 2026-12-09: "hide all that other info on the homepage, it's overwhelming." true = the scan
+// screen shows the camera, the search bar and one small "Try a sample" link. Recent scans, the
+// three sample buttons + popular foods and "Ask about an ingredient" are hidden (History and Ask
+// tabs cover them). false = everything back. Nothing deleted.
+const SIMPLE_HOME = true;
+// Kyle, 2026-12-09: "I need to see all the ingredients in order on the screen to ensure accuracy."
+// false = every ingredient shows on its own numbered row, in label order. true = plain vitamins and
+// minerals after the salt line fold into one row each.
+const FOLD_VITAMINS_MINERALS = false;
 // Scan screen simplified 2026-11-19 (Kyle): "make the scan feature the main
 // part, then smaller sections where you can type it in, and take the treat
 // thing out for now so it doesn't cause overwhelm." The Camera / Type in /
@@ -8598,6 +8611,44 @@ const VITAMIN_D_TERMS = [...MARINE_TERMS, "egg", "cholecalciferol", "vitamin d"]
 function labelHasPremix(ingredientList: string[]): boolean {
   const list = ingredientList.map((i) => i.toLowerCase());
   return list.some((ing) => [...PREMIX_TERMS, ...ADDED_VITAMINS].some((t) => ing.includes(t)));
+}
+
+// The three upgrades shown when a label shows no gap (was a local list inside the results
+// screen; hoisted 2026-12-09 so the toppers box can render lower in the report).
+const BOWL_ADDITIONS = [
+  { icon: "🥚", what: "An egg a day", why: "The highest biological-value protein there is, plus choline for the liver" },
+  { icon: "🐟", what: "Fish oil or sardines", why: "82% of arthritic dogs improved weight-bearing on a force-plate trial. Also coat, skin and heart" },
+  { icon: "🦠", what: "A probiotic", why: "Canine trials show reduced gut and gum inflammation. Most valuable on dry food or after antibiotics" },
+];
+
+/** "👉 What this bowl is missing" / "Three things that upgrade any bowl" — same box as before. */
+function BowlToppers({ ingredients, processing, omegaLabel }: { ingredients: string[]; processing: Parameters<typeof getBowlGaps>[1]; omegaLabel?: string }) {
+  const bowlGaps = getBowlGaps(ingredients, processing, omegaLabel);
+  const ADDITIONS = BOWL_ADDITIONS;
+  return (
+    <View style={{ backgroundColor: t.goodTint, borderRadius: 12, padding: 13, marginHorizontal: 16, marginBottom: 14 }}>
+      <Text style={{ color: t.goodDeep, fontSize: 11, fontWeight: "800", textTransform: "uppercase", letterSpacing: 1, marginBottom: 7 }}>
+        {bowlGaps.length > 0 ? "👉 What this bowl is missing" : "👉 Three things that upgrade any bowl"}
+      </Text>
+      {(bowlGaps.length > 0
+        ? bowlGaps.slice(0, 3).map((g) => ({ icon: g.icon, what: g.what.charAt(0).toUpperCase() + g.what.slice(1), why: g.why }))
+        : ADDITIONS
+      ).map((a, i) => (
+        <View key={i} style={{ flexDirection: "row", marginTop: i === 0 ? 0 : 9 }}>
+          <Text style={{ fontSize: 16, marginRight: 9 }}>{a.icon}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: t.textStrong, fontSize: 13.5, fontWeight: "700" }}>{a.what}</Text>
+            <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 16.5, marginTop: 1 }}>{a.why}</Text>
+          </View>
+        </View>
+      ))}
+      {bowlGaps.length > 0 && (
+        <Text style={{ color: t.textDim, fontSize: 11, lineHeight: 15, marginTop: 10, fontStyle: "italic" }}>
+          Read from what&apos;s listed — it can tell whether a source is there, not how much.
+        </Text>
+      )}
+    </View>
+  );
 }
 
 function getBowlGaps(
@@ -12001,6 +12052,9 @@ export default function App() {
               shutter floating on top of it; Kyle's note was "the camera isn't so
               big". Nothing was removed — the sample scans, the ingredient lookup
               and every mode below are untouched. */}
+          {/* SIMPLE_HOME: the header above already says "Scan a food", so this second title
+              and the one-line pitch are hidden. The viewfinder carries the instruction. */}
+          {(!SIMPLE_HOME || scanMode === "manual") && (
           <Text style={styles.scanTitle}>
             {scanMode === "manual"
               ? "Type in a label"
@@ -12008,7 +12062,8 @@ export default function App() {
                 ? "Scan a treat"
                 : "Scan a bag"}
           </Text>
-          {!SHOW_SCAN_MODE_TABS && scanMode !== "manual" && (
+          )}
+          {!SIMPLE_HOME && !SHOW_SCAN_MODE_TABS && scanMode !== "manual" && (
             <Text style={{ color: t.textMuted, fontSize: 13.5, textAlign: "center", marginTop: -4, marginBottom: 10, paddingHorizontal: 24 }}>
               Snap the ingredient list — get a score and what to add to the bowl.
             </Text>
@@ -12484,7 +12539,7 @@ export default function App() {
           {/* 🕘 MY FOODS (2026-11-27) — the last foods this phone scored. One tap
               reopens a food without scanning the bag again; hold to remove. A single
               sideways row so the scan screen still fits without scrolling. */}
-          {scanMode !== "manual" && myFoods.length > 0 && (
+          {!SIMPLE_HOME && scanMode !== "manual" && myFoods.length > 0 && (
             <View style={{ width: "100%", marginTop: 12 }}>
               <Text
                 style={{
@@ -12550,7 +12605,18 @@ export default function App() {
               </ScrollView>
             </View>
           )}
-          {scanMode !== "manual" && (
+          {/* SIMPLE_HOME: one small link instead of the sample buttons, so someone without
+              a bag in hand (App Review included) can still see a result. */}
+          {SIMPLE_HOME && scanMode !== "manual" && (
+            <TouchableOpacity
+              onPress={loadDemo}
+              accessibilityRole="button"
+              style={{ alignSelf: "center", paddingVertical: 10, paddingHorizontal: 14, marginTop: 6 }}
+            >
+              <Text style={{ color: t.good, fontSize: 13.5, fontWeight: "700" }}>No bag handy? Try a sample ›</Text>
+            </TouchableOpacity>
+          )}
+          {!SIMPLE_HOME && scanMode !== "manual" && (
             <>
               <Text
                 style={{
@@ -12610,6 +12676,9 @@ export default function App() {
               without needing a full scan. Tapping a chip reuses the exact
               same handleIngredientTap() + detail modal a scanned ingredient
               pill uses, so this is pure UI, no new lookup logic. */}
+          {/* Hidden while SIMPLE_HOME is on (the Ask tab covers it). */}
+          {!SIMPLE_HOME && (
+          <>
           <TouchableOpacity
             onPress={() => setShowIngredientLookup((v) => !v)}
             style={{
@@ -12687,6 +12756,8 @@ export default function App() {
                 </View>
               )}
             </View>
+          )}
+          </>
           )}
           <View
             style={{
@@ -13552,7 +13623,7 @@ export default function App() {
                           What&apos;s in it
                         </Text>
                         <Text style={{ color: t.textMuted, fontSize: 12.5, marginTop: 2, lineHeight: 17 }}>
-                          Listed heaviest first. Tap any ingredient to see what it does.
+                          Every ingredient, in label order (heaviest first). Tap a tagged one for more.
                         </Text>
                         {/* TCVM temperature as a symbol after the name (Kyle, 2026-12-09: "do a
                             symbol for hot and cold instead of red", so red keeps meaning "bad"). */}
@@ -13639,15 +13710,21 @@ export default function App() {
                           borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.border,
                           opacity: faded ? 0.55 : 1,
                         });
-                        const renderRow = (x: Info, nested: boolean) => (
-                          <TouchableOpacity
+                        // Kyle, 2026-12-09: "you should only be able to click the good and bad
+                        // ingredients for more information." Rows with a tag open the detail
+                        // sheet; plain rows (salt, glycerin…) are just text, no chevron.
+                        // Numbered in label order ("I need to see all the ingredients in order").
+                        const renderRow = (x: Info, nested: boolean) => {
+                          const tappable = !!x.tag;
+                          const Row: React.ElementType = tappable ? TouchableOpacity : View;
+                          return (
+                          <Row
                             key={`${x.item}-${x.i}`}
-                            onPress={() => handleIngredientTap(x.item)}
-                            activeOpacity={0.7}
-                            accessibilityRole="button"
-                            accessibilityLabel={`${x.item}${x.temp && x.temp !== "Neutral" ? `, ${x.temp.toLowerCase()}` : ""}${x.tag ? `, ${x.tag}` : ""}. ${x.why} Tap for more.`}
+                            {...(tappable ? { onPress: () => handleIngredientTap(x.item), activeOpacity: 0.7, accessibilityRole: "button" } : {})}
+                            accessibilityLabel={`${x.i + 1}. ${x.item}${x.temp && x.temp !== "Neutral" ? `, ${x.temp.toLowerCase()}` : ""}${x.tag ? `, ${x.tag}` : ""}. ${x.why}${tappable ? " Tap for more." : ""}`}
                             style={rowStyle(x.isTrace && !x.alwaysAvoid, nested)}
                           >
+                            <Text style={{ color: t.textFaint, fontSize: 12, fontWeight: "700", width: 20, textAlign: "right" }}>{x.i + 1}</Text>
                             <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: x.color }} />
                             <View style={{ flex: 1 }}>
                               <Text style={{ color: t.text, fontSize: 14.5, fontWeight: "600" }} numberOfLines={2}>
@@ -13663,9 +13740,10 @@ export default function App() {
                             {x.tag ? (
                               <Text style={{ color: x.lowWorry ? t.textMuted : x.color, fontSize: 12, fontWeight: "700" }}>{x.tag}</Text>
                             ) : null}
-                            <Text style={{ color: t.textMuted, fontSize: 17, fontWeight: "700" }}>›</Text>
-                          </TouchableOpacity>
-                        );
+                            <Text style={{ color: tappable ? t.textMuted : "transparent", fontSize: 17, fontWeight: "700" }}>›</Text>
+                          </Row>
+                          );
+                        };
                         const renderGroup = (key: "vitamins" | "minerals", members: Info[]) => {
                           const open = !!openSimpleGroups[key];
                           let line = "Added so the food is complete. Normal.";
@@ -13713,7 +13791,7 @@ export default function App() {
                         const placed = new Set<string>();
                         for (const x of infos) {
                           // Fold only when it saves rows (3 or more of a kind).
-                          if (x.fold && groups[x.fold].length >= 3) {
+                          if (FOLD_VITAMINS_MINERALS && x.fold && groups[x.fold].length >= 3) {
                             if (!placed.has(x.fold)) {
                               placed.add(x.fold);
                               out.push(renderGroup(x.fold, groups[x.fold]));
@@ -13816,6 +13894,93 @@ export default function App() {
                   after "See the full report" (and always on Learn, which lives in here). */}
               {(!SIMPLE_RESULTS || learnMode || score === null || showFullReport) && (
               <>
+              {/* Kyle, 2026-12-09: "that biggest concern tab should be moved up more for sure.
+                  not at the bottom." Moved here from the end of the report, unchanged. */}
+              {flagged.length > 0 && (
+                <AccordionSection
+                  title={`Biggest Concerns (${flagged.length})`}
+                  titleColor={t.critical}
+                  askLabel="Evidence"
+                  onAskAI={() =>
+                    askAboutSection(
+                      `For each of these flagged ingredients in ${productName} (${flagged.map((f) => f.name).join(", ")}), tell me how strong the evidence actually is. Name real studies or regulatory findings where they exist, and say plainly when a concern is mechanistic or traditional rather than proven. Don't overstate it.`,
+                    )
+                  }
+                >
+                  <Text style={[styles.omegaNote, { marginBottom: 12 }]}>Tap a concern to see why it matters.</Text>
+                  {/* Apple grouped-card row: a coloured icon badge carries the
+                      severity at a glance (matching the approved prototype),
+                      the tag pill on the right names the tier in words too —
+                      colour is never the only signal. */}
+                  {(() => {
+                  // Most serious 5 first, the rest behind "Show more" (2026-11-17).
+                  const sorted = [...flagged].sort(
+                    (a, b) => (SEVERITY_RANK[a.severity] ?? 9) - (SEVERITY_RANK[b.severity] ?? 9),
+                  );
+                  const renderFlag = (f: (typeof flagged)[number], i: number, arr: typeof flagged) => {
+                    const open = !!expandedRedFlags[f.name];
+                    const sev = SEVERITY_COLORS[f.severity] || t.critical;
+                    return (
+                      <View key={i}>
+                        <TouchableOpacity
+                          activeOpacity={0.7}
+                          onPress={() => {
+                            LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                            setExpandedRedFlags((prev) => ({ ...prev, [f.name]: !prev[f.name] }));
+                          }}
+                          style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            paddingVertical: 12,
+                            borderBottomWidth: i === arr.length - 1 && !open ? 0 : 1,
+                            borderBottomColor: t.border,
+                          }}
+                        >
+                          <View style={{ width: 30, height: 30, borderRadius: 9, backgroundColor: sev, alignItems: "center", justifyContent: "center", marginRight: 12 }}>
+                            <Text style={{ color: t.onAccent, fontSize: 15, fontWeight: "800" }}>!</Text>
+                          </View>
+                          <Text style={{ color: t.textStrong, fontSize: 15, fontWeight: "500", flex: 1, letterSpacing: -0.1 }}>{f.name}</Text>
+                          <View style={{ backgroundColor: sev + "1F", paddingHorizontal: 9, paddingVertical: 4, borderRadius: 7, marginRight: 8 }}>
+                            <Text style={{ color: sev, fontSize: 10, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.4 }}>
+                              {f.severity}
+                            </Text>
+                          </View>
+                          <Text style={{ color: t.textFaint, fontSize: 16, fontWeight: "600" }}>{open ? "⌄" : "›"}</Text>
+                        </TouchableOpacity>
+                        {open && (
+                          <Text
+                            style={{
+                              color: t.textMuted,
+                              fontSize: 13,
+                              lineHeight: 20,
+                              paddingBottom: 14,
+                              paddingLeft: 42,
+                              borderBottomWidth: i === arr.length - 1 ? 0 : 1,
+                              borderBottomColor: t.border,
+                            }}
+                          >
+                            {f.reason}
+                          </Text>
+                        )}
+                      </View>
+                    );
+                  };
+                  const top = sorted.slice(0, 5);
+                  const more = sorted.slice(5);
+                  return (
+                    <>
+                      {top.map((f, i) => renderFlag(f, i, top))}
+                      {more.length > 0 && (
+                        <ReadMore moreLabel={`Show ${more.length} more`}>
+                          {more.map((f, i) => renderFlag(f, i, more))}
+                        </ReadMore>
+                      )}
+                    </>
+                  );
+                  })()}
+                </AccordionSection>
+              )}
+
               {/* WHY KIBBLE SCORES LOWER (2026-11-29, Kyle: "explain why kibble is inferior —
                   they heat the ingredients up removing their nutrients, then add them back").
                   Full step-by-step stays in "How it's made" below. */}
@@ -14213,11 +14378,7 @@ export default function App() {
                 // 2026-11-19: label-driven gaps first; ADDITIONS stays as the
                 // fallback when this label shows no gap (blueprint § 7).
                 const bowlGaps = getBowlGaps(ingredients, processing, omegaRating?.label);
-                const ADDITIONS = [
-                  { icon: "🥚", what: "An egg a day", why: "The highest biological-value protein there is, plus choline for the liver" },
-                  { icon: "🐟", what: "Fish oil or sardines", why: "82% of arthritic dogs improved weight-bearing on a force-plate trial. Also coat, skin and heart" },
-                  { icon: "🦠", what: "A probiotic", why: "Canine trials show reduced gut and gum inflammation. Most valuable on dry food or after antibiotics" },
-                ];
+                const ADDITIONS = BOWL_ADDITIONS;
 
                 return (
                   <View
@@ -14253,28 +14414,32 @@ export default function App() {
                       </>
                     )}
 
-                    <View style={{ backgroundColor: t.goodTint, borderRadius: 12, padding: 13, marginTop: 12 }}>
-                      <Text style={{ color: t.goodDeep, fontSize: 11, fontWeight: "800", textTransform: "uppercase", letterSpacing: 1, marginBottom: 7 }}>
-                        {bowlGaps.length > 0 ? "👉 What this bowl is missing" : "👉 Three things that upgrade any bowl"}
-                      </Text>
-                      {(bowlGaps.length > 0
-                        ? bowlGaps.slice(0, 3).map((g) => ({ icon: g.icon, what: g.what.charAt(0).toUpperCase() + g.what.slice(1), why: g.why }))
-                        : ADDITIONS
-                      ).map((a, i) => (
-                        <View key={i} style={{ flexDirection: "row", marginTop: i === 0 ? 0 : 9 }}>
-                          <Text style={{ fontSize: 16, marginRight: 9 }}>{a.icon}</Text>
-                          <View style={{ flex: 1 }}>
-                            <Text style={{ color: t.textStrong, fontSize: 13.5, fontWeight: "700" }}>{a.what}</Text>
-                            <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 16.5, marginTop: 1 }}>{a.why}</Text>
-                          </View>
-                        </View>
-                      ))}
-                      {bowlGaps.length > 0 && (
-                        <Text style={{ color: t.textDim, fontSize: 11, lineHeight: 15, marginTop: 10, fontStyle: "italic" }}>
-                          Read from what&apos;s listed — it can tell whether a source is there, not how much.
+                    {/* The toppers box shows lower in the report now (TOPPERS_LOWER, Kyle 2026-12-09:
+                        "those add toppers don't need to be high up"). Kept here behind the switch. */}
+                    {!TOPPERS_LOWER && (
+                      <View style={{ backgroundColor: t.goodTint, borderRadius: 12, padding: 13, marginTop: 12 }}>
+                        <Text style={{ color: t.goodDeep, fontSize: 11, fontWeight: "800", textTransform: "uppercase", letterSpacing: 1, marginBottom: 7 }}>
+                          {bowlGaps.length > 0 ? "👉 What this bowl is missing" : "👉 Three things that upgrade any bowl"}
                         </Text>
-                      )}
-                    </View>
+                        {(bowlGaps.length > 0
+                          ? bowlGaps.slice(0, 3).map((g) => ({ icon: g.icon, what: g.what.charAt(0).toUpperCase() + g.what.slice(1), why: g.why }))
+                          : ADDITIONS
+                        ).map((a, i) => (
+                          <View key={i} style={{ flexDirection: "row", marginTop: i === 0 ? 0 : 9 }}>
+                            <Text style={{ fontSize: 16, marginRight: 9 }}>{a.icon}</Text>
+                            <View style={{ flex: 1 }}>
+                              <Text style={{ color: t.textStrong, fontSize: 13.5, fontWeight: "700" }}>{a.what}</Text>
+                              <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 16.5, marginTop: 1 }}>{a.why}</Text>
+                            </View>
+                          </View>
+                        ))}
+                        {bowlGaps.length > 0 && (
+                          <Text style={{ color: t.textDim, fontSize: 11, lineHeight: 15, marginTop: 10, fontStyle: "italic" }}>
+                            Read from what&apos;s listed — it can tell whether a source is there, not how much.
+                          </Text>
+                        )}
+                      </View>
+                    )}
 
                     <Text style={{ color: t.textMuted, fontSize: 12.5, marginTop: 13, lineHeight: 18, fontStyle: "italic" }}>
                       That&apos;s the important part — you can stop here. Everything below is
@@ -17704,90 +17869,7 @@ export default function App() {
                 </AccordionSection>
               )}
 
-              {flagged.length > 0 && (
-                <AccordionSection
-                  title={`Biggest Concerns (${flagged.length})`}
-                  titleColor={t.critical}
-                  askLabel="Evidence"
-                  onAskAI={() =>
-                    askAboutSection(
-                      `For each of these flagged ingredients in ${productName} (${flagged.map((f) => f.name).join(", ")}), tell me how strong the evidence actually is. Name real studies or regulatory findings where they exist, and say plainly when a concern is mechanistic or traditional rather than proven. Don't overstate it.`,
-                    )
-                  }
-                >
-                  <Text style={[styles.omegaNote, { marginBottom: 12 }]}>Tap a concern to see why it matters.</Text>
-                  {/* Apple grouped-card row: a coloured icon badge carries the
-                      severity at a glance (matching the approved prototype),
-                      the tag pill on the right names the tier in words too —
-                      colour is never the only signal. */}
-                  {(() => {
-                  // Most serious 5 first, the rest behind "Show more" (2026-11-17).
-                  const sorted = [...flagged].sort(
-                    (a, b) => (SEVERITY_RANK[a.severity] ?? 9) - (SEVERITY_RANK[b.severity] ?? 9),
-                  );
-                  const renderFlag = (f: (typeof flagged)[number], i: number, arr: typeof flagged) => {
-                    const open = !!expandedRedFlags[f.name];
-                    const sev = SEVERITY_COLORS[f.severity] || t.critical;
-                    return (
-                      <View key={i}>
-                        <TouchableOpacity
-                          activeOpacity={0.7}
-                          onPress={() => {
-                            LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-                            setExpandedRedFlags((prev) => ({ ...prev, [f.name]: !prev[f.name] }));
-                          }}
-                          style={{
-                            flexDirection: "row",
-                            alignItems: "center",
-                            paddingVertical: 12,
-                            borderBottomWidth: i === arr.length - 1 && !open ? 0 : 1,
-                            borderBottomColor: t.border,
-                          }}
-                        >
-                          <View style={{ width: 30, height: 30, borderRadius: 9, backgroundColor: sev, alignItems: "center", justifyContent: "center", marginRight: 12 }}>
-                            <Text style={{ color: t.onAccent, fontSize: 15, fontWeight: "800" }}>!</Text>
-                          </View>
-                          <Text style={{ color: t.textStrong, fontSize: 15, fontWeight: "500", flex: 1, letterSpacing: -0.1 }}>{f.name}</Text>
-                          <View style={{ backgroundColor: sev + "1F", paddingHorizontal: 9, paddingVertical: 4, borderRadius: 7, marginRight: 8 }}>
-                            <Text style={{ color: sev, fontSize: 10, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.4 }}>
-                              {f.severity}
-                            </Text>
-                          </View>
-                          <Text style={{ color: t.textFaint, fontSize: 16, fontWeight: "600" }}>{open ? "⌄" : "›"}</Text>
-                        </TouchableOpacity>
-                        {open && (
-                          <Text
-                            style={{
-                              color: t.textMuted,
-                              fontSize: 13,
-                              lineHeight: 20,
-                              paddingBottom: 14,
-                              paddingLeft: 42,
-                              borderBottomWidth: i === arr.length - 1 ? 0 : 1,
-                              borderBottomColor: t.border,
-                            }}
-                          >
-                            {f.reason}
-                          </Text>
-                        )}
-                      </View>
-                    );
-                  };
-                  const top = sorted.slice(0, 5);
-                  const more = sorted.slice(5);
-                  return (
-                    <>
-                      {top.map((f, i) => renderFlag(f, i, top))}
-                      {more.length > 0 && (
-                        <ReadMore moreLabel={`Show ${more.length} more`}>
-                          {more.map((f, i) => renderFlag(f, i, more))}
-                        </ReadMore>
-                      )}
-                    </>
-                  );
-                  })()}
-                </AccordionSection>
-              )}
+              {/* Biggest Concerns moved to the top of the full report, 2026-12-09 (Kyle). */}
 
               {/* DCM heart-risk pattern — its own indigo, its own card, never folded
                   into general "concerns". Presentation-only classification (see
@@ -17887,6 +17969,10 @@ export default function App() {
                   </View>
                 );
               })()}
+
+              {TOPPERS_LOWER && score !== null && (
+                <BowlToppers ingredients={ingredients} processing={processing} omegaLabel={omegaRating?.label} />
+              )}
 
               {score !== null && (
                 <View style={styles.section}>

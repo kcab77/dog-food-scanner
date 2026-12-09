@@ -848,7 +848,16 @@ const FOODS: [RegExp, Blueprint][] = [
   }],
   // ── named fats and meals
   [/\b(chicken|beef|pork|duck|turkey|lamb) fat\b|\bbeef tallow\b/, NAMED_FAT],
-  [/\b(chicken|turkey|lamb|beef|duck|salmon|fish|herring|menhaden|whitefish|venison|bison|pork|rabbit) meal\b/, NAMED_MEAL],
+  // "Fish meal" doesn't name the fish (it was reading "Named meat meal", 2026-12-09).
+  [/\bfish meal\b/, {
+    why: "Fish, but the kind isn't named. Some omega-3.",
+    naturalLabel: 'What it gives',
+    natural: 'Protein and some omega-3.',
+    lookFor: '"Salmon meal" or "herring meal" names the fish; "fish meal" doesn\'t.',
+    facts: ['A named fish tells you what your dog is eating.'],
+    study: '📚 No dog trial read yet.',
+  }],
+  [/\b(chicken|turkey|lamb|beef|duck|salmon|herring|menhaden|whitefish|venison|bison|pork|rabbit) meal\b/, NAMED_MEAL],
   // ── meats & fish (TCVM per lib/scoring-v2.ts ENERGETICS)
   [/\bduck\b/, meat('duck', 'Protein, iron, B12, zinc and selenium.', 'cooling')],
   [/\brabbit\b/, meat('rabbit', 'Lean protein, B12 and phosphorus.', 'cooling', ['The lowest-allergen protein — a common choice for sensitive dogs.'])],
@@ -887,8 +896,8 @@ const FOODS: [RegExp, Blueprint][] = [
   [/blueberr/, produce('Blueberries', 'Antioxidants (anthocyanins), vitamin C, vitamin K, manganese and fiber.', 'Often sprayed: residue on 84% of USDA samples — organic is worth it if you add them yourself.', ['One of the best treats — low in sugar; fresh or frozen.'])],
   [/cranberr/, produce('Cranberries', 'Vitamin C, antioxidants and proanthocyanidins — urinary-tract support.', 'Lower pesticide residue (39% of USDA samples).')],
   [/raspberr|blackberr/, produce('Berries', 'Antioxidants (anthocyanins), vitamin C and fiber.', null, ['Purple and dark berries carry anthocyanins — an anti-cancer compound in early research.'])],
-  [/strawberr/, produce('Strawberries', 'Vitamin C and antioxidants.', 'Heavily sprayed: residue on 95% of USDA samples — organic is worth it.')],
-  [/\bapples?\b(?! cider)/, produce('Apples', 'Fiber, vitamin C and quercetin (an antioxidant).', 'Heavily sprayed: residue on 94% of USDA samples — organic is worth it.', ['Remove the core and seeds.'])],
+  [/strawberr/, produce('Strawberries', 'Vitamin C and antioxidants.', 'Often sprayed: residue on 95% of USDA samples. Look for organic.')],
+  [/\bapples?\b(?! cider)/, produce('Apples', 'Fiber, vitamin C and quercetin (an antioxidant).', 'Often sprayed: residue on 94% of USDA samples. Look for organic.', ['Remove the core and seeds.'])],
   [/\bpears?\b/, produce('Pears', 'Fiber and vitamin C.', 'Often sprayed: residue on 92% of USDA samples.')],
   [/pumpkin(?! seed)/, produce('Pumpkin', 'Soluble fiber, beta-carotene, vitamin C, potassium, zinc and magnesium — great for digestion.', 'Canned pumpkin is low in residue (23% of USDA samples).', ['Helps both diarrhea and constipation.', 'Start small, and ask your vet how much. Plain — never pie filling.'])],
   [/sunflower seed/, {
@@ -902,8 +911,8 @@ const FOODS: [RegExp, Blueprint][] = [
   [/pumpkin seed/, produce('Pumpkin seeds', 'Zinc, magnesium, manganese and protein.', null, ['Ground, as a sprinkle.'])],
   [/\bcarrots?\b/, produce('Carrots', 'Beta-carotene, vitamin K, potassium and fiber.', 'Residue on 54% of USDA samples.', ['Dogs make little vitamin A from plant beta-carotene — liver and egg yolk are the real sources.', 'Crunchy and good for teeth.'])],
   [/sweet potato/, produce('Sweet potato', 'Beta-carotene, vitamin C, B6, potassium, manganese and fiber.', 'Residue on 55% of USDA samples.', ['A starchy carb — it is also scored with the carbs.', 'Dogs make little vitamin A from plant beta-carotene.'])],
-  [/\bspinach\b/, produce('Spinach', 'Iron, vitamin K, folate and magnesium.', 'Heavily sprayed: residue on 95% of USDA samples — organic is worth it.')],
-  [/\bkale\b/, produce('Kale', 'Vitamins K and C, and antioxidants.', 'Heavily sprayed: residue on 94% of USDA samples — organic is worth it.')],
+  [/\bspinach\b/, produce('Spinach', 'Iron, vitamin K, folate and magnesium.', 'Often sprayed: residue on 95% of USDA samples. Look for organic.')],
+  [/\bkale\b/, produce('Kale', 'Vitamins K and C, and antioxidants.', 'Often sprayed: residue on 94% of USDA samples. Look for organic.')],
   [/\bcollard/, produce('Collard greens', 'Vitamins K and C, and fiber.', 'Often sprayed: residue on 84% of USDA samples.')],
   [/\bbroccoli\b/, produce('Broccoli', 'Vitamins C and K, fiber and sulforaphane — a cancer-protective compound.', 'Residue on 79% of USDA samples.')],
   [/green beans?/, produce('Green beans', 'Fiber and vitamins.', 'Often sprayed: residue on 83% of USDA samples.')],
@@ -952,7 +961,8 @@ const FOODS: [RegExp, Blueprint][] = [
     study: '📚 No dog trial read yet.',
   }],
   [/natural flavou?r/, {
-    why: 'Natural flavor — vague, not harmful.',
+    // 2026-12-09: was "vague, not harmful" next to a Watch tag — the two disagreed.
+    why: "Vague: the label doesn't say what it is. Added for taste.",
     lookFor: 'Position: N/A. The label doesn\'t say what it is.',
     facts: ['It can be many things — often from animal parts, for taste.', 'Dr. Judy: MSG can hide under "natural flavors".'],
     study: NO_TRIAL_JUDY,
@@ -1043,6 +1053,15 @@ const BATCH3: [RegExp, Blueprint][] = [
   [/\brice\b(?! bran)/, grain('Rice', false, 'Rice: weed killer on 96% of US fields; residue in 58% of samples.')],
   [/\boat(s|meal| groats| flour)?\b/, grain('Oats', true, 'Oats are the least-sprayed grain: weed killer on about a third of US fields.')],
   [/\bbarley\b/, grain('Barley', true, 'Barley: weed killer on 84% of US fields.', ['"Pearled" barley has its outer bran removed — less whole than plain barley.'])],
+  // Bran is the fiber-rich outer layer, not a starch (was reading "Wheat — a carb", 2026-12-09).
+  [/\b(wheat|oat) bran\b/, {
+    why: 'Bran — the fiber-rich outer layer of the grain.',
+    naturalLabel: 'What it gives',
+    natural: 'Mostly fiber.',
+    lookFor: "Fiber, not much starch, so it isn't a filler carb.",
+    facts: ["Bran is the grain's outer layer, so it's mostly fiber."],
+    study: '📚 No dog trial read yet.',
+  }],
   [/\bwheat\b/, grain('Wheat', false, 'Wheat: weed killer on 60–92% of US fields; residue in 72% of flour samples.', ['Dr. Judy lists gluten as harmful — a binder and common allergen.'])],
   [/\bmillet\b/, grain('Millet', true, null, ['No US pesticide survey for millet.'])],
   [/\bquinoa\b/, grain('Quinoa', true, null, ['No US pesticide survey for quinoa.'])],

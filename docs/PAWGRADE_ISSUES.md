@@ -29,6 +29,23 @@ Order: one step at a time, ingredients first.
    vitamins" / "6 added minerals" (tap to open). Selenite, menadione and Avoid items stay on their own.
    By-products line made plainer: "Parts left after the meat is taken. Could be organs, could be
    low-grade scraps; the label won't say." ⏳ Still open: selenite/menadione "Low worry" vs "Watch".
+   **Same night, Kyle's follow-ups:** every ingredient on its own numbered row in label order ("I need to
+   see all the ingredients in order… to ensure accuracy"), so the folding is OFF (`FOLD_VITAMINS_MINERALS =
+   false`); only tagged rows (good or bad) open the detail sheet. Lines fixed: fish meal no longer says
+   "Named meat meal", wheat bran isn't "a carb", natural flavor's line no longer says "not harmful" next
+   to a Watch tag. Kale/spinach/apples/strawberries: "Often sprayed… Look for organic", and the full
+   report's pesticide card is now an info card titled "Look for organic on these" (still 0 points).
+   ⚠️ **To check:** the built-in Pro Plan sample says "Adult Chicken & Rice" but its numbers (30% protein,
+   20% fat) look like Pro Plan **Sport 30/20**. purina.com blocks automated reading — check the bag/site.
+12. **Home screen simplified** (Kyle: "hide all that other info on the homepage, it's overwhelming"):
+   `SIMPLE_HOME = true` hides recent scans, the 3 sample buttons + popular foods, "Ask about an
+   ingredient" and the repeated title. Left: camera, search bar, "No bag handy? Try a sample ›" (so App
+   Review can see a result without a bag), disclaimer + Ingredient Guide links.
+13. **Full report order:** Biggest Concerns moved to the TOP of the full report ("not at the bottom");
+   the toppers box ("What this bowl is missing / Three things…") moved down to just above "Make it
+   better" (`TOPPERS_LOWER`).
+14. **Bowl additions from Hershey's own diet** (Kyle: "make it more custom from Hershey's diet too").
+   ⏳ Needs Kyle: which of Hershey's add-ins to show, in "Here's what I do for Hershey" voice, no amounts.
 4. **Quality / sourcing list** after the ingredients: where they come from (species, country, how
    it's made). Same job as TODO.md "🌍 Ingredient sourcing".
 5. **What organ a food supports** (heart, liver, kidney…), then breed. Kyle: "brands like Royal Canin
