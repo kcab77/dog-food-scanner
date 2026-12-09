@@ -251,6 +251,26 @@ export function isPlantProteinBooster(ing: string): boolean {
 export function isPlantOmega(ing: string): boolean {
   return /\b(flax|flaxseeds?|linseed|chia|hemp ?seeds?|hemp seed oil|hemp hearts?)\b/.test(ing.toLowerCase());
 }
+/** Gut check for the results screen (Kyle, 2026-12-09: "look for probiotics and prebiotics and show
+ *  them what ingredients to look for"). Same patterns the GUT category scores with; pumpkin is listed
+ *  as a prebiotic fiber too (Kyle adds it for that), though it earns no point. Display only. */
+export function gutFinds(ings: string[]): { probiotics: string[]; prebiotics: string[]; fermented: string[]; strong: string[] } {
+  const low = ings.map((i) => i.toLowerCase());
+  const pick = (re: RegExp) => ings.filter((_, k) => re.test(low[k]));
+  const strains = new Set(low.flatMap((i) => Array.from(i.matchAll(/\b(lactobacillus|bifidobacterium|bacillus|enterococcus|pediococcus|lactococcus|streptococcus|saccharomyces) ([a-z]+)/g)).map((m) => `${m[1]} ${m[2]}`)));
+  const strong = [
+    low.some((i) => /\bbacillus (coagulans|subtilis|licheniformis)\b/.test(i)) && 'spore-based Bacillus',
+    low.some((i) => /\b(saccharomyces|s\.) boulardii\b/.test(i)) && 'S. boulardii',
+    low.some((i) => /\b(lactobacillus|l\.) rhamnosus\b/.test(i)) && 'L. rhamnosus',
+    strains.size >= 3 && `${strains.size} strains`,
+  ].filter(Boolean) as string[];
+  return {
+    probiotics: pick(PROBIOTIC),
+    prebiotics: ings.filter((_, k) => PREBIOTIC.test(low[k]) || /\bpumpkin\b/.test(low[k])),
+    fermented: pick(FERMENTED),
+    strong,
+  };
+}
 export function isAlwaysAvoid(ing: string): boolean {
   const l = ing.toLowerCase();
   return BIG_FLAGS.some((f) => f.re.test(l));

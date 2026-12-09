@@ -28,7 +28,7 @@ import { auditIngredientList } from "../lib/ingredientDatabase";
 import { analyzeIngredients } from "../lib/ingredientLookup";
 import { getDogProfile, getSession, logEvent, logScan, submitFeedback } from "../lib/supabase";
 import { t, scoreColor, scoreLabelEmoji } from "../lib/theme";
-import { scoreFoodV2, valueFor, detectProcessing, type V2Result, type V2Category, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER, proteinEnergetics, isAlwaysAvoid, isFillerCarb, isPlantProteinBooster, isPlantOmega } from "../lib/scoring-v2";
+import { scoreFoodV2, valueFor, detectProcessing, type V2Result, type V2Category, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER, proteinEnergetics, isAlwaysAvoid, isFillerCarb, isPlantProteinBooster, isPlantOmega, gutFinds } from "../lib/scoring-v2";
 import { AMAZON_DISCLOSURE, AMAZON_BETTER_OPTIONS_URL, amazonSearchUrl, isRealProductName } from "../lib/affiliate";
 import { loadMyFoods, rememberFood, forgetFood, clearMyFoods, whenScanned, type MyFood } from "../lib/myFoods";
 import { guideFor } from "../lib/scoring-v2-notes";
@@ -6639,6 +6639,24 @@ const SIMPLE_HOME = true;
 // false = every ingredient shows on its own numbered row, in label order. true = plain vitamins and
 // minerals after the salt line fold into one row each.
 const FOLD_VITAMINS_MINERALS = false;
+// Kyle, 2026-12-09: "make sure to hide all that other knowledge. I don't want overwhelm, just keep
+// it simple: ingredients, omegas, probiotics, enzymes, toxins, quality of sourcing, how to improve,
+// TCVM hot and cold with the symbol with the quiz on the scanner page." On a scan the full report
+// becomes little tabs, one per item on that list. Ingredients and TCVM (🔥/❄️ + the quiz) are
+// already on the scan screen. Every other section is hidden on scans, never deleted: it still
+// shows on Learn, and setting this to false brings back "See the full report" as it was.
+const SCAN_TABS = true;
+type ScanTab = "toxins" | "omega" | "gut" | "enzymes" | "sourcing" | "improve";
+const SCAN_TAB_LIST: { k: ScanTab; label: string }[] = [
+  { k: "toxins", label: "🚩 Toxins" },
+  { k: "omega", label: "🐟 Omegas" },
+  { k: "gut", label: "🦠 Probiotics" },
+  { k: "enzymes", label: "⚗️ Enzymes" },
+  { k: "sourcing", label: "🌍 Sourcing" },
+  { k: "improve", label: "🥣 How to improve" },
+];
+// Enzymes named on a label (display only, nothing scored).
+const ENZYME_RE = /\b(protease|amylase|lipase|cellulase|lactase|bromelain|papain|pancreatin|digestive enzymes?|(aspergillus (niger|oryzae)|trichoderma \w+|bacillus subtilis) fermentation extract)\b/i;
 // Scan screen simplified 2026-11-19 (Kyle): "make the scan feature the main
 // part, then smaller sections where you can type it in, and take the treat
 // thing out for now so it doesn't cause overwhelm." The Camera / Type in /
@@ -8621,7 +8639,23 @@ const BOWL_ADDITIONS = [
   { icon: "🦠", what: "A probiotic", why: "Canine trials show reduced gut and gum inflammation. Most valuable on dry food or after antibiotics" },
 ];
 
-/** "👉 What this bowl is missing" / "Three things that upgrade any bowl" — same box as before. */
+// Kyle, 2026-12-09: "make it more custom from Hershey's diet." His own routine, told as his story
+// ("Here's what I do for Hershey", never a recommendation) and with no amounts (§ NO DOSE NUMBERS).
+// true = the toppers box shows Hershey's add-ins (after any label-driven gaps). false = the three
+// generic BOWL_ADDITIONS, as before.
+const HERSHEY_BOWL = true;
+const HERSHEY_BOWL_ITEMS = [
+  { icon: "🦠", what: "A probiotic, every day", why: "The most important one for his gut." },
+  { icon: "🐟", what: "Fish oil, for his joints", why: "Only once his poops are steady. Look for a high omega-3 (EPA + DHA) number from quality fish. In a randomised trial, 82% of arthritic dogs on a fish-oil-rich food put more weight on their legs, vs 38% on regular food (Roush 2010, Kansas State)." },
+  { icon: "🦪", what: "Green-lipped mussel", why: "Another one for joints." },
+  { icon: "🎃", what: "Pumpkin, sometimes", why: "Fiber, and a prebiotic: food for the good gut bacteria." },
+  { icon: "🥚", what: "An egg most days, usually raw", why: "I paused it for a bit: I treat egg as warming, and Hershey runs hot." },
+  { icon: "🍄", what: "Next: mushrooms", why: "Once his gut is right." },
+];
+const HERSHEY_FOUR_LEAF_ROVER_URL = "https://amzn.to/43FJ5sK"; // same affiliate link as the supplement card
+
+/** "👉 What this bowl is missing" / "Three things that upgrade any bowl" — same box as before.
+ *  With HERSHEY_BOWL on, the fallback list is Kyle's own routine for Hershey. */
 function BowlToppers({ ingredients, processing, omegaLabel }: { ingredients: string[]; processing: Parameters<typeof getBowlGaps>[1]; omegaLabel?: string }) {
   const bowlGaps = getBowlGaps(ingredients, processing, omegaLabel);
   const ADDITIONS = BOWL_ADDITIONS;
@@ -8632,7 +8666,7 @@ function BowlToppers({ ingredients, processing, omegaLabel }: { ingredients: str
       </Text>
       {(bowlGaps.length > 0
         ? bowlGaps.slice(0, 3).map((g) => ({ icon: g.icon, what: g.what.charAt(0).toUpperCase() + g.what.slice(1), why: g.why }))
-        : ADDITIONS
+        : HERSHEY_BOWL ? [] : ADDITIONS
       ).map((a, i) => (
         <View key={i} style={{ flexDirection: "row", marginTop: i === 0 ? 0 : 9 }}>
           <Text style={{ fontSize: 16, marginRight: 9 }}>{a.icon}</Text>
@@ -8646,6 +8680,51 @@ function BowlToppers({ ingredients, processing, omegaLabel }: { ingredients: str
         <Text style={{ color: t.textDim, fontSize: 11, lineHeight: 15, marginTop: 10, fontStyle: "italic" }}>
           Read from what&apos;s listed — it can tell whether a source is there, not how much.
         </Text>
+      )}
+      {HERSHEY_BOWL && (
+        <View style={{ marginTop: bowlGaps.length > 0 ? 14 : 0 }}>
+          <Text style={{ color: t.goodDeep, fontSize: 11, fontWeight: "800", textTransform: "uppercase", letterSpacing: 1, marginBottom: 7 }}>
+            🐕 What I add to Hershey&apos;s bowl
+          </Text>
+          {HERSHEY_BOWL_ITEMS.map((a, i) => (
+            <View key={a.what} style={{ flexDirection: "row", marginTop: i === 0 ? 0 : 9 }}>
+              <Text style={{ fontSize: 16, marginRight: 9 }}>{a.icon}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: t.textStrong, fontSize: 13.5, fontWeight: "700" }}>{a.what}</Text>
+                <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 16.5, marginTop: 1 }}>{a.why}</Text>
+              </View>
+            </View>
+          ))}
+          {/kibble/i.test(processing?.method ?? "") && (
+            <Text style={{ color: t.text, fontSize: 12.5, lineHeight: 17.5, marginTop: 11 }}>
+              On kibble: enzymes are usually already added, so I skip those. But the fish oil and probiotic
+              in a kibble aren&apos;t enough for real support.
+            </Text>
+          )}
+          <Text style={{ color: t.text, fontSize: 12.5, lineHeight: 17.5, marginTop: 11 }}>
+            What I buy: most of it from{" "}
+            <Text
+              onPress={() => Linking.openURL(HERSHEY_FOUR_LEAF_ROVER_URL)}
+              accessibilityRole="link"
+              style={{ color: t.goodDeep, fontWeight: "800", textDecorationLine: "underline" }}
+            >
+              Four Leaf Rover
+            </Text>
+            {" "}(my affiliate link), or{" "}
+            <Text
+              onPress={() => Linking.openURL("https://drjudymorgan.com")}
+              accessibilityRole="link"
+              style={{ color: t.goodDeep, fontWeight: "800", textDecorationLine: "underline" }}
+            >
+              drjudymorgan.com
+            </Text>
+            .
+          </Text>
+          <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 16.5, marginTop: 8 }}>
+            His food: AllProvide (gently cooked, about 5% carbs) for a long time. I just switched him to
+            Primal (about 16%): with how active he is, the extra carbs seem to help. — Kyle
+          </Text>
+        </View>
       )}
     </View>
   );
@@ -9043,9 +9122,12 @@ export default function App() {
   const [showFullReport, setShowFullReport] = useState(false);
   // The folded "Vitamins" / "Minerals" rows in the simple list (2026-12-09), tap to open.
   const [openSimpleGroups, setOpenSimpleGroups] = useState<Record<string, boolean>>({});
+  // The open scan tab (SCAN_TABS). Null = all closed. Closed again on every new food.
+  const [scanTab, setScanTab] = useState<ScanTab | null>(null);
   useEffect(() => {
     setShowFullReport(false);
     setOpenSimpleGroups({});
+    setScanTab(null);
   }, [productName]);
 
   const saveForComparison = () => {
@@ -11950,6 +12032,11 @@ export default function App() {
       }
     : { style: styles.scanScreen };
 
+  // Which scan tab a report section belongs to (SCAN_TABS). "hidden" = Learn only; on a scan it
+  // never shows. Learn, error states and SCAN_TABS=false show everything, as before.
+  const tabsOn = SIMPLE_RESULTS && SCAN_TABS && !learnMode && score !== null;
+  const inTab = (k: ScanTab | "hidden" | "always") => !tabsOn || k === "always" || k === scanTab;
+
   return (
     <View style={styles.container}>
       {/* `learnMode` has to be in this condition, not just in the section gates.
@@ -13482,6 +13569,20 @@ export default function App() {
               the score — which is exactly the ask. */}
           {!loading && !isTreatScan && (productName !== "" || learnMode) && (
             <>
+              {/* The food's name, on top (SCAN_TABS). It used to show only inside the full report. */}
+              {tabsOn && (
+                (!productName || productName === "Scanned Product" || productName === "Analyzed Product") ? (
+                  <TextInput
+                    style={{ fontSize: 18, fontWeight: "700", color: t.textStrong, paddingHorizontal: 16, marginTop: 8, marginBottom: 6, borderBottomWidth: 1, borderBottomColor: t.border }}
+                    placeholder="Add product name..."
+                    placeholderTextColor={t.textFaint}
+                    value={productName === "Scanned Product" || productName === "Analyzed Product" ? "" : productName}
+                    onChangeText={setProductName}
+                  />
+                ) : (
+                  <Text style={[styles.productName, { marginBottom: 6 }]}>{productName}</Text>
+                )
+              )}
               {score !== null && (
                 /* SCORE HERO — rebuilt 2026-08-21 from the approved v1.9 mockup
                    (artifact 42693321). Was a 168px circular ring stacked over a
@@ -13863,6 +13964,35 @@ export default function App() {
                     </TouchableOpacity>
                   )}
 
+                  {SCAN_TABS && (
+                    <View style={{ marginBottom: 14 }}>
+                      <Text style={{ color: t.textMuted, fontSize: 12.5, marginBottom: 8 }}>Tap a tab to open it.</Text>
+                      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                        {SCAN_TAB_LIST.map((tab) => {
+                          const on = scanTab === tab.k;
+                          return (
+                            <TouchableOpacity
+                              key={tab.k}
+                              onPress={() => {
+                                LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                                if (!on) logEvent("scan_tab_open", tab.k);
+                                setScanTab(on ? null : tab.k);
+                              }}
+                              accessibilityRole="button"
+                              accessibilityState={{ selected: on }}
+                              style={{
+                                paddingVertical: 9, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1.5,
+                                borderColor: on ? t.good : t.border, backgroundColor: on ? t.goodTint : t.surface,
+                              }}
+                            >
+                              <Text style={{ color: on ? t.goodDeep : t.textStrong, fontSize: 14, fontWeight: "700" }}>{tab.label}</Text>
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </View>
+                    </View>
+                  )}
+                  {!SCAN_TABS && (
                   <TouchableOpacity
                     onPress={() => {
                       LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -13889,15 +14019,145 @@ export default function App() {
                       {showFullReport ? "▾" : "▸"}
                     </Text>
                   </TouchableOpacity>
+                  )}
                 </View>
               )}
 
               {/* Everything below is the full report. With SIMPLE_RESULTS on it shows
                   after "See the full report" (and always on Learn, which lives in here). */}
-              {(!SIMPLE_RESULTS || learnMode || score === null || showFullReport) && (
+              {(!SIMPLE_RESULTS || learnMode || score === null || (SCAN_TABS ? scanTab !== null : showFullReport)) && (
               <>
+              {/* ── SCAN TAB CARDS (SCAN_TABS, Kyle 2026-12-09). Short, one per tab, on top of the
+                  sections that tab already had. Display only: nothing here touches the score. */}
+              {tabsOn && scanTab === "toxins" && flagged.length === 0 && (
+                <View style={{ marginHorizontal: 16, marginBottom: 14, backgroundColor: t.goodTint, borderRadius: 14, padding: 14 }}>
+                  <Text style={{ color: t.goodDeep, fontSize: 14.5, fontWeight: "700" }}>✅ No harmful ingredients flagged in this food.</Text>
+                </View>
+              )}
+              {tabsOn && scanTab === "omega" && (() => {
+                const low = ingredients.map((i) => i.toLowerCase());
+                const marine = ingredients.filter((_, idx) => OMEGA3_MARINE.some((m) => low[idx].includes(m)));
+                const plant = ingredients.filter((_, idx) => OMEGA3_PLANT.some((pl) => low[idx].includes(pl)));
+                const isKibble = /kibble/i.test(scoreV2?.processing ?? processing?.method ?? "");
+                return (
+                  <View style={{ marginHorizontal: 16, marginBottom: 14, backgroundColor: t.surface, borderRadius: 16, borderWidth: 1, borderColor: t.border, padding: 14 }}>
+                    <Text style={{ color: t.textStrong, fontSize: 16, fontWeight: "800" }}>🐟 Omegas</Text>
+                    <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+                      <Text style={{ fontSize: 14 }}>{marine.length ? "✅" : "➖"}</Text>
+                      <Text style={{ flex: 1, color: t.text, fontSize: 13.5, lineHeight: 19 }}>
+                        <Text style={{ fontWeight: "700", color: t.textStrong }}>Fish omega-3 (EPA + DHA, the kind dogs use): </Text>
+                        {marine.length ? marine.join(", ") : "none listed"}
+                      </Text>
+                    </View>
+                    <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+                      <Text style={{ fontSize: 14 }}>{plant.length ? "⚠️" : "➖"}</Text>
+                      <Text style={{ flex: 1, color: t.text, fontSize: 13.5, lineHeight: 19 }}>
+                        <Text style={{ fontWeight: "700", color: t.textStrong }}>Plant omega-3 (ALA): </Text>
+                        {plant.length ? `${plant.join(", ")}. Dogs turn very little of it into the omega-3 they use, so it's no swap for fish.` : "none listed"}
+                      </Text>
+                    </View>
+                    {omegaRating?.label ? (
+                      <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 18, marginTop: 8 }}>Omega balance: {omegaRating.label}</Text>
+                    ) : null}
+                    <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 17, marginTop: 10 }}>
+                      <Text style={{ fontWeight: "700" }}>Look for: </Text>
+                      fish oil, salmon oil, sardines, anchovy, herring, mackerel or krill, named and high on the list.
+                    </Text>
+                    <Text style={{ color: t.text, fontSize: 12.5, lineHeight: 18, marginTop: 8 }}>
+                      Hershey gets fish oil for his joints, once his poops are steady. I look for a high omega-3
+                      (EPA + DHA) number from quality fish.{isKibble ? " The fish oil in a kibble usually isn't enough for real support." : ""} — Kyle
+                    </Text>
+                    <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 17, marginTop: 8 }}>
+                      📚 In a randomised trial, 82% of arthritic dogs on a fish-oil-rich food put more weight on
+                      their legs, vs 38% on regular food (Roush 2010, Kansas State).
+                    </Text>
+                  </View>
+                );
+              })()}
+              {tabsOn && scanTab === "gut" && (
+                <View style={{ marginHorizontal: 16 }}>
+                  {/* 🦠 GUT CHECK (Kyle, 2026-12-09: "look for probiotics and prebiotics and show them
+                      what ingredients to look for"). Display only; the GUT score is unchanged. */}
+                  {ingredients.length > 0 && (() => {
+                    const g = gutFinds(ingredients);
+                    const pro = [...g.probiotics, ...g.fermented];
+                    const isKibble = /kibble/i.test(processing?.method ?? "");
+                    const line = (label: string, found: string[], extra?: string) => (
+                      <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+                        <Text style={{ fontSize: 14 }}>{found.length ? "✅" : "➖"}</Text>
+                        <Text style={{ flex: 1, color: t.text, fontSize: 13.5, lineHeight: 19 }}>
+                          <Text style={{ fontWeight: "700", color: t.textStrong }}>{label}: </Text>
+                          {found.length ? found.join(", ") : "none listed"}
+                          {extra ? <Text style={{ color: t.goodDeep, fontWeight: "700" }}>{` (${extra})`}</Text> : null}
+                        </Text>
+                      </View>
+                    );
+                    return (
+                      <View style={{ backgroundColor: t.surface, borderRadius: 16, borderWidth: 1, borderColor: t.border, padding: 14, marginBottom: 12 }}>
+                        <Text style={{ color: t.textStrong, fontSize: 16, fontWeight: "800" }}>🦠 Gut check</Text>
+                        {line("Probiotics", pro, g.strong.length ? `a strong kind: ${g.strong.join(", ")}` : undefined)}
+                        {line("Prebiotics (food for the good bacteria)", g.prebiotics)}
+                        <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 17, marginTop: 10 }}>
+                          <Text style={{ fontWeight: "700" }}>Look for: </Text>
+                          probiotics like Bacillus coagulans or subtilis, S. boulardii, L. rhamnosus, or several
+                          strains (labels often say &quot;…fermentation product&quot;); prebiotics like chicory root
+                          (inulin), FOS, MOS, beet pulp or pumpkin.
+                        </Text>
+                        {isKibble && (
+                          <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 17, marginTop: 6 }}>
+                            The probiotic in a kibble isn&apos;t enough for real support. Hershey gets his own every
+                            day. — Kyle
+                          </Text>
+                        )}
+                      </View>
+                    );
+                  })()}
+
+                </View>
+              )}
+              {tabsOn && scanTab === "enzymes" && (() => {
+                const proc = scoreV2?.processing ?? processing?.method ?? "";
+                const step = PROCESSING_LADDER.find((m) => proc.toLowerCase().startsWith(m.method.toLowerCase()));
+                const added = ingredients.filter((i) => ENZYME_RE.test(i));
+                const fromFood = ingredients.filter((i) => /\b(tripe|pancreas)\b/i.test(i));
+                const isKibble = /kibble/i.test(proc);
+                return (
+                  <View style={{ marginHorizontal: 16, marginBottom: 14, backgroundColor: t.surface, borderRadius: 16, borderWidth: 1, borderColor: t.border, padding: 14 }}>
+                    <Text style={{ color: t.textStrong, fontSize: 16, fontWeight: "800" }}>⚗️ Enzymes</Text>
+                    {step ? (
+                      <Text style={{ color: t.text, fontSize: 13.5, lineHeight: 19, marginTop: 8 }}>
+                        <Text style={{ fontWeight: "700", color: t.textStrong }}>{step.icon} {step.method}: </Text>
+                        natural enzymes left: {step.enzymes.toLowerCase()} (heat: {step.heat}).
+                      </Text>
+                    ) : null}
+                    <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+                      <Text style={{ fontSize: 14 }}>{added.length ? "✅" : "➖"}</Text>
+                      <Text style={{ flex: 1, color: t.text, fontSize: 13.5, lineHeight: 19 }}>
+                        <Text style={{ fontWeight: "700", color: t.textStrong }}>Enzymes added: </Text>
+                        {added.length ? added.join(", ") : "none listed"}
+                      </Text>
+                    </View>
+                    {fromFood.length > 0 && (
+                      <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+                        <Text style={{ fontSize: 14 }}>✅</Text>
+                        <Text style={{ flex: 1, color: t.text, fontSize: 13.5, lineHeight: 19 }}>
+                          <Text style={{ fontWeight: "700", color: t.textStrong }}>Natural enzymes from food: </Text>
+                          {fromFood.join(", ")}
+                        </Text>
+                      </View>
+                    )}
+                    {isKibble && (
+                      <Text style={{ color: t.text, fontSize: 12.5, lineHeight: 18, marginTop: 10 }}>
+                        On kibble I don&apos;t add enzymes: they&apos;re usually added already. What I do add is a
+                        probiotic and fish oil, because the amounts in kibble aren&apos;t enough. — Kyle
+                      </Text>
+                    )}
+                  </View>
+                );
+              })()}
               {/* Kyle, 2026-12-09: "that biggest concern tab should be moved up more for sure.
                   not at the bottom." Moved here from the end of the report, unchanged. */}
+              {inTab("toxins") && (<>
               {flagged.length > 0 && (
                 <AccordionSection
                   title={`Biggest Concerns (${flagged.length})`}
@@ -13986,6 +14246,8 @@ export default function App() {
               {/* WHY KIBBLE SCORES LOWER (2026-11-29, Kyle: "explain why kibble is inferior —
                   they heat the ingredients up removing their nutrients, then add them back").
                   Full step-by-step stays in "How it's made" below. */}
+              </>)}
+              {inTab("enzymes") && (<>
               {score !== null && scoreV2 && scoreV2.kibbleGrade ? (
                 <View
                   style={{
@@ -14022,6 +14284,8 @@ export default function App() {
 
               {/* Scoring v2 warnings — ❤️ heart, ☣️ possible carcinogens, 🚫 dyes,
                   ⚠️ liver, 🎈 bloat… each names the organ (2026-11-20). */}
+              </>)}
+              {inTab("toxins") && (<>
               {score !== null && scoreV2 && <V2WarningsCard warnings={scoreV2.warnings} />}
 
               {/* ── AT-A-GLANCE SUMMARY (v1.9 remodel, step 3) ────────────────
@@ -14031,6 +14295,8 @@ export default function App() {
                   positive half of `scoreBreakdown` — so nothing new is claimed
                   and nothing below is removed. The full detail still lives in
                   the tabs; this is the summary that was missing above them. */}
+              </>)}
+              {inTab("hidden") && (<>
               {scanned && (flagged.length > 0 || scoreBreakdown.some((b) => b.value > 0)) && (
                 <View style={{ marginHorizontal: 16, marginBottom: 14, gap: 10 }}>
                   {flagged.length > 0 && (
@@ -14070,6 +14336,8 @@ export default function App() {
               )}
               {/* Scan-only chrome. Hidden in Learn mode — there's nothing to go
                   back to and no product to name. */}
+              </>)}
+              {inTab("hidden") && (<>
               {!learnMode && (
                 <TouchableOpacity
                   style={styles.backBtnTop}
@@ -14081,6 +14349,8 @@ export default function App() {
                   <Text style={styles.backBtnTopText}>← Scan Again</Text>
                 </TouchableOpacity>
               )}
+              </>)}
+              {inTab("hidden") && (<>
               {learnMode ? null : (!productName || productName === "Scanned Product" || productName === "Analyzed Product") ? (
                 <TextInput
                   style={{
@@ -14110,6 +14380,8 @@ export default function App() {
                   accident and it was stuck — you should be able to switch between them").
                   Uses v2's type, which knows Wet and Homemade (the old badge below
                   doesn't). The picker opens on its own when the type is unknown. */}
+              </>)}
+              {inTab("sourcing") && (<>
               {USE_SCORING_V2 && scoreV2 && !!rawIngredientsText && !isTreatScan && (
                 <View style={{ paddingHorizontal: 16, marginTop: 6, marginBottom: 4 }}>
                   {scoreV2.processing !== "Unknown" && (
@@ -14188,6 +14460,8 @@ export default function App() {
                   )}
                 </View>
               )}
+              </>)}
+              {inTab("sourcing") && (<>
               {!(USE_SCORING_V2 && scoreV2) && processing && !processing.rating.includes("Unknown") && (
                 <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16, marginTop: 4, marginBottom: 4 }}>
                   <View style={{
@@ -14204,6 +14478,8 @@ export default function App() {
                   </View>
                 </View>
               )}
+              </>)}
+              {inTab("sourcing") && (<>
               {!(USE_SCORING_V2 && scoreV2) && (!processing || processing.rating.includes("Unknown")) && rawIngredientsText && !isTreatScan && (
                 <View style={{ paddingHorizontal: 16, marginTop: 8, marginBottom: 4 }}>
                   <Text style={{ color: t.textDim, fontSize: 12, marginBottom: 6 }}>What type of food is this?</Text>
@@ -14237,6 +14513,8 @@ export default function App() {
                   </View>
                 </View>
               )}
+              </>)}
+              {inTab("sourcing") && (<>
               {dataSource !== "" && (
                 <Text style={styles.dataSource}>{dataSource}</Text>
               )}
@@ -14246,6 +14524,8 @@ export default function App() {
                   no way to swap in the real bag. The photo is saved under this barcode (the same
                   save a "not found" barcode uses), so the next scan of this bag is the owner's own
                   label. Our own rows aren't offered: the database doesn't let a photo overwrite them. */}
+              </>)}
+              {inTab("hidden") && (<>
               {lastBarcode !== "" && /Open (Pet )?Food Facts|Supabase Database/.test(dataSource) && (
                 <Text
                   onPress={() => {
@@ -14264,6 +14544,8 @@ export default function App() {
               )}
               {/* AAFCO status (one of CLAUDE.md's must-render items — it was computed but never shown).
                   Only when the label actually says something about AAFCO. 2026-12-01. */}
+              </>)}
+              {inTab("sourcing") && (<>
               {aafcoStatus !== "" && !aafcoStatus.startsWith("❓") && (
                 <Text style={styles.dataSource}>
                   {aafcoStatus}. "Complete and balanced" means it meets minimum nutrient levels — not that
@@ -14273,6 +14555,8 @@ export default function App() {
 
               {/* Same disclaimer as the home screen. A user who lands straight on a
                   score should see it without having to go looking. */}
+              </>)}
+              {inTab("hidden") && (<>
               <Text
                 style={{
                   color: t.textFaint,
@@ -14285,6 +14569,8 @@ export default function App() {
                 {DISCLAIMER}
               </Text>
 
+              </>)}
+              {inTab("hidden") && (<>
               {recallAlert?.found && (
                 <TouchableOpacity
                   style={{
@@ -14316,6 +14602,8 @@ export default function App() {
 
               {/* Kyle's note. Set as a pull-quote with a rule down the left, not italics —
                   long italic paragraphs are genuinely hard to read on a phone. */}
+              </>)}
+              {inTab("improve") && (<>
               {score !== null && (
                 <View style={{ backgroundColor: t.surfaceAlt, borderRadius: 18, padding: 18, marginHorizontal: 16, marginTop: 6, marginBottom: 14, borderWidth: 1, borderColor: t.border, borderLeftWidth: 3, borderLeftColor: t.good }}>
                   <Text style={{ color: t.text, fontSize: 14, lineHeight: 22 }}>
@@ -14333,6 +14621,8 @@ export default function App() {
 
                   It invents nothing. Every item is already computed by the
                   scorer; this only decides what surfaces first. */}
+              </>)}
+              {inTab("hidden") && (<>
               {score !== null && (() => {
                 const items: { text: string; tone: string }[] = [];
 
@@ -14451,6 +14741,8 @@ export default function App() {
                 );
               })()}
 
+              </>)}
+              {inTab("improve") && (<>
               {score !== null && (
                 <View style={{ backgroundColor: t.dcmTint, borderRadius: 18, padding: 18, marginHorizontal: 16, marginBottom: 14, borderWidth: 1, borderColor: t.dcmDeep }}>
                   <Text style={{ color: t.infoSoft, fontSize: 11, fontWeight: "800", marginBottom: 8, textTransform: "uppercase", letterSpacing: 1.1 }}>
@@ -14474,6 +14766,8 @@ export default function App() {
                   and food-specific starter questions. Questions go through
                   askAboutSection → the same 5-free paywall. Topic matches jump to that
                   topic on the Learn tab. */}
+              </>)}
+              {inTab("hidden") && (<>
               {score !== null && (
                 <View
                   style={{
@@ -14576,6 +14870,8 @@ export default function App() {
 
               {/* Compare two foods. Either save this one as the baseline, or — if a
                   baseline is already saved — jump straight to the head-to-head. */}
+              </>)}
+              {inTab("hidden") && (<>
               {score !== null && (
                 <TouchableOpacity
                   onPress={() => {
@@ -14615,6 +14911,8 @@ export default function App() {
 
               {/* Persistent reminder that a food is queued for comparison, so the
                   saved state isn't invisible once the confirmation fades. */}
+              </>)}
+              {inTab("hidden") && (<>
               {compareFood && compareFood.name === productName && (
                 <View style={{
                   marginHorizontal: 16, marginBottom: 14, padding: 12,
@@ -14633,6 +14931,8 @@ export default function App() {
               {/* Shop (Kyle's Amazon Associates links, 2026-11-27). A real product scoring C or
                   better gets a link to itself; below that, a link to higher-rated options —
                   PawGrade doesn't push people toward a food it graded D or F. */}
+              </>)}
+              {inTab("hidden") && (<>
               {score !== null && isRealProductName(productName) && (
                 <TouchableOpacity
                   onPress={() => {
@@ -14659,12 +14959,16 @@ export default function App() {
                   <Text style={{ color: t.textMuted, fontSize: 20, fontWeight: "700" }}>›</Text>
                 </TouchableOpacity>
               )}
+              </>)}
+              {inTab("hidden") && (<>
               {score !== null && isRealProductName(productName) && (
                 <Text style={{ color: t.textDim, fontSize: 11, textAlign: "center", marginBottom: 14, marginTop: 4 }}>{AMAZON_DISCLOSURE}</Text>
               )}
 
               {/* 💲 Good for the money? — a second grade, quality vs price (lib/scoring-v2 valueFor).
                   The owner types the price they see; we never show a price ourselves. */}
+              </>)}
+              {inTab("hidden") && (<>
               {score !== null && scoreV2 && (() => {
                 const v = valueFor(score, parseFloat(valuePrice.replace(/[^0-9.]/g, "")), parseFloat(valueLbs.replace(/[^0-9.]/g, "")), scoreV2.processing);
                 const box = { flex: 1, backgroundColor: t.surface, color: t.textStrong, borderRadius: 10, borderWidth: 1, borderColor: t.border, paddingVertical: 10, paddingHorizontal: 12, fontSize: 15 } as const;
@@ -14716,12 +15020,16 @@ export default function App() {
                 );
               })()}
 
+              </>)}
+              {inTab("hidden") && (<>
               {scoreV2 && (
                 <View style={styles.section}>
                   <Text style={styles.sectionTitle}>Why This Grade</Text>
                   <V2Breakdown result={scoreV2} />
                 </View>
               )}
+              </>)}
+              {inTab("sourcing") && (<>
               {scoreV2 && (
                 <AccordionSection title="🔥 How it's made — best to worst" door="whats-in-it">
                   <V2ProcessingChart current={scoreV2.processing} />
@@ -14729,11 +15037,15 @@ export default function App() {
                   <V2PesticideList />
                 </AccordionSection>
               )}
+              </>)}
+              {inTab("hidden") && (<>
               {scoreV2 && (
                 <AccordionSection title="⭐ What a top-scoring food looks like" door="whats-in-it">
                   <V2ExampleFoods />
                 </AccordionSection>
               )}
+              </>)}
+              {inTab("hidden") && (<>
               {!scoreV2 && scoreBreakdown.length > 0 && (
                 <View style={styles.section}>
                   <Text style={styles.sectionTitle}>Why This Score</Text>
@@ -14766,6 +15078,8 @@ export default function App() {
                 </View>
               )}
 
+              </>)}
+              {inTab("hidden") && (<>
               {!nutritionalProfile && scanned && (
                 <View style={styles.section}>
                   <Text style={styles.sectionTitle}>Guaranteed Analysis</Text>
@@ -14778,6 +15092,8 @@ export default function App() {
                   </View>
                 </View>
               )}
+              </>)}
+              {inTab("hidden") && (<>
               {nutritionalProfile && (
                 <View style={styles.section}>
                   <Text style={styles.sectionTitle}>Guaranteed Analysis</Text>
@@ -14818,6 +15134,8 @@ export default function App() {
               {/* The carbohydrate evidence. Shown when a food leans carb-heavy, because
                   that's when an owner is being told "dogs need energy from grains" by
                   someone selling the bag. */}
+              </>)}
+              {inTab("hidden") && (<>
               {highCarbs.length >= 2 && (
                 <AccordionSection
                   title="🌾 Do dogs need carbs?"
@@ -15006,6 +15324,8 @@ export default function App() {
               {/* Bloat / GDV. Sits next to the carb section because both are about
                   HOW a dog is fed rather than what's in the bag — and because this
                   is the one feeding decision that can kill a dog in an afternoon. */}
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection
                   title="🚨 Bloat (GDV)"
@@ -15139,6 +15459,8 @@ export default function App() {
               {/* Lifespan. Deliberately its own section rather than folded into bloat —
                   this is the single biggest lever an owner has and it shouldn't arrive
                   as a footnote to a safety warning. */}
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection
                   title="⏳ How long he lives"
@@ -15207,6 +15529,8 @@ export default function App() {
               {/* Deficiency checklist. Sign-first, because an owner starts from what
                   they can see. The context block goes ABOVE the list on purpose —
                   handing someone deficiency signs without base rates causes harm. */}
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection
                   title="🔎 Is my dog missing something?"
@@ -15276,6 +15600,8 @@ export default function App() {
               {/* Home-cooked builder. A GAP DETECTOR, not a recipe generator —
                   because the literature says recipe generators are exactly where
                   this goes wrong, including ones written by vets. */}
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection
                   title="🍳 Build a home-cooked bowl"
@@ -15740,6 +16066,8 @@ export default function App() {
                   research. Sits above the calculator because you need to know
                   WHICH source you're buying before the arithmetic is worth
                   doing. The calculator below is untouched. */}
+              </>)}
+              {inTab("hidden") && (<>
               <AccordionSection
                 title="🐟 Fish oil & omega-3"
                   topic="Omega-3"
@@ -15887,6 +16215,8 @@ export default function App() {
                   Labels rarely give EPA/DHA, so the marine-share slider makes the
                   guess explicit instead of hiding it.
                   Off since 2026-12-02 (SHOW_OMEGA_CALCULATOR) — Kyle: hide the dose tools for now. */}
+              </>)}
+              {inTab("hidden") && (<>
               {SHOW_OMEGA_CALCULATOR && (
               <AccordionSection
                 title="🧮 Omega-3 calculator"
@@ -16061,6 +16391,8 @@ export default function App() {
               )}
 
               {/* AAFCO reference table. Transcribed from the source document. */}
+              </>)}
+              {inTab("hidden") && (<>
               <AccordionSection
                 title="📋 AAFCO minimums & maximums"
                   topic="AAFCO"
@@ -16136,6 +16468,8 @@ export default function App() {
 
               {/* Deficiency signs. Framed as "how to recognise", not "what to fear" —
                   on complete food these are rare, and the section says so first. */}
+              </>)}
+              {inTab("hidden") && (<>
               <AccordionSection
                 title="🔍 Deficiency signs"
                   topic="Deficiency signs"
@@ -16199,6 +16533,8 @@ export default function App() {
 
               {/* Medicinal mushrooms. Heavily marketed, thinly evidenced in dogs —
                   so the section leads with how much is actually known. */}
+              </>)}
+              {inTab("hidden") && (<>
               <AccordionSection
                 title="🍄 Medicinal mushrooms"
                   topic="Mushrooms"
@@ -16384,6 +16720,8 @@ export default function App() {
 
               {/* Collagen. Its own section because the type II distinction is genuinely
                   counterintuitive and owners routinely buy the wrong thing. */}
+              </>)}
+              {inTab("hidden") && (<>
               <AccordionSection
                 title="🦴 Collagen — the three types"
                   topic="Collagen"
@@ -16471,6 +16809,8 @@ export default function App() {
 
               {/* Life stages. Exists because "adult maintenance" confuses everyone, and
                   the reason it's confusing is that the category system is incomplete. */}
+              </>)}
+              {inTab("hidden") && (<>
               <AccordionSection
                 title="🎂 Puppy, adult, senior"
                   topic="Life stages"
@@ -16542,6 +16882,8 @@ export default function App() {
 
               {/* Organ profiles. Only shows the organs actually in this food, so it
                   reads as information about the bag rather than a textbook. */}
+              </>)}
+              {inTab("sourcing") && (<>
               {(() => {
                 const low = ingredients.map((i) => i.toLowerCase());
                 const found = ORGAN_PROFILES.filter((o) => low.some((ing) => ing.includes(o.term)));
@@ -16605,6 +16947,8 @@ export default function App() {
 
               {/* Named vs generic meals. The distinction owners are most often given
                   backwards: "meal = bad" is wrong, "unnamed = bad" is right. */}
+              </>)}
+              {inTab("sourcing") && (<>
               {(() => {
                 const low = ingredients.map((i) => i.toLowerCase());
                 const generic = ingredients.filter((_, i) =>
@@ -16670,6 +17014,8 @@ export default function App() {
               })()}
 
               {/* Protein profile — allergen risk tracks exposure, not badness. */}
+              </>)}
+              {inTab("sourcing") && (<>
               {(() => {
                 const proteins = findProteins(ingredients);
                 if (proteins.length === 0) return null;
@@ -16725,6 +17071,8 @@ export default function App() {
               })()}
 
               {/* Ingredient splitting — the other way the ordering rule gets worked around. */}
+              </>)}
+              {inTab("hidden") && (<>
               {(() => {
                 const splits = findSplitIngredients(ingredients);
                 if (splits.length === 0) return null;
@@ -16762,6 +17110,8 @@ export default function App() {
               {/* Sulfite preservatives. Its own callout because the mechanism is
                   specific and serious: the preservative destroys the very nutrient
                   the label promises. Fires whenever a sulfite is detected. */}
+              </>)}
+              {inTab("toxins") && (<>
               {(() => {
                 const sulfites = ingredients.filter((i) =>
                   /metabisulfite|metabisulphite|sodium sulfite|sulphite|sulfur dioxide/i.test(i),
@@ -16810,6 +17160,8 @@ export default function App() {
 
               {/* The salt divider. Only shown when there's something worth saying —
                   a food with nothing marketing-ish below the line gets no panel. */}
+              </>)}
+              {inTab("hidden") && (<>
               {(() => {
                 const salt = analyseSaltDivider(ingredients);
                 if (!salt || salt.marketing.length === 0) return null;
@@ -16850,6 +17202,8 @@ export default function App() {
               {/* Gut health, both halves. The pairing is the point: probiotics add
                   bacteria, prebiotics feed the ones already there, and almost no
                   other scanner makes that distinction. */}
+              </>)}
+              {inTab("hidden") && (<>
               {(probioticsFound.length > 0 || prebioticsFound.length > 0) && (
                 <View
                   style={{
@@ -16896,6 +17250,8 @@ export default function App() {
               {/* Breed-specific copper warning. Only fires when BOTH are true: this dog
                   is a copper-sensitive breed AND the food contains inorganic copper.
                   Shown as a warning, never a score change — see COPPER_SENSITIVE_BREEDS. */}
+              </>)}
+              {inTab("toxins") && (<>
               {(() => {
                 if (!dogProfileBreed) return null;
                 const breedLower = dogProfileBreed.toLowerCase();
@@ -16973,6 +17329,8 @@ export default function App() {
 
               {/* Where the omega-3 actually comes from. Only shown when there IS
                   omega-3 to talk about — an empty "no omega sources" panel is noise. */}
+              </>)}
+              {inTab("omega") && (<>
               {(() => {
                 const low = ingredients.map((i) => i.toLowerCase());
                 const marine = ingredients.filter((_, idx) =>
@@ -17653,6 +18011,8 @@ export default function App() {
                 );
               })()}
 
+              </>)}
+              {inTab("enzymes") && (<>
               {ingredients.length > 0 && (
                 <AccordionSection
                   title="🔥 What heat does to nutrients"
@@ -17700,6 +18060,8 @@ export default function App() {
               {/* Vitamins & minerals check (2026-11-19, Kyle). Food-relevant, so it
                   renders on the scan (no learn door). Open by default for bowls
                   with no premix — that's where the gaps are real. */}
+              </>)}
+              {inTab("hidden") && (<>
               {ingredients.length > 0 && (
                 <AccordionSection
                   title="🧪 Vitamins & minerals check"
@@ -17715,6 +18077,8 @@ export default function App() {
                 </AccordionSection>
               )}
 
+              </>)}
+              {inTab("hidden") && (<>
               {ingredients.length > 0 && (
                 <AccordionSection
                   title="Ingredient Breakdown"
@@ -17857,6 +18221,8 @@ export default function App() {
                 </AccordionSection>
               )}
 
+              </>)}
+              {inTab("sourcing") && (<>
               {ingredients.length > 0 && (
                 <AccordionSection
                   title="🔬 Mineral forms — chelate vs sulfate vs oxide"
@@ -17876,6 +18242,8 @@ export default function App() {
               {/* DCM heart-risk pattern — its own indigo, its own card, never folded
                   into general "concerns". Presentation-only classification (see
                   getDCMPattern above); does not touch the score. */}
+              </>)}
+              {inTab("toxins") && (<>
               {ingredients.length > 0 && (() => {
                 const dcmResult = getDCMPattern(ingredients);
                 return (
@@ -17972,10 +18340,14 @@ export default function App() {
                 );
               })()}
 
+              </>)}
+              {inTab("improve") && (<>
               {TOPPERS_LOWER && score !== null && (
                 <BowlToppers ingredients={ingredients} processing={processing} omegaLabel={omegaRating?.label} />
               )}
 
+              </>)}
+              {inTab("improve") && (<>
               {score !== null && (
                 <View style={styles.section}>
                   <Text style={styles.sectionTitle}>Make it better</Text>
@@ -18144,6 +18516,8 @@ export default function App() {
                 </View>
               )}
 
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection title="🐾 Hershey's Protocol"
                   // Moved off the scan results 2026-11-17 (Kyle): his whole
@@ -18153,6 +18527,8 @@ export default function App() {
                 </AccordionSection>
               )}
 
+              </>)}
+              {inTab("improve") && (<>
               {scoreBreakdown.length > 0 && (
                 <AccordionSection
                     title="💊 Recommended Supplements"
@@ -18180,6 +18556,8 @@ export default function App() {
                 </AccordionSection>
               )}
 
+              </>)}
+              {inTab("improve") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection title="🛒 Grocery Store Finds"
                   door="what-to-do">
@@ -18259,6 +18637,8 @@ export default function App() {
                 </AccordionSection>
               )}
 
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection title="🏭 The Kibble Problem"
                   topic="Kibble"
@@ -18267,6 +18647,8 @@ export default function App() {
                 </AccordionSection>
               )}
 
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection title="📚 More Facts About Pet Food"
                   topic="Recalls & facts"
@@ -18275,6 +18657,8 @@ export default function App() {
                 </AccordionSection>
               )}
 
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection title="❤️ Heart Support"
                   topic="Heart"
@@ -18294,6 +18678,8 @@ export default function App() {
                 </AccordionSection>
               )}
 
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection title="🧬 Lumps, Bumps & Lipomas"
                   topic="Lipomas"
@@ -18308,6 +18694,8 @@ export default function App() {
                   as a verdict on one bag. Added 2026-08-25 at Kyle's request —
                   same component the results screen uses, minus the "in this
                   food" lines. New "Mineral forms" chip in LEARN_TOPICS. */}
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection
                   title="🔬 Mineral forms"
@@ -18329,6 +18717,8 @@ export default function App() {
                   is the organism you're adding and how to actually give it. The
                   SEQUENCE block is the important one: almost every failed
                   probiotic protocol is a sequencing failure, not a product one. */}
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection
                   title="🦠 Probiotics"
@@ -18450,6 +18840,8 @@ export default function App() {
                   throat-clear that everyone files under allergies — so the value
                   here is entirely in catching it early. The collar study is placed
                   near the top on purpose: it's the guilt every owner arrives with. */}
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection
                   title="🫁 Larynx & GOLPP"
@@ -18557,6 +18949,8 @@ export default function App() {
                   terrified. The most useful thing this app can do is hand them
                   the DISCRIMINATOR so the fear has somewhere to land — and the
                   survivor stories, because hope is load-bearing here. */}
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection
                   title="🎗️ Lymphoma & lymph nodes"
@@ -18708,6 +19102,8 @@ export default function App() {
                   one story at three zoom levels: the ecosystem, the barrier,
                   and what overgrows when the barrier fails. New "Leaky gut"
                   chip in LEARN_TOPICS. */}
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection
                   title="🧱 Leaky gut"
@@ -18794,6 +19190,8 @@ export default function App() {
 
               {/* Joints (2026-11-18). Kyle's #3 topic; was a search placeholder in
                   Most popular. QuickTopic only — no long guide exists yet. */}
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection
                   title="🦴 Joints & arthritis"
@@ -18814,6 +19212,8 @@ export default function App() {
                   health on purpose — recurring yeast is a gut story, and the
                   two sections are read together. New "Yeast" chip in
                   LEARN_TOPICS. */}
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection
                   title="🍄‍🟫 Yeast — the “Frito” problem"
@@ -18900,6 +19300,8 @@ export default function App() {
                 </AccordionSection>
               )}
 
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection
                   title="🦠 Gut health"
@@ -19172,6 +19574,8 @@ export default function App() {
                   scoreBreakdown, so the TCVM chip actually opens something without
                   a scan — the two Protein Energetics sections are gated on
                   scoreBreakdown.length and therefore render nothing in Learn. */}
+              </>)}
+              {inTab("hidden") && (<>
               {(score !== null || learnMode) && (
                 <AccordionSection
                   title="🌿 TCVM food therapy"
@@ -19335,6 +19739,8 @@ export default function App() {
               )}
 
 
+              </>)}
+              {inTab("hidden") && (<>
               {scoreBreakdown.length > 0 && (
                 <AccordionSection title="🌿 Protein Energetics (TCVM)"
                   topic="TCVM"
@@ -19367,6 +19773,8 @@ export default function App() {
                 </AccordionSection>
               )}
 
+              </>)}
+              {inTab("always") && (<>
               <View style={styles.bottomDisclaimer}>
                 <Text style={styles.bottomDisclaimerText}>
                   ⚖️ For informational and educational purposes only. This is
@@ -19387,6 +19795,7 @@ export default function App() {
                   </Text>
                 </TouchableOpacity>
               </View>
+              </>)}
               </>
               )}
             </>
