@@ -235,6 +235,22 @@ export function proteinEnergetics(ing: string): 'Warming' | 'Neutral' | 'Cooling
 
 /** Dyes and possible carcinogens (BIG_FLAGS). Kyle, 2026-12-09: low on the list means "don't worry
  *  about it", EXCEPT these: they matter at any amount, so the results list never calls them small. */
+/** A starch the carb-position rule charges for (not peas/lentils, not gluten or protein
+ *  concentrates). The simple results tag these "Filler" (Kyle, 2026-12-09). */
+export function isFillerCarb(ing: string): boolean {
+  const l = ing.toLowerCase();
+  return STARCH.test(l) && !isPulse(l) && !/\b(gluten|protein)\b/.test(l);
+}
+/** Plant protein that pads the protein number (soybean meal, corn protein meal…). */
+export function isPlantProteinBooster(ing: string): boolean {
+  const l = ing.toLowerCase();
+  return PLANT_PROTEIN.some((p) => l.includes(p));
+}
+/** Plant omega-3 (ALA): flax, chia, hemp. Kyle, 2026-12-09: "emphasize the false omega… the one
+ *  dogs can't convert." Dogs turn very little ALA into the EPA/DHA they use. */
+export function isPlantOmega(ing: string): boolean {
+  return /\b(flax|flaxseeds?|linseed|chia|hemp ?seeds?|hemp seed oil|hemp hearts?)\b/.test(ing.toLowerCase());
+}
 export function isAlwaysAvoid(ing: string): boolean {
   const l = ing.toLowerCase();
   return BIG_FLAGS.some((f) => f.re.test(l));

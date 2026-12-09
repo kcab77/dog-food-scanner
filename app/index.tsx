@@ -28,7 +28,7 @@ import { auditIngredientList } from "../lib/ingredientDatabase";
 import { analyzeIngredients } from "../lib/ingredientLookup";
 import { getDogProfile, getSession, logEvent, logScan, submitFeedback } from "../lib/supabase";
 import { t, scoreColor, scoreLabelEmoji } from "../lib/theme";
-import { scoreFoodV2, valueFor, detectProcessing, type V2Result, type V2Category, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER, proteinEnergetics, isAlwaysAvoid } from "../lib/scoring-v2";
+import { scoreFoodV2, valueFor, detectProcessing, type V2Result, type V2Category, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER, proteinEnergetics, isAlwaysAvoid, isFillerCarb, isPlantProteinBooster, isPlantOmega } from "../lib/scoring-v2";
 import { AMAZON_DISCLOSURE, AMAZON_BETTER_OPTIONS_URL, amazonSearchUrl, isRealProductName } from "../lib/affiliate";
 import { loadMyFoods, rememberFood, forgetFood, clearMyFoods, whenScanned, type MyFood } from "../lib/myFoods";
 import { guideFor } from "../lib/scoring-v2-notes";
@@ -8990,8 +8990,11 @@ export default function App() {
   const [compareSavedNotice, setCompareSavedNotice] = useState(false);
   // SIMPLE RESULTS (see SIMPLE_RESULTS). Closed again on every new food.
   const [showFullReport, setShowFullReport] = useState(false);
+  // The folded "Vitamins" / "Minerals" rows in the simple list (2026-12-09), tap to open.
+  const [openSimpleGroups, setOpenSimpleGroups] = useState<Record<string, boolean>>({});
   useEffect(() => {
     setShowFullReport(false);
+    setOpenSimpleGroups({});
   }, [productName]);
 
   const saveForComparison = () => {
@@ -13557,83 +13560,171 @@ export default function App() {
                           TCVM: 🔥 warming · ❄️ cooling · no symbol = neutral or not on the chart
                         </Text>
                       </View>
-                      {ingredients.map((item, i) => {
-                        // Same categories and colours as the Ingredient Breakdown pills
-                        // in the full report, so the two views never disagree.
-                        const harm = flagged.find((f) => f.name === item);
-                        const l = item.toLowerCase();
-                        const isGood =
-                          omega3Found.includes(item) ||
-                          fiberFound.includes(item) ||
-                          ORGAN_MEATS.some((o) => l.includes(o) && !l.includes("meal")) ||
-                          SUPERFOODS.some((s) => l.includes(s)) ||
-                          WHOLE_FOOD_PRODUCE.some((p) => l.includes(p)) ||
-                          ANTI_INFLAMMATORY_FOODS.some((a) => l.includes(a)) ||
-                          PROBIOTIC_SOURCES.some((pb) => l.includes(pb));
-                        const isMeal = meals.includes(item);
-                        const isLegume = legumes.includes(item);
-                        const isTrace = saltDust.has(item);
-                        // Kyle, 2026-12-09: low on the list = don't worry about it, EXCEPT
-                        // dyes and possible carcinogens (and toxic-tier items), which matter
-                        // at any amount. The scorer treats them the same way.
-                        const alwaysAvoid = isAlwaysAvoid(item) || harm?.severity === "toxic";
-                        const lowWorry = isTrace && !alwaysAvoid && (!!harm || isLegume || isMeal);
-                        const temp = ingredientTemp(item);
-                        const tempIcon = temp === "Warming" ? " 🔥" : temp === "Cooling" ? " ❄️" : "";
-                        const color = alwaysAvoid
-                          ? t.critical
-                          : harm
-                          ? SEVERITY_COLORS[harm.severity]
-                          : isLegume
-                            ? t.dcm
-                            : isGood
-                              ? t.goodDeep
-                              : isMeal
-                                ? t.high
-                                : t.textDim;
-                        // Calm words on purpose ("not scare the customer"): no "toxic",
-                        // no red banners. The detail sheet carries the full story.
-                        const tag = alwaysAvoid
-                          ? "Avoid"
-                          : lowWorry
-                          ? "Low worry"
-                          : harm
-                          ? harm.severity === "severe"
-                            ? "Concern"
-                            : "Watch"
-                          : isLegume
-                            ? "Watch"
-                            : isGood
-                              ? "Good"
-                              : isMeal
-                                ? "Watch"
-                                : "";
-                        return (
+                      {(() => {
+                        // Kyle, 2026-12-09: "an ingredient, a short sentence about if it's good or
+                        // not… keep it very simple." The sentence is the same "why" the ingredient
+                        // breakdowns already carry (guideFor), so the two never disagree.
+                        const VIT_RE = /\b(vitamin|niacin(amide)?|thiamine?|riboflavin|pantothenate|pyridoxine|folic|biotin|choline|ascorb\w*|cobalamin|cyanocobalamin|cholecalciferol|retinyl|inositol)\b|\bb-?12\b|\bd-?3\b/;
+                        const MIN_RE = /\b(zinc|iron|ferrous|ferric|copper|cupric|manganese|manganous|selenium|selenate|iodine|iodate|iodide|cobalt|magnesium|potassium|calcium|chloride|sulfate|sulphate|proteinate|chelate|oxide|carbonate|phosphate)\b/;
+                        const infos = ingredients.map((item, i) => {
+                          // Same categories and colours as the Ingredient Breakdown pills
+                          // in the full report, so the two views never disagree.
+                          const harm = flagged.find((f) => f.name === item);
+                          const l = item.toLowerCase();
+                          const isGood =
+                            omega3Found.includes(item) ||
+                            fiberFound.includes(item) ||
+                            ORGAN_MEATS.some((o) => l.includes(o) && !l.includes("meal")) ||
+                            SUPERFOODS.some((s) => l.includes(s)) ||
+                            WHOLE_FOOD_PRODUCE.some((p) => l.includes(p)) ||
+                            ANTI_INFLAMMATORY_FOODS.some((a) => l.includes(a)) ||
+                            PROBIOTIC_SOURCES.some((pb) => l.includes(pb));
+                          const isMeal = meals.includes(item);
+                          const isLegume = legumes.includes(item);
+                          const isTrace = saltDust.has(item);
+                          // Kyle, 2026-12-09: low on the list = don't worry about it, EXCEPT
+                          // dyes and possible carcinogens (and toxic-tier items), which matter
+                          // at any amount. The scorer treats them the same way.
+                          const alwaysAvoid = isAlwaysAvoid(item) || harm?.severity === "toxic";
+                          const lowWorry = isTrace && !alwaysAvoid && (!!harm || isLegume || isMeal);
+                          // Rows that cost points say so (2026-12-09): carbs in the top 5 and corn
+                          // above the salt line are "Filler"; plant protein padding is "Watch";
+                          // flax/chia/hemp are "Weak omega" (dogs convert very little ALA).
+                          const filler = !isTrace && ((i < 5 && isFillerCarb(item)) || (/\b(corn|maize)\b/.test(l) && !/\b(gluten|syrup|oil|protein)\b/.test(l)));
+                          const booster = isPlantProteinBooster(item);
+                          const weakOmega = isPlantOmega(item);
+                          // Whole named meat, fish or egg above the salt line.
+                          const namedMeat = !isTrace && !!proteinEnergetics(item) && !/\b(meal|by-?products?|fat|oil|digest|flavou?r|broth|stock|gelatin|plasma|powder)\b/.test(l);
+                          const kind = alwaysAvoid ? "avoid" : lowWorry ? "low" : harm ? "harm" : isLegume ? "legume"
+                            : weakOmega ? "weakOmega" : booster ? "booster" : filler ? "filler"
+                            : isGood || namedMeat ? "good" : isMeal ? "meal" : "none";
+                          const color =
+                            kind === "avoid" ? t.critical
+                            : kind === "low" ? (harm ? SEVERITY_COLORS[harm.severity] : isLegume ? t.dcm : t.high)
+                            : kind === "harm" && harm ? SEVERITY_COLORS[harm.severity]
+                            : kind === "legume" ? t.dcm
+                            : kind === "weakOmega" || kind === "booster" || kind === "filler" ? t.moderate
+                            : kind === "good" ? t.goodDeep
+                            : kind === "meal" ? t.high
+                            : t.textDim;
+                          // Calm words on purpose ("not scare the customer"): no "toxic",
+                          // no red banners. The detail sheet carries the full story.
+                          const tag =
+                            kind === "avoid" ? "Avoid"
+                            : kind === "low" ? "Low worry"
+                            : kind === "harm" ? (harm?.severity === "severe" ? "Concern" : "Watch")
+                            : kind === "legume" || kind === "booster" || kind === "meal" ? "Watch"
+                            : kind === "weakOmega" ? "Weak omega"
+                            : kind === "filler" ? "Filler"
+                            : kind === "good" ? "Good"
+                            : "";
+                          const temp = ingredientTemp(item);
+                          const tempIcon = temp === "Warming" ? " 🔥" : temp === "Cooling" ? " ❄️" : "";
+                          // "Beef fat preserved with mixed tocopherols" would otherwise read as the
+                          // preservative's line (vitamin E), not the fat's.
+                          const why =
+                            /\bfat\b/.test(l) && /tocopherol/.test(l) && !harm
+                              ? "Animal fat, kept fresh with vitamin E (natural)."
+                              : (guideFor(item)?.why ?? "").replace(/^(✅|⚠️|❌|🌿)\s*/u, "");
+                          // After the salt line, plain vitamins and minerals fold into one row each.
+                          // Severe/toxic forms (selenite, menadione) and Avoid items stay on their own.
+                          const foldable = isTrace && !alwaysAvoid && harm?.severity !== "severe" && harm?.severity !== "toxic" && !/tocopherols|preserv/.test(l);
+                          const fold: "vitamins" | "minerals" | null = !foldable ? null : VIT_RE.test(l) ? "vitamins" : MIN_RE.test(l) ? "minerals" : null;
+                          return { item, i, harm, isTrace, alwaysAvoid, lowWorry, color, tag, temp, tempIcon, why, fold };
+                        });
+                        type Info = (typeof infos)[number];
+                        const rowStyle = (faded: boolean, nested: boolean) => ({
+                          flexDirection: "row" as const, alignItems: "center" as const, gap: 10,
+                          paddingLeft: nested ? 30 : 14, paddingRight: 14, paddingVertical: 10,
+                          borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.border,
+                          opacity: faded ? 0.55 : 1,
+                        });
+                        const renderRow = (x: Info, nested: boolean) => (
                           <TouchableOpacity
-                            key={`${item}-${i}`}
-                            onPress={() => handleIngredientTap(item)}
+                            key={`${x.item}-${x.i}`}
+                            onPress={() => handleIngredientTap(x.item)}
                             activeOpacity={0.7}
                             accessibilityRole="button"
-                            accessibilityLabel={`${item}${temp && temp !== "Neutral" ? `, ${temp.toLowerCase()}` : ""}${tag ? `, ${tag}` : ""}. Tap for more.`}
-                            style={{
-                              flexDirection: "row", alignItems: "center", gap: 10,
-                              paddingHorizontal: 14, paddingVertical: 11,
-                              borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.border,
-                              opacity: isTrace && !alwaysAvoid ? 0.55 : 1,
-                            }}
+                            accessibilityLabel={`${x.item}${x.temp && x.temp !== "Neutral" ? `, ${x.temp.toLowerCase()}` : ""}${x.tag ? `, ${x.tag}` : ""}. ${x.why} Tap for more.`}
+                            style={rowStyle(x.isTrace && !x.alwaysAvoid, nested)}
                           >
-                            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }} />
-                            <Text style={{ flex: 1, color: t.text, fontSize: 14.5 }} numberOfLines={2}>
-                              {item}
-                              {tempIcon ? <Text style={{ fontSize: 13 }}>{tempIcon}</Text> : null}
-                            </Text>
-                            {tag ? (
-                              <Text style={{ color: lowWorry ? t.textMuted : color, fontSize: 12, fontWeight: "700" }}>{tag}</Text>
+                            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: x.color }} />
+                            <View style={{ flex: 1 }}>
+                              <Text style={{ color: t.text, fontSize: 14.5, fontWeight: "600" }} numberOfLines={2}>
+                                {x.item}
+                                {x.tempIcon ? <Text style={{ fontSize: 13 }}>{x.tempIcon}</Text> : null}
+                              </Text>
+                              {x.why ? (
+                                <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 17, marginTop: 2 }} numberOfLines={2}>
+                                  {x.why}
+                                </Text>
+                              ) : null}
+                            </View>
+                            {x.tag ? (
+                              <Text style={{ color: x.lowWorry ? t.textMuted : x.color, fontSize: 12, fontWeight: "700" }}>{x.tag}</Text>
                             ) : null}
                             <Text style={{ color: t.textMuted, fontSize: 17, fontWeight: "700" }}>›</Text>
                           </TouchableOpacity>
                         );
-                      })}
+                        const renderGroup = (key: "vitamins" | "minerals", members: Info[]) => {
+                          const open = !!openSimpleGroups[key];
+                          let line = "Added so the food is complete. Normal.";
+                          let tag = "";
+                          let color: string = t.textDim;
+                          if (key === "minerals") {
+                            const f = members.map((m) => m.item.toLowerCase());
+                            const chel = f.filter((x) => /proteinate|chelate|amino acid|glycinate/.test(x)).length;
+                            const sulf = f.filter((x) => /sulfate|sulphate/.test(x)).length;
+                            const oxide = f.filter((x) => /oxide/.test(x)).length;
+                            // Graded chelate > sulfate > oxide (docs/MINERAL_FORMS_CHEATSHEET.md).
+                            if (oxide) { line = "Includes oxides, the poorest form."; tag = "Low worry"; }
+                            else if (chel && chel >= sulf) { line = sulf ? "Mostly chelated, the best-absorbed form. Some sulfates, the middle grade." : "Chelated, the best-absorbed form."; tag = "Good"; color = t.goodDeep; }
+                            else if (sulf) { line = "Mostly sulfates, the middle grade."; tag = "Low worry"; }
+                            else line = "Added minerals. Normal.";
+                          }
+                          const label = `${members.length} added ${key}`;
+                          return (
+                            <TouchableOpacity
+                              key={`group-${key}`}
+                              onPress={() => {
+                                LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                                setOpenSimpleGroups((p) => ({ ...p, [key]: !p[key] }));
+                              }}
+                              activeOpacity={0.7}
+                              accessibilityRole="button"
+                              accessibilityLabel={`${label}. ${line} Tap to ${open ? "hide" : "see"} them.`}
+                              style={rowStyle(true, false)}
+                            >
+                              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }} />
+                              <View style={{ flex: 1 }}>
+                                <Text style={{ color: t.text, fontSize: 14.5, fontWeight: "600" }}>{label}</Text>
+                                <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 17, marginTop: 2 }} numberOfLines={2}>{line}</Text>
+                              </View>
+                              {tag ? <Text style={{ color: tag === "Good" ? color : t.textMuted, fontSize: 12, fontWeight: "700" }}>{tag}</Text> : null}
+                              <Text style={{ color: t.textMuted, fontSize: 15, fontWeight: "700" }}>{open ? "▾" : "▸"}</Text>
+                            </TouchableOpacity>
+                          );
+                        };
+                        const groups = {
+                          vitamins: infos.filter((x) => x.fold === "vitamins"),
+                          minerals: infos.filter((x) => x.fold === "minerals"),
+                        };
+                        const out: JSX.Element[] = [];
+                        const placed = new Set<string>();
+                        for (const x of infos) {
+                          // Fold only when it saves rows (3 or more of a kind).
+                          if (x.fold && groups[x.fold].length >= 3) {
+                            if (!placed.has(x.fold)) {
+                              placed.add(x.fold);
+                              out.push(renderGroup(x.fold, groups[x.fold]));
+                              if (openSimpleGroups[x.fold]) groups[x.fold].forEach((m) => out.push(renderRow(m, true)));
+                            }
+                            continue;
+                          }
+                          out.push(renderRow(x, false));
+                        }
+                        return out;
+                      })()}
                       {saltDust.size > 0 && (
                         <Text style={{ color: t.textMuted, fontSize: 11.5, lineHeight: 16, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8 }}>
                           Faded ones come after the salt on the label: under about 1% of the food, so

@@ -20,6 +20,15 @@ Order: one step at a time, ingredients first.
    Judy or Kyle's holistic sources say. Starts from the 215 breakdowns in `lib/scoring-v2-notes.ts`
    (deductions only today), so good and neutral ingredients need cards too. Same evidence labels, no
    dose numbers.
+   ✅ *Step 1 done 2026-12-09 (Kyle: "an ingredient, a short sentence about if it's good or not… keep it
+   very simple"):* every row in the simple list now shows that ingredient's one-line "why" from
+   `guideFor()` (covers 86 of 89 English ingredients in the database). Rows that cost points say so:
+   **Filler** (carbs in the top 5, corn above salt), **Watch** (plant protein padding), **Weak omega**
+   (flax / chia / hemp — Kyle: "emphasize the false omega… the one dogs can't convert"). Named meat and
+   egg above salt say **Good**. Plain vitamins and minerals after the salt line fold into "13 added
+   vitamins" / "6 added minerals" (tap to open). Selenite, menadione and Avoid items stay on their own.
+   By-products line made plainer: "Parts left after the meat is taken. Could be organs, could be
+   low-grade scraps; the label won't say." ⏳ Still open: selenite/menadione "Low worry" vs "Watch".
 4. **Quality / sourcing list** after the ingredients: where they come from (species, country, how
    it's made). Same job as TODO.md "🌍 Ingredient sourcing".
 5. **What organ a food supports** (heart, liver, kidney…), then breed. Kyle: "brands like Royal Canin

@@ -226,7 +226,8 @@ const RULES: [RegExp, Blueprint][] = [
     study: '📚 No dog trial. Titanium dioxide: IARC Group 2B.',
   }],
   [/^By-products:/, {
-    why: "Leftover parts — you can't tell what's in them.",
+    // Plainer wording, 2026-12-09 (Kyle: "what does leftover bird parts mean").
+    why: "Parts left after the meat is taken. Could be organs, could be low-grade scraps; the label won't say.",
     naturalLabel: "Better swap",
     natural: "Named meat and named organs (chicken liver, beef heart) instead.",
     lookFor: "Higher counts more: top 5 in full, #6–10 at 60%, lower at 40%. Named or not, every by-product counts the same.",
@@ -918,7 +919,8 @@ const FOODS: [RegExp, Blueprint][] = [
   [/\bbeets?\b(?! pulp)/, produce('Beets', 'Fiber, folate and antioxidants.', null)],
   [/\basparagus\b/, produce('Asparagus', 'Fiber, folate and vitamin K.', null)],
   [/\bflax|linseed/, {
-    why: 'Flaxseed — fiber and plant omega-3 (ALA).',
+    // Kyle, 2026-12-09: "emphasize the false omega… the one dogs can't convert."
+    why: "Plant omega-3 (ALA). Dogs turn under 10% of it into the omega-3 they use, so it's no swap for fish.",
     naturalLabel: 'What it gives',
     natural: 'Fiber, lignans, magnesium and ALA omega-3.',
     lookFor: "It doesn't count as fish — dogs turn under 10% of ALA into the EPA/DHA they use.",
@@ -926,7 +928,7 @@ const FOODS: [RegExp, Blueprint][] = [
     study: '📚 No dog trial read yet.',
   }],
   [/\bchia\b/, {
-    why: 'Chia — fiber and plant omega-3 (ALA).',
+    why: 'Plant omega-3 (ALA), like flax. Dogs turn very little of it into the omega-3 they use.',
     naturalLabel: 'What it gives',
     natural: 'Fiber, calcium, phosphorus, magnesium and ALA omega-3.',
     lookFor: "It doesn't count as fish — dogs turn under 10% of ALA into EPA/DHA.",
