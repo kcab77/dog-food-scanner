@@ -225,6 +225,21 @@ const ENERGETICS: { re: RegExp; name: string; temp: 'Warming' | 'Neutral' | 'Coo
   { re: /\banchov(y|ies)\b/, name: 'Anchovy', temp: 'Warming' },
 ];
 
+/** One ingredient's TCVM temperature from Kyle's protein chart above, for colouring its name on the
+ *  results list (Kyle, 2026-12-09). Display only: never scored. Null when the chart doesn't cover it. */
+export function proteinEnergetics(ing: string): 'Warming' | 'Neutral' | 'Cooling' | null {
+  const l = ing.toLowerCase();
+  if (/eggplant/.test(l)) return null;
+  return ENERGETICS.find((x) => x.re.test(l))?.temp ?? null;
+}
+
+/** Dyes and possible carcinogens (BIG_FLAGS). Kyle, 2026-12-09: low on the list means "don't worry
+ *  about it", EXCEPT these: they matter at any amount, so the results list never calls them small. */
+export function isAlwaysAvoid(ing: string): boolean {
+  const l = ing.toLowerCase();
+  return BIG_FLAGS.some((f) => f.re.test(l));
+}
+
 const CAPS: Record<V2Category, [number, number]> = {
   base: [50, 50], protein: [-15, 15], heart: [-18, 0], omega: [-5, 14], organs: [0, 10],
   carbs: [-30, 0], gut: [-2, 6], produce: [-4, 3],

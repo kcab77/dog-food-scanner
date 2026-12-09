@@ -29,7 +29,17 @@ Order: one step at a time, ingredients first.
 6. **A history section for Kyle personally.** To clarify: his own scans, or everyone's scans (that's
    `scripts/scan-report.mjs` today)?
 7. **🐱 Cat food scanner.** After the dog scanner is perfected.
-8. Dog profile without an email (saved on the phone) — it went away with sign-in on 2026-12-09.
+8. **"Type your dog in" and the results customize.** Kyle, 2026-12-09: "on Learn more you can tell
+   them to type their dog in and it customizes it, like for dogs prone to lipoma or heart issues, avoid
+   legumes, etc." Saved on the phone, no email (the old dog profile went away with sign-in on 2026-12-09).
+   Then the rows and the full report flag what matters for THAT dog (heart → legumes, lipomas → …).
+10. ✅ *(code done 2026-12-09)* **Hot/cold on every ingredient + "don't worry if it's low on the list".**
+   Ingredient NAME colour = TCVM (🔥 warming red, ❄️ cooling blue), from Kyle's own lists only: his
+   protein chart (lib/scoring-v2.ts) + the plant lists in TCVM_FOOD_THERAPY. Not on either list →
+   plain, never guessed. **To fill in:** common kibble ingredients with no temperature yet (brown/white
+   rice, barley, peas, lentils, chickpeas, sweet potato, pumpkin, carrots, blueberries, beet pulp…).
+   Tags: after the salt line → "Low worry", EXCEPT dyes / possible carcinogens / toxic tier → "Avoid"
+   wherever they sit (Red 40, Yellow 5/6, BHA, caramel color, titanium dioxide…).
 9. Renew commonsensedog.com before **Jan 1, 2027** (bought via SiteGround, never renewed; the app's
    barcode, label and AI calls all go through it), then custom SMTP (Resend) if sign-in ever comes back.
 

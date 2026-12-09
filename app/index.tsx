@@ -28,7 +28,7 @@ import { auditIngredientList } from "../lib/ingredientDatabase";
 import { analyzeIngredients } from "../lib/ingredientLookup";
 import { getDogProfile, getSession, logEvent, logScan, submitFeedback } from "../lib/supabase";
 import { t, scoreColor, scoreLabelEmoji } from "../lib/theme";
-import { scoreFoodV2, valueFor, detectProcessing, type V2Result, type V2Category, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER } from "../lib/scoring-v2";
+import { scoreFoodV2, valueFor, detectProcessing, type V2Result, type V2Category, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER, proteinEnergetics, isAlwaysAvoid } from "../lib/scoring-v2";
 import { AMAZON_DISCLOSURE, AMAZON_BETTER_OPTIONS_URL, amazonSearchUrl, isRealProductName } from "../lib/affiliate";
 import { loadMyFoods, rememberFood, forgetFood, clearMyFoods, whenScanned, type MyFood } from "../lib/myFoods";
 import { guideFor } from "../lib/scoring-v2-notes";
@@ -2647,6 +2647,30 @@ const TCVM_FOOD_THERAPY: {
     plants: "These hold balance without swinging body temperature in either direction — the default when you're unsure of the pattern.",
   },
 ];
+
+// Per-ingredient hot/cold for the results list (Kyle, 2026-12-09: "every ingredient if
+// possible hot or cold… make the colors hot/cold TCVM for the actual words of the
+// ingredient"). ONLY Kyle's own lists: proteins come from his chart in lib/scoring-v2.ts
+// (ENERGETICS, which wins where the protein lines in TCVM_FOOD_THERAPY above disagree,
+// e.g. pork and salmon), plants and the shellfish his chart doesn't list come from
+// TCVM_FOOD_THERAPY. Keep the two in step. Anything on neither list stays uncoloured
+// rather than guessed. Display only, never scored.
+const TCVM_EXTRA_TEMP: { re: RegExp; temp: "Cooling" | "Warming" }[] = [
+  // Cooling proteins on Kyle's table that the protein chart doesn't cover
+  { re: /\b(alligator|scallops?|clams?|mussels?|octopus|oysters?)\b/, temp: "Cooling" },
+  // Cooling plants
+  { re: /\b(celery|cucumbers?|cabbage|dandelion|lettuce|mushrooms?|radish(es)?|seaweed|kelp|spinach|broccoli|asparagus|cranberr(y|ies)|bananas?|mangos?|mangoes|lemons?|aloe|algae|flax ?seed|flax|peppermint|chamomile|coriander)\b/, temp: "Cooling" },
+  { re: /\bgreen beans?\b/, temp: "Cooling" },
+  { re: /\bapples?\b/, temp: "Cooling" },
+  // Warming plants
+  { re: /\b(oats?|oatmeal|oat groats|sweet rice|glutinous rice|cinnamon|ginger|sage|turmeric)\b/, temp: "Warming" },
+];
+function ingredientTemp(item: string): "Warming" | "Cooling" | "Neutral" | null {
+  const fromChart = proteinEnergetics(item);
+  if (fromChart) return fromChart;
+  const l = item.toLowerCase();
+  return TCVM_EXTRA_TEMP.find((x) => x.re.test(l))?.temp ?? null;
+}
 
 // The Spleen/Stomach rules. Separated out because this is where most owners are
 // unknowingly working against themselves every single day.
@@ -13525,6 +13549,14 @@ export default function App() {
                         <Text style={{ color: t.textMuted, fontSize: 12.5, marginTop: 2, lineHeight: 17 }}>
                           Listed heaviest first. Tap any ingredient to see what it does.
                         </Text>
+                        {/* Name colour = TCVM temperature (Kyle, 2026-12-09). */}
+                        <Text style={{ color: t.textMuted, fontSize: 12, marginTop: 4, lineHeight: 17 }}>
+                          Name colour (TCVM):{" "}
+                          <Text style={{ color: t.tcvmWarm, fontWeight: "700" }}>🔥 warming</Text>
+                          {" · "}
+                          <Text style={{ color: t.tcvmCool, fontWeight: "700" }}>❄️ cooling</Text>
+                          {" · plain = neutral or not on the chart"}
+                        </Text>
                       </View>
                       {ingredients.map((item, i) => {
                         // Same categories and colours as the Ingredient Breakdown pills
@@ -13542,7 +13574,17 @@ export default function App() {
                         const isMeal = meals.includes(item);
                         const isLegume = legumes.includes(item);
                         const isTrace = saltDust.has(item);
-                        const color = harm
+                        // Kyle, 2026-12-09: low on the list = don't worry about it, EXCEPT
+                        // dyes and possible carcinogens (and toxic-tier items), which matter
+                        // at any amount. The scorer treats them the same way.
+                        const alwaysAvoid = isAlwaysAvoid(item) || harm?.severity === "toxic";
+                        const lowWorry = isTrace && !alwaysAvoid && (!!harm || isLegume || isMeal);
+                        const temp = ingredientTemp(item);
+                        const nameColor =
+                          temp === "Warming" ? t.tcvmWarm : temp === "Cooling" ? t.tcvmCool : t.text;
+                        const color = alwaysAvoid
+                          ? t.critical
+                          : harm
                           ? SEVERITY_COLORS[harm.severity]
                           : isLegume
                             ? t.dcm
@@ -13553,8 +13595,12 @@ export default function App() {
                                 : t.textDim;
                         // Calm words on purpose ("not scare the customer"): no "toxic",
                         // no red banners. The detail sheet carries the full story.
-                        const tag = harm
-                          ? harm.severity === "severe" || harm.severity === "toxic"
+                        const tag = alwaysAvoid
+                          ? "Avoid"
+                          : lowWorry
+                          ? "Low worry"
+                          : harm
+                          ? harm.severity === "severe"
                             ? "Concern"
                             : "Watch"
                           : isLegume
@@ -13570,20 +13616,23 @@ export default function App() {
                             onPress={() => handleIngredientTap(item)}
                             activeOpacity={0.7}
                             accessibilityRole="button"
-                            accessibilityLabel={`${item}${tag ? `, ${tag}` : ""}. Tap for more.`}
+                            accessibilityLabel={`${item}${temp && temp !== "Neutral" ? `, ${temp.toLowerCase()}` : ""}${tag ? `, ${tag}` : ""}. Tap for more.`}
                             style={{
                               flexDirection: "row", alignItems: "center", gap: 10,
                               paddingHorizontal: 14, paddingVertical: 11,
                               borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.border,
-                              opacity: isTrace ? 0.55 : 1,
+                              opacity: isTrace && !alwaysAvoid ? 0.55 : 1,
                             }}
                           >
                             <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }} />
-                            <Text style={{ flex: 1, color: t.text, fontSize: 14.5 }} numberOfLines={2}>
+                            <Text
+                              style={{ flex: 1, color: nameColor, fontSize: 14.5, fontWeight: temp && temp !== "Neutral" ? "600" : "400" }}
+                              numberOfLines={2}
+                            >
                               {item}
                             </Text>
                             {tag ? (
-                              <Text style={{ color, fontSize: 12, fontWeight: "700" }}>{tag}</Text>
+                              <Text style={{ color: lowWorry ? t.textMuted : color, fontSize: 12, fontWeight: "700" }}>{tag}</Text>
                             ) : null}
                             <Text style={{ color: t.textMuted, fontSize: 17, fontWeight: "700" }}>›</Text>
                           </TouchableOpacity>
@@ -13591,7 +13640,9 @@ export default function App() {
                       })}
                       {saltDust.size > 0 && (
                         <Text style={{ color: t.textMuted, fontSize: 11.5, lineHeight: 16, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8 }}>
-                          Faded ones come after the salt on the label: a small amount.
+                          Faded ones come after the salt on the label: under about 1% of the food, so
+                          not much to worry about. Anything marked Avoid (dyes, possible carcinogens)
+                          matters at any amount.
                         </Text>
                       )}
                     </View>
