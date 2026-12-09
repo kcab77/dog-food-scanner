@@ -885,7 +885,7 @@ const FOODS: [RegExp, Blueprint][] = [
     naturalLabel: 'How much',
     natural: 'Whole eggs as a topper — start small, and ask your vet how much.',
     lookFor: 'Anywhere on the list is a plus.',
-    facts: ['Complete protein, plus biotin, choline (the best source), vitamin D, B12, selenium and lutein.', 'Cook it, or feed the yolk raw — raw egg whites block biotin.', 'Neutral protein (TCVM) — suits most dogs.'],
+    facts: ['Complete protein, plus biotin, choline (the best source), vitamin D, B12, selenium and lutein.', 'Cook it, or feed the yolk raw — raw egg whites block biotin.', 'Slightly warming (TCVM, Kyle) — go easy if your dog runs hot.'],
     study: TCVM_STUDY,
   }],
   // ── gut

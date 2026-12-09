@@ -212,7 +212,9 @@ const ENERGETICS: { re: RegExp; name: string; temp: 'Warming' | 'Neutral' | 'Coo
   { re: /\b(whitefish|white fish|cod|pollock|flounder|hake)\b/, name: 'White fish', temp: 'Cooling' },
   // Pork neutral per Kyle's NotebookLM TCVM chart (2026-12-04). Wild boar keeps its own cooling entry.
   { re: /\bpork\b/, name: 'Pork', temp: 'Neutral' }, { re: /\b(wild )?boar\b/, name: 'Wild boar', temp: 'Cooling' },
-  { re: /\bbeef\b/, name: 'Beef', temp: 'Neutral' }, { re: /\begg/, name: 'Egg', temp: 'Neutral' },
+  // Egg → Warming (Kyle, 2026-12-09: "I think egg is slightly warming, or it's known to build up
+  // phlegm in TCVM terms I think"). Was Neutral. The phlegm point is his hunch; not shown in the app yet.
+  { re: /\bbeef\b/, name: 'Beef', temp: 'Neutral' }, { re: /\begg/, name: 'Egg', temp: 'Warming' },
   { re: /\btripe\b/, name: 'Tripe', temp: 'Neutral' }, { re: /\bsalmon\b/, name: 'Salmon', temp: 'Neutral' },
   { re: /\bsardines?\b/, name: 'Sardine', temp: 'Neutral' }, { re: /\bherring\b/, name: 'Herring', temp: 'Neutral' },
   { re: /\bquail\b/, name: 'Quail', temp: 'Neutral' },

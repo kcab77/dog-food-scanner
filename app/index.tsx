@@ -6494,8 +6494,8 @@ function HersheyProtocolSection() {
         {/* Turkey → NEUTRAL (Kyle, 2026-12-02: "go with the flashcard if I have one"). No flashcard;
             his NotebookLM TCVM infographic and his Hershey protocol notes both say neutral. The
             2026-08-05 "turkey is warming" change was an earlier Claude re-check with no source. */}
-        <Text style={{ color: t.text, fontSize: 12, lineHeight: 18 }}>⚖️ <Text style={{ fontWeight: "600" }}>Neutral (fine):</Text> Beef, beef liver, turkey, pork, eggs, tripe, wild-caught salmon</Text>
-        <Text style={{ color: t.critical, fontSize: 12, lineHeight: 18 }}>🔥 <Text style={{ fontWeight: "600" }}>Warming (limit as staple):</Text> Chicken, lamb, venison, trout, farmed salmon</Text>
+        <Text style={{ color: t.text, fontSize: 12, lineHeight: 18 }}>⚖️ <Text style={{ fontWeight: "600" }}>Neutral (fine):</Text> Beef, beef liver, turkey, pork, tripe, wild-caught salmon</Text>
+        <Text style={{ color: t.critical, fontSize: 12, lineHeight: 18 }}>🔥 <Text style={{ fontWeight: "600" }}>Warming (limit as staple):</Text> Chicken, lamb, venison, trout, farmed salmon, eggs (slightly)</Text>
         <Text style={{ color: t.textDim, fontSize: 11, marginTop: 4, lineHeight: 15 }}>Venison is warming (often listed as hot), and farmed salmon is warming while wild is nearer neutral — worth knowing, since venison gets recommended for allergies without anyone mentioning it heats a dog up.</Text>
         <Text style={{ color: t.textDim, fontSize: 11, marginTop: 4 }}>Goal: cooling proteins 4-5x/week, neutral 2-3x, warming occasionally</Text>
       </View>
@@ -8649,7 +8649,7 @@ const HERSHEY_BOWL_ITEMS = [
   { icon: "🐟", what: "Fish oil, for his joints", why: "Only once his poops are steady. Look for a high omega-3 (EPA + DHA) number from quality fish. In a randomised trial, 82% of arthritic dogs on a fish-oil-rich food put more weight on their legs, vs 38% on regular food (Roush 2010, Kansas State)." },
   { icon: "🦪", what: "Green-lipped mussel", why: "Another one for joints." },
   { icon: "🎃", what: "Pumpkin, sometimes", why: "Fiber, and a prebiotic: food for the good gut bacteria." },
-  { icon: "🥚", what: "An egg most days, usually raw", why: "I paused it for a bit: I treat egg as warming, and Hershey runs hot." },
+  { icon: "🥚", what: "An egg most days, usually raw", why: "I paused it for a bit: egg is slightly warming, and Hershey runs hot." },
   { icon: "🍄", what: "Next: mushrooms", why: "Once his gut is right." },
 ];
 const HERSHEY_FOUR_LEAF_ROVER_URL = "https://amzn.to/43FJ5sK"; // same affiliate link as the supplement card
@@ -13625,6 +13625,18 @@ export default function App() {
                     <Text style={styles.scoreHeroNote}>
                       Processing · Ingredients · Nutrition Research
                     </Text>
+                    {/* Carbs %, right under the grade (Kyle, 2026-12-09: "just show that it's a bad
+                        food or not, so people like my aunt aren't paying more for food with 65% carbs").
+                        The same line the scorer charged; only when the label's numbers were read. */}
+                    {tabsOn && scoreV2 && (() => {
+                      const c = scoreV2.lines.find((x) => x.category === "carbs" && /^(Carbs ~|Low carbs)/.test(x.label));
+                      if (!c) return null;
+                      return (
+                        <Text style={{ color: c.value < 0 ? t.critical : t.goodDeep, fontSize: 13, fontWeight: "800", marginTop: 6 }}>
+                          🌾 {c.label}{c.value < 0 ? ` (${c.value} pts)` : ""}
+                        </Text>
+                      );
+                    })()}
                     {scoreV2 ? <V2EnergeticsChip e={scoreV2.energetics} /> : null}
                     {/* KIBBLE GRADE (2026-11-29, Kyle: "a normal grade and a kibble grade").
                         The big letter compares with ALL food; this compares with kibble only. */}
@@ -13757,7 +13769,10 @@ export default function App() {
                           // Kyle, 2026-12-09: low on the list = don't worry about it, EXCEPT
                           // dyes and possible carcinogens (and toxic-tier items), which matter
                           // at any amount. The scorer treats them the same way.
-                          const alwaysAvoid = isAlwaysAvoid(item) || harm?.severity === "toxic";
+                          // Kyle, 2026-12-09: sodium selenite stays severe "regardless of where it sits on the bag". His
+                          // aisle cheat sheet's "always avoid" trio, so it's never faded as "Low worry".
+                          // Display only: the score still weighs it by position (addWeight).
+                          const alwaysAvoid = isAlwaysAvoid(item) || harm?.severity === "toxic" || /\b(sodium selen(ite|ate)|menadione)\b/.test(l);
                           const lowWorry = isTrace && !alwaysAvoid && (!!harm || isLegume || isMeal);
                           // Rows that cost points say so (2026-12-09): carbs in the top 5 and corn
                           // above the salt line are "Filler"; plant protein padding is "Watch";
@@ -13909,8 +13924,8 @@ export default function App() {
                       {saltDust.size > 0 && (
                         <Text style={{ color: t.textMuted, fontSize: 11.5, lineHeight: 16, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8 }}>
                           Faded ones come after the salt on the label: under about 1% of the food, so
-                          not much to worry about. Anything marked Avoid (dyes, possible carcinogens)
-                          matters at any amount.
+                          not much to worry about. Anything marked Avoid (dyes, possible carcinogens,
+                          sodium selenite, menadione) matters at any amount.
                         </Text>
                       )}
                     </View>
