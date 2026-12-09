@@ -8,7 +8,7 @@
  * The coach injects the matching card(s) so the in-app AI can answer from what
  * the app itself shows. Kyle's content — trusted.
  *
- * Generated 2026-12-06.
+ * Generated 2026-12-09.
  */
 export type AppTopic = { topic: string; keywords: string[]; text: string };
 export const APP_TOPICS: AppTopic[] = [

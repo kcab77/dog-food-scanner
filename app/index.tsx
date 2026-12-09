@@ -6585,6 +6585,14 @@ const DoorContext = React.createContext<string | null>(null);
 // the results screen. Those general articles live on the Learn tab, where
 // nothing changed. The tab-row JSX is kept (not deleted) behind this flag.
 const SHOW_SCAN_DOOR_TABS = false;
+// EMAIL SIGN-IN OFF (Kyle, 2026-12-09: "take off the email list so I can submit it
+// tonight"). App Review rejected 1.9.4 on 2026-12-07 because the reviewer never got a
+// sign-in code (Supabase sent new users a link, not a code — docs/PAWGRADE_ISSUES.md).
+// With this false, nothing in the app asks for an email: the 🐾 "Add dog" chip, the
+// "Your dog" tab and the coach's "Add your dog's profile" card are hidden. The coach
+// still answers, just not tailored to a saved dog. app/login.tsx, app/dog-profile.tsx
+// and lib/supabase.js are untouched — set this to true to bring sign-in back.
+const SHOW_SIGN_IN = false;
 // Scan screen simplified 2026-11-19 (Kyle): "make the scan feature the main
 // part, then smaller sections where you can type it in, and take the treat
 // thing out for now so it doesn't cause overwhelm." The Camera / Type in /
@@ -11896,7 +11904,8 @@ export default function App() {
 
               {/* Dog profile / sign-in. Previously the only route to the profile was
                   buried inside the coach modal, so there was no way to reach it from
-                  the main screen at all. */}
+                  the main screen at all. Hidden while SHOW_SIGN_IN is false. */}
+              {SHOW_SIGN_IN && (
               <TouchableOpacity
                 onPress={async () => {
                   const session = await getSession();
@@ -11922,6 +11931,7 @@ export default function App() {
                   {dogProfileName ?? "Add dog"}
                 </Text>
               </TouchableOpacity>
+              )}
 
               <TouchableOpacity
                 onPress={() => { setShowFeedbackModal(true); setFeedbackSubmitted(false); }}
@@ -19257,7 +19267,9 @@ export default function App() {
             <View style={{ flex: 1 }}>
               <Text style={styles.coachHeaderTitle}>Which is better?</Text>
               <Text style={styles.coachHeaderSub}>
-                {dogProfileName ? `Judged for ${dogProfileName}` : "Sign in to judge it for your dog"}
+                {dogProfileName
+                  ? `Judged for ${dogProfileName}`
+                  : SHOW_SIGN_IN ? "Sign in to judge it for your dog" : "Side by side, ingredient by ingredient"}
               </Text>
             </View>
             <TouchableOpacity
@@ -19413,7 +19425,7 @@ export default function App() {
               <Text style={styles.coachHeaderSub}>
                 {dogProfileName
                   ? `Answers tailored to ${dogProfileName}`
-                  : "Sign in to get answers tailored to your dog"}
+                  : SHOW_SIGN_IN ? "Sign in to get answers tailored to your dog" : "Ask about any food or ingredient"}
               </Text>
             </View>
             <TouchableOpacity
@@ -19425,7 +19437,7 @@ export default function App() {
             </TouchableOpacity>
           </View>
 
-          {!dogProfileName && (
+          {SHOW_SIGN_IN && !dogProfileName && (
             <TouchableOpacity
               onPress={() => { setCoachVisible(false); router.push("/login" as Href); }}
               style={{
@@ -19705,7 +19717,7 @@ export default function App() {
               router.push((s ? "/dog-profile" : "/login") as Href);
             },
           },
-        ].map((tab) => (
+        ].filter((tab) => SHOW_SIGN_IN || tab.key !== "dog").map((tab) => (
           <TouchableOpacity
             key={tab.key}
             onPress={tab.onPress}
