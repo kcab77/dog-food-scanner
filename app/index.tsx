@@ -13666,9 +13666,11 @@ export default function App() {
                           const weakOmega = isPlantOmega(item);
                           // Whole named meat, fish or egg above the salt line.
                           const namedMeat = !isTrace && !!proteinEnergetics(item) && !/\b(meal|by-?products?|fat|oil|digest|flavou?r|broth|stock|gelatin|plasma|powder)\b/.test(l);
+                          // Chelated minerals are the best-absorbed form (the scorer gives +3).
+                          const chelated = /\b(proteinate|chelated?|amino acid (complex|chelate)|glycinate|bisglycinate)\b/.test(l);
                           const kind = alwaysAvoid ? "avoid" : lowWorry ? "low" : harm ? "harm" : isLegume ? "legume"
                             : weakOmega ? "weakOmega" : booster ? "booster" : filler ? "filler"
-                            : isGood || namedMeat ? "good" : isMeal ? "meal" : "none";
+                            : isGood || namedMeat || chelated ? "good" : isMeal ? "meal" : "none";
                           const color =
                             kind === "avoid" ? t.critical
                             : kind === "low" ? (harm ? SEVERITY_COLORS[harm.severity] : isLegume ? t.dcm : t.high)
