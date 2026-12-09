@@ -53,6 +53,11 @@ When an idea drifts outside the three, say so and steer back.
   upgrade the bowl: probiotics, kefir, prebiotics, eggs, sardines.
 - **Voice: "Here's what I do for Hershey." Never a recommendation.** Kyle's own routine, told as his
   story. Still no amounts (§ NO DOSE NUMBERS).
+- **Four buyers, one scan (Kyle, 2026-12-09):** (a) a new owner; (b) an owner who doesn't know they're
+  buying bad food and pays for it ("people like my aunt… paying more for food with 65% carbs"); (c) one
+  who can't afford great food but will pay a few dollars more per bag for better; (d) a well-off owner
+  who thinks they buy good food and wants to, but doesn't know what to look for. The point: simplify
+  buying food. The grade says bad or not; the carb % and tags say why; Compare finds the better bag.
 - **Later, same voice:** minimal vaccines, and flea/tick and why Kyle worries about the liver and
   kidneys. These are outside the three jobs, so they come after the core, as "what I do", never advice.
 

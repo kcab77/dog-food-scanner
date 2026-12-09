@@ -63,12 +63,19 @@ Order: one step at a time, ingredients first.
    Learn. The food's name now shows above the grade (it was only inside the full report).
    **Hidden on scans now (nothing deleted):** Why This Grade, Guaranteed Analysis, 💲 Good for the money,
    Shop links, Compare-in-report, the AI-coach entry, the short-version card, Ingredient Breakdown pills,
-   vitamins check, salt divider, ingredient splitting. ⏳ Kyle: want any back as a tab? Value (cost per bag
-   vs quality) is one of the app's three jobs.
-16. ⏳ **Sodium selenite's tag.** Our notes call it "the form to avoid" (`docs/AISLE_CHEAT_SHEET.md`:
+   vitamins check, salt divider, ingredient splitting. **Kyle: no value tab** ("we don't have to do good
+   for money, just show that it's a bad food or not, so people like my aunt aren't paying more for food
+   with 65% carbs and bullshit ingredients"). So *(build 87)* the carb % now shows right under the grade.
+16. ✅ *(build 87)* Kyle: "keep it severe regardless of where it sits on the bag." Selenite, selenate and
+   menadione now say **Avoid** anywhere on the list (display only; the score still weighs position).
+   Egg moved Neutral → **Warming** ("slightly warming"; Kyle also thinks TCVM says it builds phlegm,
+   not shown yet). Was: **Sodium selenite's tag.** Our notes call it "the form to avoid" (`docs/AISLE_CHEAT_SHEET.md`:
    "Always avoid: menadione, sodium selenite, sodium selenate"), rated `severe` (Dr. Judy-aligned), but the
    scan list shows it faded as **Low worry** because it sits after salt. Options: **Avoid** (red, on almost
    every kibble) or **Watch** (orange). Kyle to pick; it's a display change, not scoring.
+17. ⏳ **An easy "pick a kibble" guide** from docs/AISLE_CHEAT_SHEET.md (Kyle: "keep important stuff like
+   that cheat sheet… but that might also take away from the scanner"). Proposal: Learn tab, first popular
+   topic, plus one small link on home; never on the scan results. Waiting on Kyle's yes.
 4. **Quality / sourcing list** after the ingredients: where they come from (species, country, how
    it's made). Same job as TODO.md "🌍 Ingredient sourcing".
 5. **What organ a food supports** (heart, liver, kidney…), then breed. Kyle: "brands like Royal Canin
