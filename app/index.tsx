@@ -2649,12 +2649,12 @@ const TCVM_FOOD_THERAPY: {
 ];
 
 // Per-ingredient hot/cold for the results list (Kyle, 2026-12-09: "every ingredient if
-// possible hot or cold… make the colors hot/cold TCVM for the actual words of the
-// ingredient"). ONLY Kyle's own lists: proteins come from his chart in lib/scoring-v2.ts
+// possible hot or cold"; then "do a symbol for hot and cold instead of red": shown as
+// 🔥 / ❄️ after the name). ONLY Kyle's own lists: proteins come from his chart in lib/scoring-v2.ts
 // (ENERGETICS, which wins where the protein lines in TCVM_FOOD_THERAPY above disagree,
 // e.g. pork and salmon), plants and the shellfish his chart doesn't list come from
-// TCVM_FOOD_THERAPY. Keep the two in step. Anything on neither list stays uncoloured
-// rather than guessed. Display only, never scored.
+// TCVM_FOOD_THERAPY. Keep the two in step. Anything on neither list gets no symbol
+// rather than a guess. Display only, never scored.
 const TCVM_EXTRA_TEMP: { re: RegExp; temp: "Cooling" | "Warming" }[] = [
   // Cooling proteins on Kyle's table that the protein chart doesn't cover
   { re: /\b(alligator|scallops?|clams?|mussels?|octopus|oysters?)\b/, temp: "Cooling" },
@@ -13549,13 +13549,10 @@ export default function App() {
                         <Text style={{ color: t.textMuted, fontSize: 12.5, marginTop: 2, lineHeight: 17 }}>
                           Listed heaviest first. Tap any ingredient to see what it does.
                         </Text>
-                        {/* Name colour = TCVM temperature (Kyle, 2026-12-09). */}
+                        {/* TCVM temperature as a symbol after the name (Kyle, 2026-12-09: "do a
+                            symbol for hot and cold instead of red", so red keeps meaning "bad"). */}
                         <Text style={{ color: t.textMuted, fontSize: 12, marginTop: 4, lineHeight: 17 }}>
-                          Name colour (TCVM):{" "}
-                          <Text style={{ color: t.tcvmWarm, fontWeight: "700" }}>🔥 warming</Text>
-                          {" · "}
-                          <Text style={{ color: t.tcvmCool, fontWeight: "700" }}>❄️ cooling</Text>
-                          {" · plain = neutral or not on the chart"}
+                          TCVM: 🔥 warming · ❄️ cooling · no symbol = neutral or not on the chart
                         </Text>
                       </View>
                       {ingredients.map((item, i) => {
@@ -13580,8 +13577,7 @@ export default function App() {
                         const alwaysAvoid = isAlwaysAvoid(item) || harm?.severity === "toxic";
                         const lowWorry = isTrace && !alwaysAvoid && (!!harm || isLegume || isMeal);
                         const temp = ingredientTemp(item);
-                        const nameColor =
-                          temp === "Warming" ? t.tcvmWarm : temp === "Cooling" ? t.tcvmCool : t.text;
+                        const tempIcon = temp === "Warming" ? " 🔥" : temp === "Cooling" ? " ❄️" : "";
                         const color = alwaysAvoid
                           ? t.critical
                           : harm
@@ -13625,11 +13621,9 @@ export default function App() {
                             }}
                           >
                             <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }} />
-                            <Text
-                              style={{ flex: 1, color: nameColor, fontSize: 14.5, fontWeight: temp && temp !== "Neutral" ? "600" : "400" }}
-                              numberOfLines={2}
-                            >
+                            <Text style={{ flex: 1, color: t.text, fontSize: 14.5 }} numberOfLines={2}>
                               {item}
+                              {tempIcon ? <Text style={{ fontSize: 13 }}>{tempIcon}</Text> : null}
                             </Text>
                             {tag ? (
                               <Text style={{ color: lowWorry ? t.textMuted : color, fontSize: 12, fontWeight: "700" }}>{tag}</Text>

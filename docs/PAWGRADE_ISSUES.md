@@ -34,7 +34,8 @@ Order: one step at a time, ingredients first.
    legumes, etc." Saved on the phone, no email (the old dog profile went away with sign-in on 2026-12-09).
    Then the rows and the full report flag what matters for THAT dog (heart → legumes, lipomas → …).
 9. ✅ *(code done 2026-12-09)* **Hot/cold on every ingredient + "don't worry if it's low on the list".**
-   Ingredient NAME colour = TCVM (🔥 warming red, ❄️ cooling blue), from Kyle's own lists only: his
+   🔥 warming / ❄️ cooling symbol after each ingredient's name (Kyle 2026-12-09: a symbol, not red text,
+   so red keeps meaning "bad"), from Kyle's own lists only: his
    protein chart (lib/scoring-v2.ts) + the plant lists in TCVM_FOOD_THERAPY. Not on either list →
    plain, never guessed. **To fill in:** common kibble ingredients with no temperature yet (brown/white
    rice, barley, peas, lentils, chickpeas, sweet potato, pumpkin, carrots, blueberries, beet pulp…).

@@ -212,13 +212,6 @@ function buildTokens(palette: Record<keyof typeof lightPalette, string>) {
     dcmDeep: palette.berryDeep,
     dcmTint: palette.berryTint,
 
-    // TCVM food energetics: the colour of an ingredient's NAME on the results list
-    // (Kyle, 2026-12-09: "make the colors hot/cold TCVM for the actual words of the
-    // ingredient"). Not severity: warming isn't bad and cooling isn't good, it depends
-    // on the dog, so these never reuse the critical/good tokens.
-    tcvmWarm: palette.rose,
-    tcvmCool: palette.sky,
-
     // informational / links
     info: palette.berry,
     infoSoft: palette.sky,
