@@ -44,8 +44,31 @@ Order: one step at a time, ingredients first.
 13. **Full report order:** Biggest Concerns moved to the TOP of the full report ("not at the bottom");
    the toppers box ("What this bowl is missing / Three things…") moved down to just above "Make it
    better" (`TOPPERS_LOWER`).
-14. **Bowl additions from Hershey's own diet** (Kyle: "make it more custom from Hershey's diet too").
-   ⏳ Needs Kyle: which of Hershey's add-ins to show, in "Here's what I do for Hershey" voice, no amounts.
+14. ✅ *(build 86)* **Bowl additions from Hershey's own diet** (Kyle: "make it more custom from Hershey's
+   diet too"). `HERSHEY_BOWL`: "🐕 What I add to Hershey's bowl": a probiotic every day · fish oil for his
+   joints, only once poops are steady, high omega-3 (EPA + DHA) from quality fish, with Roush 2010 (82% vs
+   38%) · green-lipped mussel · pumpkin sometimes (fiber + prebiotic) · an egg most days, usually raw (paused:
+   warming, Hershey runs hot) · mushrooms next, once the gut is right. "What I buy": Four Leaf Rover (his
+   Amazon affiliate link, labelled as one) or drjudymorgan.com (he may ask her for an affiliate link). Food
+   line: AllProvide (gently cooked, ~5% carbs) → Primal (~16%), the higher carbs suit his activity.
+   ⏳ **Egg is "warming" in Kyle's words but Neutral on the app's TCVM chart** (ENERGETICS) — which wins?
+   ⏳ Kyle thinks there's a study that daily probiotics are safe. None is in docs/SOURCES.md yet (Herstad
+   2010 is short-term diarrhoea; Weese is label accuracy), so the app doesn't claim one. Find + read it first.
+15. ✅ *(build 86)* **Scan = Kyle's list only, as little tabs** (Kyle: "hide all that other knowledge… just
+   keep it simple: ingredients, omegas, probiotics, enzymes, toxins, quality of sourcing, how to improve,
+   TCVM hot and cold with the symbol with the quiz on the scanner page"). `SCAN_TABS = true`: the scan
+   screen is the grade (+ 🔥/❄️ chip and the hot/cold quiz), the numbered ingredient list, Compare, then
+   six tabs: 🚩 Toxins · 🐟 Omegas · 🦠 Probiotics · ⚗️ Enzymes · 🌍 Sourcing · 🥣 How to improve. Every
+   full-report section is tagged with a tab (`inTab(...)`); the rest are hidden on scans and still show on
+   Learn. The food's name now shows above the grade (it was only inside the full report).
+   **Hidden on scans now (nothing deleted):** Why This Grade, Guaranteed Analysis, 💲 Good for the money,
+   Shop links, Compare-in-report, the AI-coach entry, the short-version card, Ingredient Breakdown pills,
+   vitamins check, salt divider, ingredient splitting. ⏳ Kyle: want any back as a tab? Value (cost per bag
+   vs quality) is one of the app's three jobs.
+16. ⏳ **Sodium selenite's tag.** Our notes call it "the form to avoid" (`docs/AISLE_CHEAT_SHEET.md`:
+   "Always avoid: menadione, sodium selenite, sodium selenate"), rated `severe` (Dr. Judy-aligned), but the
+   scan list shows it faded as **Low worry** because it sits after salt. Options: **Avoid** (red, on almost
+   every kibble) or **Watch** (orange). Kyle to pick; it's a display change, not scoring.
 4. **Quality / sourcing list** after the ingredients: where they come from (species, country, how
    it's made). Same job as TODO.md "🌍 Ingredient sourcing".
 5. **What organ a food supports** (heart, liver, kidney…), then breed. Kyle: "brands like Royal Canin

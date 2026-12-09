@@ -454,6 +454,15 @@ topics → "All topics". "Must still render" below now means *reachable* — on 
 Topic cards use the `QuickTopic` format (facts → watch-out → tap-to-open groups → Hershey →
 budget → studies → Read more). Kyle's running list: `docs/PAWGRADE_ISSUES.md`.
 
+**⚠️ CHANGED 2026-12-09 (Kyle): a scan shows ONLY his list, as little tabs.** *"Hide all that other
+knowledge… just keep it simple: ingredients, omegas, probiotics, enzymes, toxins, quality of sourcing,
+how to improve, TCVM hot and cold with the symbol with the quiz on the scanner page."* `SCAN_TABS = true`
+in app/index.tsx: grade + TCVM chip/quiz, numbered ingredient list, Compare, then tabs 🚩 Toxins · 🐟 Omegas ·
+🦠 Probiotics · ⚗️ Enzymes · 🌍 Sourcing · 🥣 How to improve. Each full-report block is wrapped in
+`inTab("<tab>")`; `inTab("hidden")` blocks never show on a scan (Learn still shows them). A new report
+section needs an `inTab(...)` wrapper or it shows on every tab. Kyle's call overrides the list below for
+scans: Why This Score and Guaranteed Analysis are hidden on scans by his choice (flag off → back).
+
 **All 16 sections must still render:** compassionate note · "how to improve" card · Why
 This Score · Guaranteed Analysis · Processing Method · Ingredient Breakdown pills ·
 Ingredients to Watch · Simple additions · Hershey's Protocol · Recommended Supplements
@@ -612,4 +621,4 @@ Scoring never touches Supabase — it runs entirely on `HARMFUL_INGREDIENTS`.
 
 ## Hershey (Kyle's Dog)
 
-75lb Labrador mix. Subject of PawGrade's personal story. Has lipomas managed holistically. Runs hot (TCVM). On: Simple Food Project (freeze-dried) + AllProvide (gently cooked) + Primal. The Resistance for flea/tick. Heartgard Plus monthly.
+75lb Labrador mix. Subject of PawGrade's personal story. Has lipomas managed holistically. Runs hot (TCVM). **Food (Kyle, 2026-12-09): switched from AllProvide (gently cooked, ~5% carbs) to Primal (~16% carbs); the higher carbs suit his activity.** (Simple Food Project freeze-dried was also listed here before; check with Kyle if it's still fed.) Adds: a probiotic daily, fish oil for joints once poops are steady, green-lipped mussel, pumpkin sometimes, an egg most days (usually raw; paused, warming), mushrooms next. Buys most supplements from Four Leaf Rover (his affiliate link) or drjudymorgan.com. The Resistance for flea/tick. Heartgard Plus monthly.
