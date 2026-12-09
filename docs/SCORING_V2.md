@@ -14,7 +14,7 @@ food (v1's "synthetic vitamin load" hit 63 of 95 foods).
 | ❤️ Heart | −18…0 | pulses in first 10: #1–3 −7, #4–5 −4, #6–10 −2; taurine added → ⅓ off; ❤️ warning naming the heart |
 | 🐟 Omega-3 | −5…+10 | fish top 5 +8 / 6–10 +5 / lower +2; fish oil above salt line +5, below +2; none −3; seed oil top 10 −3 |
 | 🫀 Organs | 0…+10 | heart +4, liver +4, kidney/spleen/pancreas/tripe/brain +2, gizzard/lung +1; liver #1–2 ⚠️ −2, #3 ℹ️ note |
-| 🌾 Carbs | −12…0 | starch #1 −6, #2–3 −3, #4–5 −1 (whole grains half); one carb split 3+ ways −3 |
+| 🌾 Carbs | −45…0 | starch #1 −6, #2–3 −3, #4–5 −1 (whole grains half); one carb split 3+ ways −3 |
 | 🦠 Gut | 0…+4 | probiotics +2 (Kyle recommends; label accuracy caveat), prebiotic +1, fermented +1 |
 | 🥦 Produce | 0…+3 | +1 each whole fruit/veg — "nice extra, not required" |
 | 🪨 Minerals | −6…+3 | chelated +3; inorganic forms (sulfates/oxides/selenite) charged at their HARMFUL tier but floored at −6 together |
@@ -36,9 +36,9 @@ structurally elsewhere). dl-alpha tocopherol noted, not charged.
 - **🧂 Salt line** — foods after salt don't count (fish, organs, produce, carbs, pulses); additives, vitamin/mineral forms and probiotics still do.
 - **Omega ratio — only adds**: ≤5:1 +6, ≤8 +3, ≤10 +1, worse 0 (needs the label's omega numbers).
 - **Fat — revised after Kyle's Hershey data (2026-11-20): never penalised.** Fresh/raw diets run 30–50% fat dry (AllProvide ≈33%). Instead an *energy style* note: fat-fuelled (≥25% fat, ≤20% carbs dry) = steady endurance, may tire sooner on repeated sprints; carb-fuelled (≥40% carbs dry) = quicker burst energy. Both quote Hershey's experience. All guaranteed-analysis numbers are converted from as-fed to dry matter first.
-- **Carbs % (GA, dry basis) — Kyle 2026-11-20:** ≤20% 0 · >20% **−6** · >30% **−12** · >40% **−20** (the limit — "no need for more", working dogs up to ~40%). Every carb note carries the life-stage line (puppies, pregnant/nursing, medical conditions → ask your vet). Only fires when the nutrition panel is scanned. **Low fiber** (<3% dry) — info note.
+- **Carbs % (GA, dry basis) — made much stronger 2026-12-09 (Kyle: "a high carb over 25% should probably get flagged unless your dog is very active… we need a huge penalty"):** ≤25% 0 · 26–35% **−10** · 36–45% **−20** · 46–55% **−30** · >55% **−40**; carbs category cap −30 → **−45**. Kyle's own trial is in every note: Hershey ate Purina (~35% carbs) for 6 years and stayed slim, but exercised 1–3 hours a day. The "very active" exception is words only until the dog can be typed in. Same day, the carb estimate's ash changed from a flat 7% to ~8% of the dry part (7% for kibble, ~2% for 70%-water fresh food), which had been hiding most of a fresh food's carbs (a real ~48% read 28%). Was (2026-11-20): >20% −6 · >30% −12 · >40% −20. Every carb note carries the life-stage line (puppies, pregnant/nursing, medical conditions → ask your vet). Only fires when the nutrition panel is scanned. **Low fiber** (<3% dry) — info note.
 - **Position:** carb #1 −6, #2 −4, #3 −3, #4 −1, #5 0. Fruit/veg before meats/organs −2 each (max −4). Peas/lentils: **top 5 only** (#1–3 −7, #4–5 −4). Added-oil position rule: parked.
-- **Added:** protein dry-matter bonus/penalty (≥32% +3, <22% −3); GA carb% (>50 −4, >40 −2); 🎈 bloat note when fat/oil is in the first four of a dry food (Raghavan 2006, 2.4×).
+- **Added:** protein dry-matter bonus/penalty (≥32% +3, <22% −3); GA carb% (see the Carbs % line above); 🎈 bloat note when fat/oil is in the first four of a dry food (Raghavan 2006, 2.4×).
 
 ## Results on the 95 usable foods (round 2, 2026-11-20)
 No guaranteed-analysis numbers in this dataset, so ratio/fat/protein-% rules didn't fire here.
@@ -88,7 +88,7 @@ Amazon rule: we never display a price ourselves — the owner types what they se
 **Kyle (2026-11-27):** "we need to focus on only the ingredients list first and foremost."
 
 Three v2 rules use the **label numbers** (the guaranteed analysis panel), not the ingredient list:
-protein % (±3), carbs % (−6 / −12 / −20) and the omega ratio (+1 / +3 / +6). They only fire when
+protein % (±3), carbs % (−10 / −20 / −30 / −40 since 2026-12-09) and the omega ratio (+1 / +3 / +6). They only fire when
 the owner ALSO photographs that panel, so the same food could get two different grades.
 
 **The switch:** `LABEL_NUMBERS_COUNT` in `app/index.tsx` (passed to `scoreFoodV2` as

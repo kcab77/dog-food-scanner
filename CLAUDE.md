@@ -378,6 +378,11 @@ Scoring algorithm (**do not change scoring without asking Kyle** — full detail
   potatoes at #5 and peas at #6 took no legume hit and scored **100**. Added a third band,
   positions 6–10 at −3 each. `docs/THE_LADDER.md` § Level 4 says count every occurrence rather
   than stop at an arbitrary line.
+- **Carbs % made much stronger (changed 2026-12-09, Kyle).** Dry matter, from the label numbers: ≤25% 0 ·
+  26–35% −10 · 36–45% −20 · 46–55% −30 · over 55% −40 (was −6/−12/−20); carbs cap −45. Every note carries
+  Kyle's trial: Hershey ate Purina (~35%) for 6 years and stayed slim, but exercised 1–3 hours a day.
+  "Unless very active" is words only until the dog can be typed in. The carb estimate's ash is now ~8% of
+  the dry part, not a flat 7% (that hid most of a fresh food's carbs). Barcode scans still get no carb %.
 - Score floor: 5
 - **Labels live in `lib/theme.ts` → `scoreLabel()` / `scoreLabelEmoji()` and NOWHERE ELSE**
   (bands set by Kyle 2026-09-01): **85+ Excellent · 70–84 Good · 50–69 Fair · 30–49 Below

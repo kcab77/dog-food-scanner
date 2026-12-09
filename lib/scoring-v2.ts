@@ -242,7 +242,7 @@ export function isAlwaysAvoid(ing: string): boolean {
 
 const CAPS: Record<V2Category, [number, number]> = {
   base: [50, 50], protein: [-15, 15], heart: [-18, 0], omega: [-5, 14], organs: [0, 10],
-  carbs: [-30, 0], gut: [-2, 6], produce: [-4, 3],
+  carbs: [-45, 0], gut: [-2, 6], produce: [-4, 3],
   // minerals: standard premix (sulfates + selenite) floored at -6 together; oxides charged on top, hard.
   minerals: [-22, 3],
   additives: [-45, 0], processing: [0, 15],
@@ -316,7 +316,7 @@ export const PROCESSING_LADDER: { method: string; icon: string; heat: string; en
   { method: 'Kibble', icon: '🔥', heat: '250–300°F + pressure', enzymes: 'Virtually none', points: 0, ceiling: 70, note: 'Extruded under high heat and pressure. Vitamins are added back afterwards.' },
 ];
 
-/** v2 scores (before the kibble ceiling) of the 39 kibbles in the products database with a full, complete English label (15+ ingredients, a vitamin/mineral premix) — regenerated 2026-12-02 by scripts/build-rank-pools.mjs. Lets a kibble be
+/** v2 scores (before the kibble ceiling) of the 36 kibbles in the products database with a full, complete English label (15+ ingredients, a vitamin/mineral premix) — regenerated 2026-12-09 by scripts/build-rank-pools.mjs. Lets a kibble be
  * judged against other kibble — Kyle: "tell the customer which kibble is better,
  * rather than just knocking kibble." Regenerate when the scorer changes. */
 export const KIBBLE_SCORES = [5,5,5,6,13,13,16,16,25,25,25,26,28,41,41,42,43,44,46,46,48,50,52,52,54,56,56,56,58,60,62,62,64,66,67,70,71,76,86];
@@ -713,18 +713,30 @@ export function scoreFoodV2(
   const carbDM = dm(n?.carb_pct);
   const fatDM = dm(n?.fat_pct);
   const fiberDM = dm(n?.fiber_pct);
-  // CARB PERCENTAGE (Kyle, 2026-11-20): big penalty over 20%, major over 30%, and 40% is the
-  // ceiling — "there shouldn't be a need for more", even for working dogs, who can use up to
-  // ~40%. Only applies when the guaranteed analysis was scanned (dry matter).
+  // CARB PERCENTAGE (Kyle, 2026-11-20; made much stronger 2026-12-09): "a high carb over 25% should
+  // probably get flagged unless your dog is very active… we need a huge penalty." His own trial:
+  // Hershey ate Purina (~35% carbs) for 6 years and stayed slim, but ran 1–3 hours every day.
+  // Bands: 25% or less 0 · 26–35% −10 · 36–45% −20 · 46–55% −30 · over 55% −40. Only applies when
+  // the guaranteed analysis was read (dry matter). The active-dog exception is words for now; a real
+  // one needs the dog typed in (docs/PAWGRADE_ISSUES.md, Kyle's list #8).
   const LIFE_STAGE_NOTE = 'These carb guidelines are for healthy adult dogs. Puppies, pregnant or nursing dogs, and dogs with medical conditions have different needs — ask your veterinarian.';
+  const HERSHEY_CARBS = "Kyle's own trial: Hershey ate Purina (about 35% carbs) for 6 years and stayed slim, but he exercised 1–3 hours every day. A dog that active burns the carbs off. A dog that isn't stores them as fat.";
+  const carbFacts = [
+    'Dogs have no dietary need for carbs.',
+    'Carbs past 25% are taking the place of meat.',
+    HERSHEY_CARBS,
+  ];
+  const carbStudy = "📚 No controlled dog trial on carb percentage alone. Kyle's experience with Hershey.";
   if (carbDM != null) {
     const c = Math.round(carbDM);
-    if (c > 40) add('carbs', '🌾', `Carbs ~${c}% — over the 40% limit`, ln(-20),
-      `More than 40% carbs (dry matter) has no good reason, even for working dogs — that much starch is taking the place of meat. Most dogs do best at 20% or less. ${LIFE_STAGE_NOTE}${LN_NOTE}`);
-    else if (c > 30) add('carbs', '🌾', `Carbs ~${c}% — high`, ln(-12),
-      `Over 30% carbs (dry matter). Most dogs do best at 20% or less. Working and very active dogs can use more — up to about 40%. ${LIFE_STAGE_NOTE}${LN_NOTE}`);
-    else if (c > 20) add('carbs', '🌾', `Carbs ~${c}% — above 20%`, ln(-6),
-      `Over 20% carbs (dry matter). Dogs have no carb requirement, and there's rarely a need for more than 20% — unless your dog is a true working dog, which can use up to about 40%. ${LIFE_STAGE_NOTE}${LN_NOTE}`);
+    const band = c > 55 ? { pts: -40, label: `Carbs ~${c}% — mostly starch`, why: `Over half the food is starch (~${c}%, dry matter).` }
+      : c > 45 ? { pts: -30, label: `Carbs ~${c}% — very high`, why: `Nearly half the food is starch (~${c}%, dry matter).` }
+      : c > 35 ? { pts: -20, label: `Carbs ~${c}% — high`, why: `About ${c}% carbs (dry matter), well over 25%.` }
+      : c > 25 ? { pts: -10, label: `Carbs ~${c}% — over 25%`, why: `About ${c}% carbs (dry matter), over the 25% line.` }
+      : null;
+    if (band) add('carbs', '🌾', band.label, ln(band.pts),
+      `${band.why} Dogs have no carb requirement, and past 25% the starch is taking the place of meat. Unless your dog is very active, the extra calories become extra weight. ${HERSHEY_CARBS} ${LIFE_STAGE_NOTE}${LN_NOTE}`,
+      undefined, { why: `${band.why} Unless your dog is very active, that's extra weight.`, facts: carbFacts, study: carbStudy });
     else add('carbs', '🌾', `Low carbs (~${c}% dry matter)`, 0, 'Closer to what dogs evolved on, and great for steady energy.');
   }
 

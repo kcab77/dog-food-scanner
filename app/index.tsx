@@ -10042,7 +10042,9 @@ export default function App() {
                 ga.fat_pct -
                 ga.fiber_pct -
                 ga.moisture_pct -
-                7,
+                // Ash ≈ 8% of the dry part (Kyle OK'd 2026-12-09). A flat 7 fit kibble but hid most
+                // of the carbs in a 70%-water fresh food (a real ~48% read as 28%).
+                0.08 * (100 - ga.moisture_pct),
             ),
           )
         : null;
@@ -11209,7 +11211,7 @@ export default function App() {
                         supabaseProduct.fat_pct -
                         supabaseProduct.fiber_pct -
                         supabaseProduct.moisture_pct -
-                        7,
+                        0.08 * (100 - supabaseProduct.moisture_pct), // ash ≈ 8% of the dry part, see applyGA
                     ),
                   )
                 : null;
