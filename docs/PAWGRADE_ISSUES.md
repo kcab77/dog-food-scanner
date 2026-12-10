@@ -76,6 +76,14 @@ Order: one step at a time, ingredients first.
 17. ⏳ **An easy "pick a kibble" guide** from docs/AISLE_CHEAT_SHEET.md (Kyle: "keep important stuff like
    that cheat sheet… but that might also take away from the scanner"). Proposal: Learn tab, first popular
    topic, plus one small link on home; never on the scan results. Waiting on Kyle's yes.
+18. ✅ *(build 88)* Launch screen showed the **old paw** (only the home-screen icon had the new logo).
+   Now `logo-full.png` in light and dark (app.json → expo-splash-screen).
+19. ✅ *(build 89)* Kyle: "for each vitamin and mineral put if the organic (from food) or inorganic form is
+   safe or better." Every vitamin/mineral row now reads **🌿 Organic / Natural** or **🧪 Inorganic /
+   Synthetic** + one line (safe? better form?). `lib/nutrient-form.ts`, display only, graded by
+   docs/MINERAL_FORMS_CHEATSHEET.md (chelate > sulfate > oxide; selenium yeast > selenite; d-alpha > dl-alpha
+   E; copper = total matters more than form). Vitamins say "Synthetic", never "inorganic" (all vitamins are
+   organic molecules). No amounts.
 4. **Quality / sourcing list** after the ingredients: where they come from (species, country, how
    it's made). Same job as TODO.md "🌍 Ingredient sourcing".
 5. **What organ a food supports** (heart, liver, kidney…), then breed. Kyle: "brands like Royal Canin

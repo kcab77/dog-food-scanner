@@ -28,6 +28,7 @@ import { auditIngredientList } from "../lib/ingredientDatabase";
 import { analyzeIngredients } from "../lib/ingredientLookup";
 import { getDogProfile, getSession, logEvent, logScan, submitFeedback } from "../lib/supabase";
 import { t, scoreColor, scoreLabelEmoji } from "../lib/theme";
+import { nutrientForm } from "../lib/nutrient-form";
 import { scoreFoodV2, valueFor, detectProcessing, type V2Result, type V2Category, PROCESSING_LADDER, EXAMPLE_FOODS, PESTICIDE_CARBS, HOMEMADE_DISCLAIMER, proteinEnergetics, isAlwaysAvoid, isFillerCarb, isPlantProteinBooster, isPlantOmega, gutFinds } from "../lib/scoring-v2";
 import { AMAZON_DISCLOSURE, AMAZON_BETTER_OPTIONS_URL, amazonSearchUrl, isRealProductName } from "../lib/affiliate";
 import { loadMyFoods, rememberFood, forgetFood, clearMyFoods, whenScanned, type MyFood } from "../lib/myFoods";
@@ -13815,11 +13816,15 @@ export default function App() {
                             /\bfat\b/.test(l) && /tocopherol/.test(l) && !harm
                               ? "Animal fat, kept fresh with vitamin E (natural)."
                               : (guideFor(item)?.why ?? "").replace(/^(✅|⚠️|❌|🌿)\s*/u, "");
+                          // Kyle, 2026-12-09: "for each vitamin and mineral put if the organic (from
+                          // food) or inorganic form is safe or better." Display only (lib/nutrient-form.ts);
+                          // the line replaces the row's sentence, and the full note stays one tap away.
+                          const form = nutrientForm(item);
                           // After the salt line, plain vitamins and minerals fold into one row each.
                           // Severe/toxic forms (selenite, menadione) and Avoid items stay on their own.
                           const foldable = isTrace && !alwaysAvoid && harm?.severity !== "severe" && harm?.severity !== "toxic" && !/tocopherols|preserv/.test(l);
                           const fold: "vitamins" | "minerals" | null = !foldable ? null : VIT_RE.test(l) ? "vitamins" : MIN_RE.test(l) ? "minerals" : null;
-                          return { item, i, harm, isTrace, alwaysAvoid, lowWorry, color, tag, temp, tempIcon, why, fold };
+                          return { item, i, harm, isTrace, alwaysAvoid, lowWorry, color, tag, temp, tempIcon, why: form ? `${form.label}. ${form.text}` : why, form, fold };
                         });
                         type Info = (typeof infos)[number];
                         const rowStyle = (faded: boolean, nested: boolean) => ({
@@ -13849,7 +13854,21 @@ export default function App() {
                                 {x.item}
                                 {x.tempIcon ? <Text style={{ fontSize: 13 }}>{x.tempIcon}</Text> : null}
                               </Text>
-                              {x.why ? (
+                              {x.form ? (
+                                <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 17, marginTop: 2 }} numberOfLines={3}>
+                                  <Text
+                                    style={{
+                                      fontWeight: "800",
+                                      color: x.form.tone === "best" ? t.goodDeep : x.form.tone === "avoid" ? t.critical : x.form.tone === "poor" ? t.moderate : t.textDim,
+                                    }}
+                                  >
+                                    {/^(Organic|Natural)$/.test(x.form.label) ? "🌿 " : "🧪 "}
+                                    {x.form.label}
+                                  </Text>
+                                  {" · "}
+                                  {x.form.text}
+                                </Text>
+                              ) : x.why ? (
                                 <Text style={{ color: t.textMuted, fontSize: 12.5, lineHeight: 17, marginTop: 2 }} numberOfLines={2}>
                                   {x.why}
                                 </Text>
