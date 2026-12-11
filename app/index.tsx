@@ -13675,6 +13675,45 @@ export default function App() {
                 </View>
               )}
 
+              {/* KEY (Kyle, 2026-12-10: "put a key for the colors and stuff at the top of the scanner
+                  under the grade"). Same tokens as the ingredient rows below, so the two can't drift:
+                  goodDeep = Good, moderate = Filler / Weak omega, high = Watch, critical = Concern /
+                  Avoid, dcm = peas & lentils. Scan results only. */}
+              {tabsOn && ingredients.length > 0 && (
+                <View
+                  accessibilityRole="summary"
+                  accessibilityLabel="Key. Green good. Yellow filler or weak omega. Orange watch. Red concern or avoid. Purple peas and lentils, heart. Faded means after the salt, a tiny amount. Fire warming, snowflake cooling. Leaf organic or natural form, test tube inorganic or synthetic form."
+                  style={{
+                    marginHorizontal: 16, marginTop: 10, paddingVertical: 10, paddingHorizontal: 12,
+                    borderRadius: 12, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border,
+                  }}
+                >
+                  <Text style={{ color: t.textMuted, fontSize: 11, fontWeight: "800", letterSpacing: 0.6, textTransform: "uppercase", marginBottom: 6 }}>
+                    Key
+                  </Text>
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 5 }}>
+                    {[
+                      { c: t.goodDeep, w: "Good" },
+                      { c: t.moderate, w: "Filler / weak" },
+                      { c: t.high, w: "Watch" },
+                      { c: t.critical, w: "Concern / Avoid" },
+                      { c: t.dcm, w: "Peas & lentils (heart)" },
+                    ].map((k) => (
+                      <View key={k.w} style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+                        <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: k.c }} />
+                        <Text style={{ color: t.text, fontSize: 12, fontWeight: "600" }}>{k.w}</Text>
+                      </View>
+                    ))}
+                  </View>
+                  <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 17, marginTop: 6 }}>
+                    Faded = after the salt (a tiny amount) · 🔥 warming · ❄️ cooling (TCVM)
+                  </Text>
+                  <Text style={{ color: t.textMuted, fontSize: 12, lineHeight: 17, marginTop: 2 }}>
+                    🌿 organic / natural form · 🧪 inorganic / synthetic form
+                  </Text>
+                </View>
+              )}
+
               {/* ⚖️ Second food is in — the side-by-side is one tap away, right under the
                   score (2026-12-01). The full compare button further down is unchanged. */}
               {score !== null && compareFood && compareFood.name !== productName && (

@@ -84,6 +84,10 @@ Order: one step at a time, ingredients first.
    docs/MINERAL_FORMS_CHEATSHEET.md (chelate > sulfate > oxide; selenium yeast > selenite; d-alpha > dl-alpha
    E; copper = total matters more than form). Vitamins say "Synthetic", never "inorganic" (all vitamins are
    organic molecules). No amounts.
+20. ✅ *(build 90)* Kyle: "put a key for the colors and stuff at the top of the scanner under the grade."
+   A small Key card under the grade (scan results only): green Good · yellow Filler/weak · orange Watch ·
+   red Concern/Avoid · purple peas & lentils (heart) · faded = after the salt · 🔥/❄️ TCVM · 🌿/🧪 form.
+   Same theme tokens as the rows.
 4. **Quality / sourcing list** after the ingredients: where they come from (species, country, how
    it's made). Same job as TODO.md "🌍 Ingredient sourcing".
 5. **What organ a food supports** (heart, liver, kidney…), then breed. Kyle: "brands like Royal Canin
